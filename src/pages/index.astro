@@ -10,11 +10,85 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 	</head>
-	<body>
+	<body class="home">
 		<Header />
 		<main>
-			<h1>{SITE_TITLE}</h1>
+			<h1>Coming Soon</h1>
 		</main>
 		<Footer />
 	</body>
 </html>
+
+<style>
+	:global(body.home) {
+		display: flex;
+		flex-direction: column;
+		min-height: 100vh;
+		min-height: 100dvh;
+		margin: 0;
+		color: #fff;
+		font-family:
+			system-ui,
+			-apple-system,
+			'Hiragino Sans',
+			'Noto Sans JP',
+			sans-serif;
+		background: linear-gradient(135deg, #1e1b4b, #4c1d95, #9d174d, #0e7490);
+		background-size: 400% 400%;
+		animation: gradient-shift 18s ease infinite;
+	}
+
+	:global(body.home header) {
+		padding: 1.5rem 2rem;
+	}
+
+	:global(body.home header a) {
+		color: rgb(255 255 255 / 85%);
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-decoration: none;
+	}
+
+	main {
+		display: flex;
+		flex: 1;
+		align-items: center;
+		justify-content: center;
+		padding: 2rem;
+	}
+
+	h1 {
+		margin: 0;
+		font-size: clamp(2.5rem, 9vw, 6rem);
+		font-weight: 200;
+		letter-spacing: 0.15em;
+		text-align: center;
+		text-shadow: 0 0 40px rgb(255 255 255 / 35%);
+	}
+
+	:global(body.home footer) {
+		padding: 1.5rem;
+		color: rgb(255 255 255 / 70%);
+		font-size: 0.875rem;
+		letter-spacing: 0.05em;
+		text-align: center;
+	}
+
+	@keyframes gradient-shift {
+		0% {
+			background-position: 0% 50%;
+		}
+		50% {
+			background-position: 100% 50%;
+		}
+		100% {
+			background-position: 0% 50%;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		:global(body.home) {
+			animation: none;
+		}
+	}
+</style>

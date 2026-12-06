@@ -1,2 +1,2 @@
-export const SITE_TITLE = 'hsnsoft';
-export const SITE_DESCRIPTION = 'hoshinosoftware のブログ兼ポートフォリオ';
+export const SITE_TITLE = 'ホシノソフトウェア';
+export const SITE_DESCRIPTION = 'ホシノソフトウェアのブログ兼ポートフォリオ';
