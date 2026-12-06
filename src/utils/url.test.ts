@@ -6,28 +6,34 @@ describe('withBase', () => {
 		vi.unstubAllEnvs();
 	});
 
-	it('astro.config の base (/hsnsoft_hp) が BASE_URL に反映されている', () => {
-		expect(import.meta.env.BASE_URL).toMatch(/^\/hsnsoft_hp\/?$/);
+	it('ルート公開なので BASE_URL は /', () => {
+		expect(import.meta.env.BASE_URL).toBe('/');
 	});
 
-	describe('先頭がスラッシュのパス', () => {
+	describe('base が / のとき', () => {
 		it.each([
-			['/', '/hsnsoft_hp/'],
-			['/blog', '/hsnsoft_hp/blog'],
-			['/blog/first-post/', '/hsnsoft_hp/blog/first-post/'],
-			['/favicon.svg', '/hsnsoft_hp/favicon.svg'],
-		])('%s に base を付ける', (path, expected) => {
+			['/', '/'],
+			['/blog', '/blog'],
+			['/blog/first-post/', '/blog/first-post/'],
+			['/rss.xml', '/rss.xml'],
+		])('%s をそのまま返す', (path, expected) => {
 			expect(withBase(path)).toBe(expected);
 		});
 
+		it('スラッシュが重複しない', () => {
+			expect(withBase('/blog')).not.toMatch(/^\/\//);
+		});
+	});
+
+	describe('base がサブパスのとき(将来サブパスで公開する場合の保険)', () => {
 		it('BASE_URL が末尾スラッシュ付きでもスラッシュが重複しない', () => {
-			vi.stubEnv('BASE_URL', '/hsnsoft_hp/');
-			expect(withBase('/blog')).toBe('/hsnsoft_hp/blog');
+			vi.stubEnv('BASE_URL', '/sub/');
+			expect(withBase('/blog')).toBe('/sub/blog');
 		});
 
 		it('BASE_URL が末尾スラッシュなしでも同じ結果になる', () => {
-			vi.stubEnv('BASE_URL', '/hsnsoft_hp');
-			expect(withBase('/blog')).toBe('/hsnsoft_hp/blog');
+			vi.stubEnv('BASE_URL', '/sub');
+			expect(withBase('/blog')).toBe('/sub/blog');
 		});
 	});
 

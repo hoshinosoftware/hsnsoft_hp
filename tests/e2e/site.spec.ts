@@ -1,11 +1,9 @@
 import { expect, test } from '@playwright/test';
 
-const BASE_PATH = '/hsnsoft_hp/';
-
-// baseURL は /hsnsoft_hp/ なので、先頭スラッシュなしの相対パスで指定する
+// サイトはルート (/) で公開する
 const pages = [
-	{ name: 'トップ', path: './' },
-	{ name: 'ブログ一覧', path: 'blog/' },
+	{ name: 'トップ', path: '/' },
+	{ name: 'ブログ一覧', path: '/blog/' },
 ];
 
 for (const { name, path } of pages) {
@@ -15,21 +13,25 @@ for (const { name, path } of pages) {
 			expect(response?.status()).toBe(200);
 		});
 
-		test('サイト内リンクがすべて /hsnsoft_hp/ 配下', async ({ page, baseURL }) => {
+		test('サイト内リンクが / で始まり、404 にならない', async ({ page, request, baseURL }) => {
 			await page.goto(path);
 			const origin = new URL(baseURL!).origin;
 			const hrefs = await page
 				.locator('a[href]')
 				.evaluateAll((els) => els.map((el) => el.getAttribute('href') ?? ''));
 
-			const internal = hrefs
-				.filter((href) => !href.startsWith('#') && !/^(mailto|tel|javascript):/.test(href))
-				.map((href) => new URL(href, page.url()))
-				.filter((url) => url.origin === origin);
+			const internal = hrefs.filter(
+				(href) =>
+					!href.startsWith('#') &&
+					!/^(mailto|tel|javascript):/.test(href) &&
+					new URL(href, page.url()).origin === origin,
+			);
 
 			expect(internal.length).toBeGreaterThan(0);
-			for (const url of internal) {
-				expect(url.pathname, `link: ${url.href}`).toMatch(new RegExp(`^${BASE_PATH}`));
+			for (const href of internal) {
+				expect(href, `link: ${href}`).toMatch(/^\//);
+				const response = await request.get(href);
+				expect(response.status(), `link: ${href}`).not.toBe(404);
 			}
 		});
 	});
