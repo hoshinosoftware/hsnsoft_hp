@@ -16,7 +16,9 @@ export default defineConfig({
 	projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
 	// ビルド済みの dist を preview で配信してテストする(事前に pnpm build が必要)
 	webServer: {
-		command: `pnpm preview --host 127.0.0.1 --port ${PORT}`,
+		// --ignore-lock: AI エージェントから実行すると Astro が preview を自動でバックグラウンド化し、
+		// Playwright が「exited early」で失敗してサーバーが残るため、常にフォアグラウンドで起動する
+		command: `pnpm preview --host 127.0.0.1 --port ${PORT} --ignore-lock`,
 		url: `http://127.0.0.1:${PORT}${BASE_PATH}`,
 		reuseExistingServer: !process.env.CI,
 		timeout: 60_000,
