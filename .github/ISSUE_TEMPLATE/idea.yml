@@ -1,0 +1,20 @@
+name: アイデア
+description: 成し遂げたいアイデア
+labels: ['idea']
+body:
+  - type: textarea
+    id: purpose
+    attributes:
+      label: 目的
+      description: 何を、なぜ実現したいか
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: 完了の条件
+      description: チェックリストで書く。ボットは、この項目だけを依頼として扱う
+      value: |
+        - [ ] 
+    validations:
+      required: true
