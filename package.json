@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "astro dev --host 0.0.0.0",
-    "build": "astro build",
+    "build": "astro build && node scripts/security-txt.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "lint": "eslint .",
