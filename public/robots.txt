@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hsnsoft.io/sitemap-index.xml
