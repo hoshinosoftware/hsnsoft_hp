@@ -18,6 +18,7 @@ jobs:
       GH_REPO: ${{ github.repository }}
       PR_AUTHOR: ${{ github.event.pull_request.user.login }}
       PR_BODY: ${{ github.event.pull_request.body }}
+      PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
       OWNER_LOGIN: masterak-902
     steps:
       - name: Check linked issue
@@ -33,7 +34,11 @@ jobs:
             exit 1
           fi
           status=0
+          matched=0
           for n in $numbers; do
+            case "$PR_HEAD_REF" in
+              "feat/$n-"*) matched=1 ;;
+            esac
             if ! json=$(gh api "repos/$GH_REPO/issues/$n"); then
               echo "::error::Issue #$n を取得できません"
               status=1
@@ -49,10 +54,20 @@ jobs:
               status=1
               continue
             fi
+            last=$(gh api --paginate "repos/$GH_REPO/issues/$n/events" --jq '.[] | select(.event == "labeled" or .event == "unlabeled") | select(.label.name == "ready") | "\(.event) \(.actor.login)"' | tail -n 1 || true)
+            if [ "$last" != "labeled $OWNER_LOGIN" ]; then
+              echo "::error::Issue #$n の ready は、$OWNER_LOGIN が付けたものではありません"
+              status=1
+              continue
+            fi
             unchecked=$(jq -r '.body // ""' <<<"$json" | grep -cE '^\s*[-*] \[ \]' || true)
             if [ "$unchecked" -gt 0 ]; then
               echo "::error::Issue #$n に未完了のチェック項目が $unchecked 件あります"
               status=1
             fi
           done
+          if [ "$matched" -ne 1 ]; then
+            echo "::error::ブランチ名が feat/番号- で始まっていません(番号は、紐づけた Issue のもの)"
+            status=1
+          fi
           exit "$status"
