@@ -1,4 +1,5 @@
 ---
+import { Font } from 'astro:assets';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
@@ -9,11 +10,21 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 <html lang="ja">
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<Font cssVariable="--font-outfit" preload={[{ subset: 'latin' }]} />
+		<Font cssVariable="--font-zenkaku" />
 	</head>
 	<body class="home">
 		<Header />
 		<main>
 			<h1>Coming Soon</h1>
+			<div class="samples">
+				<p class="lead" lang="en">
+					We are getting ready to launch something <strong>new</strong>. Stay tuned for updates.
+				</p>
+				<p class="lead">
+					新しいサイトを<strong>準備中</strong>です。公開まで、もうしばらくお待ちください。
+				</p>
+			</div>
 		</main>
 		<Footer />
 	</body>
@@ -27,12 +38,8 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 		min-height: 100dvh;
 		margin: 0;
 		color: #fff;
-		font-family:
-			system-ui,
-			-apple-system,
-			'Hiragino Sans',
-			'Noto Sans JP',
-			sans-serif;
+		/* 英字は Outfit、日本語は Zen Kaku Gothic New で表示する */
+		font-family: var(--font-outfit), var(--font-zenkaku);
 		background: linear-gradient(135deg, #1e1b4b, #4c1d95, #9d174d, #0e7490);
 		background-size: 400% 400%;
 		animation: gradient-shift 18s ease infinite;
@@ -51,6 +58,8 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 	main {
 		display: flex;
+		flex-direction: column;
+		gap: 2rem;
 		flex: 1;
 		align-items: center;
 		justify-content: center;
@@ -64,6 +73,21 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 		letter-spacing: 0.15em;
 		text-align: center;
 		text-shadow: 0 0 40px rgb(255 255 255 / 35%);
+	}
+
+	.samples {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+
+	.lead {
+		max-width: 40rem;
+		margin: 0;
+		color: rgb(255 255 255 / 85%);
+		font-size: clamp(0.95rem, 2.2vw, 1.15rem);
+		line-height: 2;
+		text-align: center;
 	}
 
 	:global(body.home footer) {

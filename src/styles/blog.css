@@ -1,0 +1,232 @@
+/*
+ * ブログ(一覧・記事)共通のスタイル。
+ * body.blog の中だけに効かせ、トップページには影響させない。
+ */
+
+body.blog {
+	--blog-text: #1f2328;
+	--blog-muted: #6b7280;
+	--blog-border: #e5e7eb;
+	--blog-accent: #5b21b6;
+	--blog-code-bg: #f3f4f6;
+	--blog-width: 44rem;
+
+	margin: 0;
+	background: #fcfcfd;
+	color: var(--blog-text);
+	font-family: var(--font-biz-udgothic);
+	font-size: 1rem;
+	line-height: 1.9;
+	-webkit-font-smoothing: antialiased;
+}
+
+/* ヘッダー・フッター */
+body.blog > header,
+body.blog > footer {
+	max-width: var(--blog-width);
+	margin: 0 auto;
+	padding: 1.5rem;
+}
+
+body.blog > header {
+	border-bottom: 1px solid var(--blog-border);
+}
+
+body.blog > header a {
+	color: var(--blog-text);
+	font-weight: 700;
+	letter-spacing: 0.05em;
+	text-decoration: none;
+}
+
+body.blog > footer {
+	border-top: 1px solid var(--blog-border);
+	color: var(--blog-muted);
+	font-size: 0.8125rem;
+	text-align: center;
+}
+
+body.blog main {
+	max-width: var(--blog-width);
+	margin: 0 auto;
+	padding: 3rem 1.5rem 4rem;
+}
+
+/* 一覧 */
+.blog-title {
+	margin: 0 0 2rem;
+	font-size: 1.5rem;
+	letter-spacing: 0.05em;
+}
+
+.post-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.post-list li {
+	border-bottom: 1px solid var(--blog-border);
+}
+
+.post-list li:first-child {
+	border-top: 1px solid var(--blog-border);
+}
+
+.post-list a {
+	display: block;
+	padding: 1.25rem 0;
+	color: inherit;
+	text-decoration: none;
+}
+
+.post-list .post-title {
+	display: block;
+	font-size: 1.125rem;
+	font-weight: 700;
+	line-height: 1.6;
+	transition: color 0.15s;
+}
+
+.post-list a:hover .post-title,
+.post-list a:focus-visible .post-title {
+	color: var(--blog-accent);
+}
+
+.post-list .post-description {
+	display: block;
+	margin-top: 0.25rem;
+	color: var(--blog-muted);
+	font-size: 0.9375rem;
+}
+
+.post-meta {
+	color: var(--blog-muted);
+	font-size: 0.8125rem;
+}
+
+.empty {
+	color: var(--blog-muted);
+}
+
+/* 記事 */
+.post-header {
+	margin-bottom: 2.5rem;
+}
+
+.post-header h1 {
+	margin: 0.25rem 0 0;
+	font-size: clamp(1.5rem, 4vw, 1.875rem);
+	line-height: 1.5;
+}
+
+.prose > :first-child {
+	margin-top: 0;
+}
+
+.prose p,
+.prose ul,
+.prose ol,
+.prose blockquote,
+.prose pre,
+.prose table {
+	margin: 0 0 1.5em;
+}
+
+.prose h2 {
+	margin: 2.5em 0 1em;
+	padding-bottom: 0.4em;
+	border-bottom: 1px solid var(--blog-border);
+	font-size: 1.375rem;
+	line-height: 1.5;
+}
+
+.prose h3 {
+	margin: 2em 0 0.75em;
+	font-size: 1.125rem;
+	line-height: 1.5;
+}
+
+.prose a {
+	color: var(--blog-accent);
+	text-underline-offset: 0.2em;
+}
+
+.prose ul,
+.prose ol {
+	padding-left: 1.5em;
+}
+
+.prose li + li {
+	margin-top: 0.25em;
+}
+
+.prose blockquote {
+	padding: 0.25em 1em;
+	border-left: 3px solid var(--blog-border);
+	color: var(--blog-muted);
+}
+
+.prose blockquote > :last-child {
+	margin-bottom: 0;
+}
+
+.prose code {
+	padding: 0.15em 0.35em;
+	border-radius: 4px;
+	background: var(--blog-code-bg);
+	font-size: 0.875em;
+}
+
+.prose pre {
+	overflow-x: auto;
+	padding: 1em 1.25em;
+	border-radius: 8px;
+	font-size: 0.875rem;
+	line-height: 1.7;
+}
+
+.prose pre code {
+	padding: 0;
+	background: none;
+	font-size: inherit;
+}
+
+.prose img {
+	max-width: 100%;
+	height: auto;
+	border-radius: 8px;
+}
+
+.prose hr {
+	margin: 2.5em 0;
+	border: 0;
+	border-top: 1px solid var(--blog-border);
+}
+
+.prose table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.9375rem;
+}
+
+.prose th,
+.prose td {
+	padding: 0.5em 0.75em;
+	border: 1px solid var(--blog-border);
+	text-align: left;
+}
+
+.back-link {
+	margin-top: 4rem;
+	font-size: 0.875rem;
+}
+
+.back-link a {
+	color: var(--blog-muted);
+	text-decoration: none;
+}
+
+.back-link a:hover {
+	color: var(--blog-accent);
+}
