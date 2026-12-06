@@ -1,0 +1,25 @@
+name: 保守
+description: 将来的な更新・保守
+labels: ['maintenance']
+body:
+  - type: textarea
+    id: target
+    attributes:
+      label: 対象
+      description: 何を更新するか
+    validations:
+      required: true
+  - type: input
+    id: due
+    attributes:
+      label: 時期の目安
+      description: いつまでに行うか(例 2027-11)
+  - type: textarea
+    id: done
+    attributes:
+      label: 完了の条件
+      description: チェックリストで書く。ボットは、この項目だけを依頼として扱う
+      value: |
+        - [ ] 
+    validations:
+      required: true
