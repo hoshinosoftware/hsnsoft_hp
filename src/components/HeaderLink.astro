@@ -7,11 +7,15 @@ type Props = HTMLAttributes<'a'>;
 const { href, class: className, ...props } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const pathname = Astro.url.pathname.replace(base, '') || '/';
-const subpath = pathname.match(/[^\/]+/g);
+const subpath = pathname.match(/[^/]+/g);
 const isActive = href === pathname || href === '/' + (subpath?.[0] || '');
 ---
 
-<a href={typeof href === 'string' ? withBase(href) : href} class:list={[className, { active: isActive }]} {...props}>
+<a
+	href={typeof href === 'string' ? withBase(href) : href}
+	class:list={[className, { active: isActive }]}
+	{...props}
+>
 	<slot />
 </a>
 <style>
