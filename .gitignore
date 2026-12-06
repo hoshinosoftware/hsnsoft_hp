@@ -159,3 +159,7 @@ vite.config.ts.timestamp-*
 # Astro / editor
 .DS_Store
 .idea/
+
+# Playwright
+playwright-report/
+test-results/
