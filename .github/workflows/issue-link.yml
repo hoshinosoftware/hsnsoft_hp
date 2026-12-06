@@ -1,0 +1,58 @@
+name: Issue link
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: none
+  issues: read
+  pull-requests: read
+
+jobs:
+  issue-link:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+      PR_BODY: ${{ github.event.pull_request.body }}
+      OWNER_LOGIN: masterak-902
+    steps:
+      - name: Check linked issue
+        run: |
+          set -eu
+          if [ "$PR_AUTHOR" = "dependabot[bot]" ] || [ "$PR_AUTHOR" = "$OWNER_LOGIN" ]; then
+            echo "対象外の作者です"
+            exit 0
+          fi
+          numbers=$(printf '%s\n' "$PR_BODY" | grep -oiE '(close[sd]?|fix(e[sd])?|resolve[sd]?) #[0-9]+' | grep -oE '[0-9]+' | sort -u || true)
+          if [ -z "$numbers" ]; then
+            echo "::error::PR の本文に Closes #番号 がありません"
+            exit 1
+          fi
+          status=0
+          for n in $numbers; do
+            if ! json=$(gh api "repos/$GH_REPO/issues/$n"); then
+              echo "::error::Issue #$n を取得できません"
+              status=1
+              continue
+            fi
+            if [ "$(jq -r 'has("pull_request")' <<<"$json")" = "true" ]; then
+              echo "::error::#$n は Issue ではなく PR です"
+              status=1
+              continue
+            fi
+            if [ "$(jq -r '.user.login' <<<"$json")" != "$OWNER_LOGIN" ]; then
+              echo "::error::Issue #$n は $OWNER_LOGIN が書いたものではありません"
+              status=1
+              continue
+            fi
+            unchecked=$(jq -r '.body // ""' <<<"$json" | grep -cE '^\s*[-*] \[ \]' || true)
+            if [ "$unchecked" -gt 0 ]; then
+              echo "::error::Issue #$n に未完了のチェック項目が $unchecked 件あります"
+              status=1
+            fi
+          done
+          exit "$status"
