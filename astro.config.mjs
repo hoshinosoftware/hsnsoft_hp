@@ -6,7 +6,6 @@ import { defineConfig } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
-	site: 'https://hoshinosoftware.github.io',
-	base: '/hsnsoft_hp',
+	site: 'https://hsnsoft.io',
 	integrations: [mdx(), sitemap()],
 });

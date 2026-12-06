@@ -2,7 +2,7 @@
 
 ## プロジェクト
 
-hoshinosoftware/hsnsoft_hp のブログ兼ポートフォリオ。Astro で作り、GitHub Pages(https://hoshinosoftware.github.io/hsnsoft_hp/)に公開する。base は `/hsnsoft_hp` なので、内部リンクは必ず `src/utils/url.ts` の `withBase()` を通す。
+hoshinosoftware/hsnsoft_hp のブログ兼ポートフォリオ。Astro で作り、独自ドメイン https://hsnsoft.io のルート(base は `/`)で公開する(GitHub Pages)。内部リンクは `src/utils/url.ts` の `withBase()` を通す(将来 base を変えても壊れないようにするため)。
 
 ## コマンド(pnpm のみ使う)
 
