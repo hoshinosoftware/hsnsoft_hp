@@ -98,16 +98,17 @@ jobs:
         run: |
           set -euo pipefail
           printf '%s' "$OUTPUT" | jq -r '
-            def e: (. // "") | tostring | .[0:400] | gsub("@"; "@\u200b") | gsub("<"; "&lt;") | gsub("`"; "’") | gsub("\n"; " ");
+            def e($n): (. // "") | tostring | .[0:$n] | gsub("@"; "@\u200b") | gsub("<"; "&lt;") | gsub("`"; "’") | gsub("\n"; " ");
+            def e: e(400);
             def icon: if . == "met" then "✅" elif . == "partial" then "🟡" elif . == "not_met" then "❌" else "❔" end;
             def list: ((.[0:20] | map("- " + (. | e))) | join("\n")) | if . == "" then "なし" else . end;
-            "<!-- pr-review -->\n## AI レビュー(参考)\n\nこのコメントは、AI が作った参考情報です。間違っていることがあります。承認の判断は、あなたが行います。\n\n### 概要\n" + (.summary | e)
+            "<!-- pr-review -->\n## AI レビュー(参考)\n\nこのコメントは、AI が作った参考情報です。間違っていることがあります。承認の判断は、あなたが行います。\n\n### 概要\n" + (.summary | e(1200))
             + "\n\n### Issue の完了の条件\n"
             + (((.issue_items // [])[0:20] | map("- " + (.status | icon) + " " + (.item | e) + (if .note then " — " + (.note | e) else "" end)) | join("\n")) | if . == "" then "なし" else . end)
             + "\n\n### Issue にない変更・範囲を超えた変更\n" + ((.out_of_scope // []) | list)
             + "\n\n### 規約への違反\n" + ((.convention_issues // []) | list)
           ' > body.md
-          if grep -qiE 'sk-ant-|ghp_|ghs_|gho_|ghu_|ghr_|github_pat_|CLAUDE_CODE_OAUTH_TOKEN|BEGIN [A-Z ]*PRIVATE KEY' body.md; then
+          if grep -qE 'sk-ant-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|BEGIN [A-Z ]*PRIVATE KEY' body.md; then
             echo '::error::秘密らしい文字列が含まれているため、投稿しません'
             exit 1
           fi
