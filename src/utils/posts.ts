@@ -13,6 +13,12 @@ type PostLike = {
 	};
 };
 
+/** 関連記事の計算に使う、記事の最低限の形 */
+type RelatedPostLike = PostLike & { data: { tags: readonly string[] } };
+
+/** 記事ページに出す関連記事の最大の件数 */
+export const RELATED_POSTS_LIMIT = 3;
+
 /**
  * 記事を表示してよいか。
  * 本番のビルドでは draft: true の記事を除き、開発サーバーではすべて表示する。
@@ -49,6 +55,30 @@ export function getSeriesNeighbors<T extends PostLike>(
 	const index = list.findIndex((p) => p.id === post.id);
 	if (index === -1) return {};
 	return { prev: list[index - 1], next: list[index + 1] };
+}
+
+/**
+ * 関連記事を返す。同じ連載の記事と、タグが 1 つでも同じ記事が対象で、記事自身は含めない。
+ * 並び順は、同じ連載の記事を先にし、次に同じタグの数が多い順、そのあとは新しい順。
+ */
+export function getRelatedPosts<T extends RelatedPostLike>(
+	posts: readonly T[],
+	post: T,
+	limit: number = RELATED_POSTS_LIMIT,
+): T[] {
+	const seriesId = post.data.series?.id;
+	const tags = new Set(post.data.tags);
+	return sortByNewest(posts)
+		.filter((other) => other.id !== post.id)
+		.map((other) => ({
+			other,
+			sameSeries: seriesId !== undefined && other.data.series?.id === seriesId,
+			sharedTags: other.data.tags.filter((tag) => tags.has(tag)).length,
+		}))
+		.filter(({ sameSeries, sharedTags }) => sameSeries || sharedTags > 0)
+		.sort((a, b) => Number(b.sameSeries) - Number(a.sameSeries) || b.sharedTags - a.sharedTags)
+		.slice(0, limit)
+		.map(({ other }) => other);
 }
 
 /**

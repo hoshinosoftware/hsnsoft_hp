@@ -1,0 +1,20 @@
+---
+import { PUBLISHER_NAME, SITE_TITLE } from '../consts';
+import { withBase } from '../utils/url';
+
+// 記事の末尾に置く「このメディアについて」。筆者の名前は出さず、メディアと運営者を紹介する
+const intro = `${SITE_TITLE} は、${PUBLISHER_NAME}が運営するメディアです。制作記、レビュー、コラムを掲載しています。`;
+---
+
+<aside class="about-media" aria-labelledby="about-media-heading">
+	<h2 id="about-media-heading">このメディアについて</h2>
+	<p>{intro}</p>
+	<dl>
+		<dt>運営</dt>
+		<dd>{PUBLISHER_NAME}</dd>
+		<dt>連絡先</dt>
+		<dd>
+			<a href={withBase('/#contact')}>お仕事のご依頼・お問い合わせ</a>
+		</dd>
+	</dl>
+</aside>

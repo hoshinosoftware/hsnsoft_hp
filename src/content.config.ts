@@ -2,6 +2,13 @@ import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
+/**
+ * 記事と連載を読むフォルダ。E2E の記事ページのテストでは、テスト用の記事(tests/fixtures/content/)で
+ * ビルドする(playwright.config.ts が HSNSOFT_E2E_FIXTURES=1 を付けてビルドする)。
+ */
+const CONTENT_ROOT =
+	process.env.HSNSOFT_E2E_FIXTURES === '1' ? './tests/fixtures/content' : './src/content';
+
 /** 記事の種類 */
 export const POST_KINDS = ['build', 'review', 'column'] as const;
 
@@ -14,7 +21,7 @@ export const POST_STATUSES = ['planning', 'in-progress', 'done'] as const;
  * フォルダ名(off-grid)が、記事の series に書く ID になる。
  */
 const series = defineCollection({
-	loader: glob({ base: './src/content/series', pattern: '**/index.md' }),
+	loader: glob({ base: `${CONTENT_ROOT}/series`, pattern: '**/index.md' }),
 	schema: ({ image }) =>
 		z.object({
 			/** 連載の名前 */
@@ -34,7 +41,7 @@ const series = defineCollection({
  * フォルダ名が URL(/blog/<フォルダ名>/)になる。
  */
 const blog = defineCollection({
-	loader: glob({ base: './src/content/blog', pattern: '**/index.{md,mdx}' }),
+	loader: glob({ base: `${CONTENT_ROOT}/blog`, pattern: '**/index.{md,mdx}' }),
 	schema: ({ image }) =>
 		z
 			.object({

@@ -1,7 +1,14 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4321;
+// 開発サーバー(既定 4321)と重ならないポートにする。重なると、ローカルでは起動中の開発サーバーを
+// 再利用してしまい、draft の記事が見えるなど、本番と違う状態をテストすることになる
+const PORT = 4331;
+/** テスト用の記事でビルドしたサイト(dist-e2e)を配信するポート */
+const FIXTURES_PORT = 4332;
 const BASE_PATH = '/';
+
+/** 記事ページのテスト。本番の記事は増減するので、テスト用の記事(tests/fixtures/content/)で確かめる */
+const ARTICLE_SPEC = /article\.spec\.ts$/;
 
 export default defineConfig({
 	testDir: './tests/e2e',
@@ -10,17 +17,41 @@ export default defineConfig({
 	retries: process.env.CI ? 2 : 0,
 	reporter: process.env.CI ? 'github' : 'list',
 	use: {
-		baseURL: `http://127.0.0.1:${PORT}${BASE_PATH}`,
 		trace: 'on-first-retry',
 	},
-	projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-	// ビルド済みの dist を preview で配信してテストする(事前に pnpm build が必要)
-	webServer: {
-		// --ignore-lock: AI エージェントから実行すると Astro が preview を自動でバックグラウンド化し、
-		// Playwright が「exited early」で失敗してサーバーが残るため、常にフォアグラウンドで起動する
-		command: `pnpm preview --host 127.0.0.1 --port ${PORT} --ignore-lock`,
-		url: `http://127.0.0.1:${PORT}${BASE_PATH}`,
-		reuseExistingServer: !process.env.CI,
-		timeout: 60_000,
-	},
+	projects: [
+		{
+			name: 'chromium',
+			testIgnore: ARTICLE_SPEC,
+			use: { ...devices['Desktop Chrome'], baseURL: `http://127.0.0.1:${PORT}${BASE_PATH}` },
+		},
+		{
+			name: 'article',
+			testMatch: ARTICLE_SPEC,
+			use: {
+				...devices['Desktop Chrome'],
+				baseURL: `http://127.0.0.1:${FIXTURES_PORT}${BASE_PATH}`,
+			},
+		},
+	],
+	webServer: [
+		// ビルド済みの dist を preview で配信してテストする(事前に pnpm build が必要)
+		{
+			// --ignore-lock: AI エージェントから実行すると Astro が preview を自動でバックグラウンド化し、
+			// Playwright が「exited early」で失敗してサーバーが残るため、常にフォアグラウンドで起動する
+			command: `pnpm preview --host 127.0.0.1 --port ${PORT} --ignore-lock`,
+			url: `http://127.0.0.1:${PORT}${BASE_PATH}`,
+			reuseExistingServer: !process.env.CI,
+			timeout: 60_000,
+		},
+		// テスト用の記事で dist-e2e にビルドし、配信する(astro.config.mjs、src/content.config.ts)
+		{
+			command: `pnpm astro build && pnpm preview --host 127.0.0.1 --port ${FIXTURES_PORT} --ignore-lock`,
+			env: { HSNSOFT_E2E_FIXTURES: '1' },
+			url: `http://127.0.0.1:${FIXTURES_PORT}${BASE_PATH}`,
+			// 古いビルドを配信し続けないように、毎回ビルドし直す
+			reuseExistingServer: false,
+			timeout: 180_000,
+		},
+	],
 });

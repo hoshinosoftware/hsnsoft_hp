@@ -79,7 +79,7 @@ tags:
 | `kind`        | 必須                       | 記事の種類。`build`(制作記)、`review`(レビュー・商品紹介)、`column`(コラム)のどれか                                   |
 | `series`      | 任意                       | 連載の ID(`src/content/series/` のフォルダ名)。存在しない ID を書くとビルドが失敗する                                 |
 | `seriesOrder` | `series` があるときは必須  | 連載の中での順番(1 から)。前の回・次の回のリンクはこの順番で作る                                                      |
-| `status`      | `kind: build` のときは必須 | 制作の進み具合。`planning`(計画中)、`in-progress`(進行中)、`done`(完了)のどれか                                       |
+| `status`      | `kind: build` のときは必須 | 制作の進み具合。`planning`(計画中)、`in-progress`(進行中)、`done`(完成)のどれか                                       |
 | `tags`        | 任意                       | タグの一覧                                                                                                            |
 | `featured`    | 任意                       | おすすめの記事にするとき `true`(既定は `false`)                                                                       |
 | `draft`       | 任意                       | `true` にすると、本番のビルド(一覧、記事ページ、RSS、sitemap)に出ない。開発サーバーでは「下書き」の印を付けて表示する |
