@@ -37,9 +37,9 @@ async function checkCommonLayout(page: Page, path: string) {
 	await expect(header).not.toContainText(SITE_NAME);
 	await expect(header.locator('img, svg')).toHaveCount(0);
 
-	// フッター: © 年 ホシノソフトウェア だけ(GitHub はトップの連絡先に置く)
+	// フッター: © 2025 ホシノソフトウェア だけ(GitHub はトップの連絡先に置く)
 	const footer = page.locator('body > footer');
-	await expect(footer).toHaveText(`© ${new Date().getFullYear()} ${SITE_NAME}`);
+	await expect(footer).toHaveText(`© 2025 ${SITE_NAME}`);
 	await expect(footer.locator('a')).toHaveCount(0);
 
 	// OGP と Twitter Card
