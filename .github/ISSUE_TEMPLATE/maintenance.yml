@@ -1,4 +1,4 @@
-name: 保守
+name: メンテナンス
 description: 将来的な更新・保守
 labels: ['maintenance']
 body:
