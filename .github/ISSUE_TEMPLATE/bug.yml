@@ -1,4 +1,4 @@
-name: バグ
+name: バグ報告
 description: 直さなければいけない不具合
 labels: ['bug']
 body:
