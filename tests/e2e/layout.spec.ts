@@ -37,15 +37,15 @@ async function checkCommonLayout(page: Page, path: string) {
 	await expect(header).not.toContainText(SITE_NAME);
 	await expect(header.locator('img, svg')).toHaveCount(0);
 
-	// フッター: © 2025 HSNSOFT.IO だけ(GitHub はトップの連絡先に置く)
+	// フッター: © 2025 ホシノソフトウェア - HSNSOFT.IO だけ(GitHub はトップの連絡先に置く)
 	const footer = page.locator('body > footer');
-	await expect(footer).toHaveText(`© 2025 ${SITE_NAME}`);
+	await expect(footer).toHaveText(`© 2025 ホシノソフトウェア - ${SITE_NAME}`);
 	await expect(footer.locator('a')).toHaveCount(0);
 
 	// OGP と Twitter Card
 	const ogImage = await meta(page, 'property', 'og:image');
 	expect(ogImage, 'og:image がある').toBeTruthy();
-	expect(new URL(ogImage!).pathname).toBe('/ogp/hoshinosoftware-ogp.png');
+	expect(new URL(ogImage!).pathname).toBe('/ogp/hsnsoftio-ogp.png');
 	expect(await meta(page, 'property', 'og:site_name')).toBe(SITE_NAME);
 	expect(await meta(page, 'name', 'twitter:card')).toBe('summary_large_image');
 }
@@ -63,7 +63,7 @@ test('ブログ記事: ヘッダー、フッター、OGP が揃っている', as
 });
 
 test('既定の og:image の画像が配信されている', async ({ request }) => {
-	const response = await request.get('/ogp/hoshinosoftware-ogp.png');
+	const response = await request.get('/ogp/hsnsoftio-ogp.png');
 	expect(response.status()).toBe(200);
 	expect(response.headers()['content-type']).toContain('image/png');
 });
