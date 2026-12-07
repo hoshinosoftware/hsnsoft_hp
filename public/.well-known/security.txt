@@ -1,4 +1,0 @@
-Contact: https://github.com/hoshinosoftware/hsnsoft_hp/security/advisories/new
-Expires: 2027-12-01T00:00:00.000Z
-Preferred-Languages: ja, en
-Canonical: https://hsnsoft.io/.well-known/security.txt
