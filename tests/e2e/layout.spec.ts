@@ -57,7 +57,8 @@ for (const { name, path } of pages) {
 }
 
 test('トップ: サイトの説明文を meta description と og:description に出す', async ({ page }) => {
-	const description = 'ものづくり記、製品レビュー、コラムを配信しているWEBメディアです。';
+	const description =
+		'ホシノソフトウェアは、ものづくり記、製品レビュー、コラムを配信しているWEBメディアです。';
 	await page.goto('/');
 	expect(await meta(page, 'name', 'description')).toBe(description);
 	expect(await meta(page, 'property', 'og:description')).toBe(description);
