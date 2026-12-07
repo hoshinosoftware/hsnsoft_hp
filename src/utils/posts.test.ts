@@ -6,6 +6,7 @@ vi.mock('astro:content', () => ({ getCollection }));
 import {
 	assertSeriesExist,
 	getPosts,
+	getRelatedPosts,
 	getSeriesNeighbors,
 	getSeriesPosts,
 	isVisible,
@@ -19,13 +20,14 @@ type TestPost = {
 		draft: boolean;
 		series?: { id: string; collection: 'series' };
 		seriesOrder?: number;
+		tags: string[];
 	};
 };
 
 function post(
 	id: string,
 	pubDate: string,
-	options: { draft?: boolean; series?: string; seriesOrder?: number } = {},
+	options: { draft?: boolean; series?: string; seriesOrder?: number; tags?: string[] } = {},
 ): TestPost {
 	return {
 		id,
@@ -34,6 +36,7 @@ function post(
 			draft: options.draft ?? false,
 			series: options.series ? { id: options.series, collection: 'series' } : undefined,
 			seriesOrder: options.seriesOrder,
+			tags: options.tags ?? [],
 		},
 	};
 }
@@ -178,5 +181,59 @@ describe('getPosts', () => {
 	it('存在しない連載を指す記事があれば失敗する(draft の記事でも)', async () => {
 		blog.push(post('typo', '2026-01-01', { draft: true, series: 'no-such', seriesOrder: 1 }));
 		await expect(getPosts(false)).rejects.toThrow('typo(series: no-such)');
+	});
+});
+
+describe('getRelatedPosts', () => {
+	it('同じ連載か同じタグの記事を返し、記事自身と無関係の記事は含めない', () => {
+		const current = post('current', '2026-01-10', {
+			series: 's',
+			seriesOrder: 2,
+			tags: ['solar'],
+		});
+		const posts = [
+			current,
+			post('same-series', '2026-01-01', { series: 's', seriesOrder: 1 }),
+			post('same-tag', '2026-01-02', { tags: ['solar'] }),
+			post('other-series', '2026-01-03', { series: 'x', seriesOrder: 1, tags: ['diy'] }),
+			post('no-tags', '2026-01-04'),
+		];
+		expect(getRelatedPosts(posts, current).map((p) => p.id)).toEqual(['same-series', 'same-tag']);
+	});
+
+	it('同じ連載を先に、次に同じタグの多い順、そのあとは新しい順に並べる', () => {
+		const current = post('current', '2026-01-10', {
+			series: 's',
+			seriesOrder: 1,
+			tags: ['a', 'b'],
+		});
+		const posts = [
+			current,
+			post('one-tag-new', '2026-03-01', { tags: ['a'] }),
+			post('one-tag-old', '2026-01-01', { tags: ['b'] }),
+			post('two-tags', '2026-01-02', { tags: ['a', 'b'] }),
+			post('series', '2026-01-03', { series: 's', seriesOrder: 2 }),
+		];
+		expect(getRelatedPosts(posts, current, 10).map((p) => p.id)).toEqual([
+			'series',
+			'two-tags',
+			'one-tag-new',
+			'one-tag-old',
+		]);
+	});
+
+	it('既定では 3 件までにする', () => {
+		const current = post('current', '2026-01-10', { tags: ['a'] });
+		const posts = [
+			current,
+			...[1, 2, 3, 4, 5].map((n) => post(`p${n}`, `2026-01-0${n}`, { tags: ['a'] })),
+		];
+		expect(getRelatedPosts(posts, current).map((p) => p.id)).toEqual(['p5', 'p4', 'p3']);
+	});
+
+	it('連載に入っていない記事どうしを、連載が同じとみなさない', () => {
+		const current = post('current', '2026-01-10');
+		const posts = [current, post('other', '2026-01-01')];
+		expect(getRelatedPosts(posts, current)).toEqual([]);
 	});
 });

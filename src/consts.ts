@@ -31,5 +31,8 @@ export const POST_KIND_LABELS = {
 export const POST_STATUS_LABELS = {
 	planning: '計画中',
 	'in-progress': '進行中',
-	done: '完了',
+	done: '完成',
 } as const;
+
+/** 記事の末尾の「このメディアについて」に出す運営者 */
+export const PUBLISHER_NAME = 'ホシノソフトウェア';

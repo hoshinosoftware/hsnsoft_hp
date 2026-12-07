@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { POST_KIND_LABELS } from '../consts';
+import { withBase } from '../utils/url';
+import FormattedDate from './FormattedDate.astro';
+
+interface Props {
+	posts: CollectionEntry<'blog'>[];
+}
+
+const { posts } = Astro.props;
+---
+
+{posts.length > 0 && (
+	<section class="related-posts" aria-labelledby="related-posts-heading">
+		<h2 id="related-posts-heading">関連記事</h2>
+		<ul>
+			{posts.map((post) => (
+				<li>
+					<a href={withBase(`/blog/${post.id}/`)}>
+						<Image
+							class="related-thumb"
+							src={post.data.heroImage}
+							alt=""
+							widths={[320, 640]}
+							sizes="(min-width: 40rem) 13rem, 6rem"
+						/>
+						<span class="related-meta">
+							{POST_KIND_LABELS[post.data.kind]}・<FormattedDate date={post.data.pubDate} />
+						</span>
+						<span class="related-title">{post.data.title}</span>
+					</a>
+				</li>
+			))}
+		</ul>
+	</section>
+)}

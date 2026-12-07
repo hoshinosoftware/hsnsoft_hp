@@ -1,14 +1,18 @@
 ---
 import { getEntry, render } from 'astro:content';
 import BlogPost from '../../layouts/BlogPost.astro';
-import { getPosts, getSeriesNeighbors, type Post } from '../../utils/posts';
+import { getPosts, getRelatedPosts, getSeriesNeighbors, type Post } from '../../utils/posts';
 
 // 本番のビルドでは draft の記事のページを作らない(getPosts が除く)
 export async function getStaticPaths() {
 	const posts = await getPosts();
 	return posts.map((post) => ({
 		params: { slug: post.id },
-		props: { post, ...getSeriesNeighbors(posts, post) },
+		props: {
+			post,
+			...getSeriesNeighbors(posts, post),
+			related: getRelatedPosts(posts, post),
+		},
 	}));
 }
 
@@ -16,13 +20,14 @@ interface Props {
 	post: Post;
 	prev?: Post;
 	next?: Post;
+	related: Post[];
 }
 
-const { post, prev, next } = Astro.props;
+const { post, prev, next, related } = Astro.props;
 const series = post.data.series ? await getEntry(post.data.series) : undefined;
 const { Content } = await render(post);
 ---
 
-<BlogPost post={post} series={series} prev={prev} next={next}>
+<BlogPost post={post} series={series} prev={prev} next={next} related={related}>
 	<Content />
 </BlogPost>
