@@ -1,0 +1,95 @@
+name: PR guard
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  guard:
+    # 同じリポジトリの PR だけ(Fork と Dependabot は、トークンが読み取り専用のため対象外)
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+
+          protected='^(\.github/|\.claude/|scripts/|CLAUDE\.md$|AGENTS\.md$|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|\.npmrc$|\.gitignore$|\.gitattributes$|\.prettierrc|astro\.config\.|eslint\.config\.|vitest\.config\.|playwright\.config\.|tsconfig)'
+          pattern='eslint-disable|@ts-ignore|@ts-expect-error|@ts-nocheck|prettier-ignore|istanbul ignore|c8 ignore|v8 ignore|\.skip\(|\.only\(|\.fixme\(|--no-verify|skipLibCheck|continue-on-error|\|\| true|passWithNoTests'
+
+          gh api --paginate "repos/$GH_REPO/pulls/$PR/files" --jq '.[] | "\(.status)\t\(.filename)"' > files.tsv
+
+          touched=$(cut -f2 files.tsv | grep -E "$protected" | sed -n '1,30p' || true)
+          removed=$(awk -F'\t' '$1 == "removed" && $2 ~ /(\.test\.|\.spec\.|^tests\/)/ { print $2 }' files.tsv | sed -n '1,30p')
+
+          diff_ok=1
+          gh pr diff "$PR" > pr.diff || diff_ok=0
+          : > hits.tsv
+          if [ "$diff_ok" = 1 ]; then
+            PATTERN="$pattern" awk '
+              /^diff --git / { file = $0; sub(/^diff --git a\/.* b\//, "", file); next }
+              /^\+\+\+ / { next }
+              /^\+/ {
+                line = substr($0, 2)
+                if (match(line, ENVIRON["PATTERN"])) {
+                  print file "\t" substr(line, RSTART, RLENGTH)
+                }
+              }
+            ' pr.diff | sort -u | sed -n '1,30p' > hits.tsv
+          fi
+
+          found=0
+          {
+            echo '<!-- pr-guard -->'
+            echo '## PR guard(機械的なチェック)'
+            echo
+            echo 'ルールを回避する書き方や、保護ファイルの変更を、機械的に探した結果です。判断は、あなたが行います。'
+            if [ -n "$touched" ]; then
+              found=1
+              echo
+              echo '### 保護ファイルが変わっています'
+              printf '%s\n' "$touched" | sed 's|[^A-Za-z0-9._/-]||g; s|^|- `|; s|$|`|'
+            fi
+            if [ -n "$removed" ]; then
+              found=1
+              echo
+              echo '### テストのファイルが削除されています'
+              printf '%s\n' "$removed" | sed 's|[^A-Za-z0-9._/-]||g; s|^|- `|; s|$|`|'
+            fi
+            if [ -s hits.tsv ]; then
+              found=1
+              echo
+              echo '### 抑止や回避の書き方が、追加されています'
+              while IFS=$'\t' read -r f k; do
+                f=$(printf '%s' "$f" | sed 's|[^A-Za-z0-9._/-]||g')
+                echo "- \`$f\`: \`$k\`"
+              done < hits.tsv
+            fi
+            if [ "$diff_ok" = 0 ]; then
+              found=1
+              echo
+              echo '### 差分を読めませんでした(大きすぎる可能性)。手動で確認してください'
+            fi
+            if [ "$found" = 0 ]; then
+              echo
+              echo '指摘はありません。'
+            fi
+          } > body.md
+
+          cat body.md >> "$GITHUB_STEP_SUMMARY"
+
+          existing=$(gh api --paginate "repos/$GH_REPO/issues/$PR/comments" --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- pr-guard -->"))) | .id' | sed -n '1p')
+          if [ -n "$existing" ]; then
+            gh api --method PATCH "repos/$GH_REPO/issues/comments/$existing" -F body=@body.md > /dev/null
+          elif [ "$found" = 1 ]; then
+            gh pr comment "$PR" --body-file body.md
+          fi
