@@ -3,7 +3,7 @@ import { Font } from 'astro:assets';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { CONTACT_EMAIL, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { CONTACT_EMAIL, GITHUB_URL, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 ---
 
 <!doctype html>
@@ -20,9 +20,16 @@ import { CONTACT_EMAIL, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 			<h1 class="visually-hidden">{SITE_TITLE}</h1>
 			<section class="contact" aria-labelledby="contact-heading">
 				<h2 id="contact-heading">お仕事のご依頼・お問い合わせ</h2>
-				<a class="mail" href={`mailto:${CONTACT_EMAIL}`}>
-					{CONTACT_EMAIL}
-				</a>
+				<ul class="contact-links">
+					<li>
+						<a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+					</li>
+					<li>
+						<a href={GITHUB_URL} rel="noopener">
+							GitHub
+						</a>
+					</li>
+				</ul>
 			</section>
 		</main>
 		<Footer />
@@ -90,18 +97,25 @@ import { CONTACT_EMAIL, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 		text-shadow: 0 0 40px rgb(255 255 255 / 35%);
 	}
 
-	.mail {
+	.contact-links {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.contact-links a {
 		color: #fff;
 		font-size: clamp(1.1rem, 3.5vw, 1.6rem);
 		font-weight: 300;
 		letter-spacing: 0.08em;
-		text-decoration: underline;
-		text-decoration-thickness: 1px;
-		text-underline-offset: 0.4em;
+		text-decoration: none;
 	}
 
-	.mail:hover,
-	.mail:focus-visible {
+	.contact-links a:hover,
+	.contact-links a:focus-visible {
 		text-shadow: 0 0 20px rgb(255 255 255 / 60%);
 	}
 
