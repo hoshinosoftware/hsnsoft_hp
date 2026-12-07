@@ -9,7 +9,7 @@ export const COPYRIGHT_HOLDER = SITE_TITLE;
 export const GITHUB_URL = 'https://github.com/hoshinosoftware';
 
 /** 連絡先のメールアドレス */
-export const CONTACT_EMAIL = 'devops@hsnsoft.io';
+export const CONTACT_EMAIL = 'reply@hsnsoft.io';
 
 /** og:image の既定の画像(public/ からのパス) */
 export const DEFAULT_OG_IMAGE = {
