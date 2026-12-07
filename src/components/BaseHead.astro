@@ -14,12 +14,26 @@ interface Props {
 const { title, description, type = 'website' } = Astro.props;
 const image = Astro.props.image ?? { ...DEFAULT_OG_IMAGE, src: withBase(DEFAULT_OG_IMAGE.path) };
 
+/** <link rel="icon"> で指定するファビコンの大きさ(public/favicon/favicon-{size}.png) */
+const FAVICON_SIZES = [16, 32, 48, 192] as const;
+
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const ogImageURL = new URL(image.src, Astro.site);
 ---
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+<!-- ファビコン。ブラウザは表示する大きさに近い sizes のものを選ぶ -->
+{FAVICON_SIZES.map((size) => (
+	<link
+		rel="icon"
+		type="image/png"
+		sizes={`${size}x${size}`}
+		href={withBase(`/favicon/favicon-${size}.png`)}
+	/>
+))}
+<link rel="apple-touch-icon" sizes="180x180" href={withBase('/favicon/apple-touch-icon.png')} />
+<link rel="manifest" href={withBase('/site.webmanifest')} />
 <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
 <link
 	rel="alternate"
