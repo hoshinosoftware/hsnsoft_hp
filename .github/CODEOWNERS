@@ -8,3 +8,4 @@
 /.prettierrc.json @masterak-902
 /vitest.config.ts @masterak-902
 /playwright.config.ts @masterak-902
+/scripts/ @masterak-902
