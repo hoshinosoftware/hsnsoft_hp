@@ -1,7 +1,7 @@
 /** サイト名(画面には出さず、<title>、OGP、RSS に使う) */
 export const SITE_TITLE = 'ホシノソフトウェア';
 /** サイトの説明。meta description と OGP に使う */
-export const SITE_DESCRIPTION = 'ホシノソフトウェア - HSNSOFT.IO';
+export const SITE_DESCRIPTION = 'ものづくり記、製品レビュー、コラムを配信しているWEBメディアです。';
 
 /** 著作権者 */
 export const COPYRIGHT_HOLDER = 'hsnsoft.io';

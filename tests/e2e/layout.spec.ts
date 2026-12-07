@@ -56,6 +56,13 @@ for (const { name, path } of pages) {
 	});
 }
 
+test('トップ: サイトの説明文を meta description と og:description に出す', async ({ page }) => {
+	const description = 'ものづくり記、製品レビュー、コラムを配信しているWEBメディアです。';
+	await page.goto('/');
+	expect(await meta(page, 'name', 'description')).toBe(description);
+	expect(await meta(page, 'property', 'og:description')).toBe(description);
+});
+
 test('ブログ記事: ヘッダー、フッター、OGP が揃っている', async ({ page }) => {
 	const path = await firstPostPath(page);
 	test.skip(!path, 'ブログ記事がまだない');
