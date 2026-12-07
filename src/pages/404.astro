@@ -1,0 +1,49 @@
+---
+import { Font } from 'astro:assets';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { SITE_TITLE } from '../consts';
+import { withBase } from '../utils/url';
+import '../styles/blog.css';
+---
+
+<!doctype html>
+<html lang="ja">
+	<head>
+		<BaseHead
+			title={`ページが見つかりません | ${SITE_TITLE}`}
+			description="お探しのページは見つかりませんでした。"
+		/>
+		<meta name="robots" content="noindex" />
+		<Font cssVariable="--font-biz-udgothic" />
+	</head>
+	<body class="blog">
+		<Header />
+		<main class="not-found">
+			<p class="status" aria-hidden="true">
+				404
+			</p>
+			<h1 class="blog-title">ページが見つかりません</h1>
+			<p>お探しのページは、移動したか、削除された可能性があります。</p>
+			<p>
+				<a href={withBase('/')}>トップへ戻る</a>
+			</p>
+		</main>
+		<Footer />
+	</body>
+</html>
+
+<style>
+	.not-found {
+		text-align: center;
+	}
+
+	.status {
+		margin: 0;
+		color: var(--blog-muted);
+		font-size: clamp(3rem, 12vw, 5rem);
+		font-weight: 700;
+		letter-spacing: 0.1em;
+	}
+</style>

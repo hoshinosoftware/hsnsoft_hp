@@ -1,9 +1,36 @@
 ---
-import { SITE_TITLE } from '../consts';
+import { COPYRIGHT_HOLDER, GITHUB_URL } from '../consts';
 
 const today = new Date();
 ---
 
 <footer>
-	&copy; {today.getFullYear()} {SITE_TITLE}
+	<p class="footer-links">
+		<a href={GITHUB_URL} rel="noopener">
+			GitHub
+		</a>
+	</p>
+	<p class="copyright">
+		&copy; {today.getFullYear()} {COPYRIGHT_HOLDER}
+	</p>
 </footer>
+
+<style>
+	p {
+		margin: 0;
+	}
+
+	.copyright {
+		margin-top: 0.5rem;
+	}
+
+	a {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	a:hover,
+	a:focus-visible {
+		text-decoration: underline;
+	}
+</style>

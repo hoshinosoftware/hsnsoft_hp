@@ -20,15 +20,14 @@ body.blog {
 	-webkit-font-smoothing: antialiased;
 }
 
-/* ヘッダー・フッター */
-body.blog > header,
+/* ヘッダー・フッター(ヘッダーの位置と幅は Header.astro で全ページ共通にしている) */
 body.blog > footer {
 	max-width: var(--blog-width);
 	margin: 0 auto;
 	padding: 1.5rem;
 }
 
-body.blog > header {
+body.blog > header > nav {
 	border-bottom: 1px solid var(--blog-border);
 }
 
