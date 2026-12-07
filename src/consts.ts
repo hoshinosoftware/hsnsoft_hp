@@ -1,5 +1,5 @@
 /** サイト名。著作権者もこの名前を使う(画面には出さず、<title>、OGP、RSS に使う) */
-export const SITE_TITLE = 'ホシノソフトウェア';
+export const SITE_TITLE = 'HSNSOFT.IO';
 /** サイトの説明。meta description と OGP に使う */
 export const SITE_DESCRIPTION = 'ホシノソフトウェア - HSNSOFT.IO';
 

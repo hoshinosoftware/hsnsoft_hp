@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 
-const SITE_NAME = 'ホシノソフトウェア';
+const SITE_NAME = 'HSNSOFT.IO';
 const NOT_FOUND_PATH = '/this-page-does-not-exist/';
 
 // 全ページ共通の土台を確かめる対象(404 ページも含む)
@@ -37,7 +37,7 @@ async function checkCommonLayout(page: Page, path: string) {
 	await expect(header).not.toContainText(SITE_NAME);
 	await expect(header.locator('img, svg')).toHaveCount(0);
 
-	// フッター: © 2025 ホシノソフトウェア だけ(GitHub はトップの連絡先に置く)
+	// フッター: © 2025 HSNSOFT.IO だけ(GitHub はトップの連絡先に置く)
 	const footer = page.locator('body > footer');
 	await expect(footer).toHaveText(`© 2025 ${SITE_NAME}`);
 	await expect(footer.locator('a')).toHaveCount(0);
