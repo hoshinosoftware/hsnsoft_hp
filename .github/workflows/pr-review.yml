@@ -81,8 +81,8 @@ jobs:
             lint の抑止、テストのスキップ、保護ファイルの変更は、別のチェックが行うので、扱わないでください。確実でないことは unclear と書き、推測で指摘を作らないでください。
           claude_args: |
             --permission-mode default
-            --allowedTools "Read,Glob,Grep"
-            --disallowedTools "Bash,Write,Edit,MultiEdit,NotebookEdit,WebFetch,WebSearch"
+            --allowedTools "Read(pr-head/**),Read(/${{ runner.temp }}/review-input/**),Read(CLAUDE.md),Glob,Grep"
+            --disallowedTools "Bash,Write,Edit,MultiEdit,NotebookEdit,WebFetch,WebSearch,Read(//proc/**),Read(//sys/**),Read(//etc/**)"
             --add-dir ${{ runner.temp }}/review-input
             --add-dir pr-head
             --max-turns 15
@@ -107,6 +107,10 @@ jobs:
             + "\n\n### Issue にない変更・範囲を超えた変更\n" + ((.out_of_scope // []) | list)
             + "\n\n### 規約への違反\n" + ((.convention_issues // []) | list)
           ' > body.md
+          if grep -qiE 'sk-ant-|ghp_|ghs_|gho_|ghu_|ghr_|github_pat_|CLAUDE_CODE_OAUTH_TOKEN|BEGIN [A-Z ]*PRIVATE KEY' body.md; then
+            echo '::error::秘密らしい文字列が含まれているため、投稿しません'
+            exit 1
+          fi
           cat body.md >> "$GITHUB_STEP_SUMMARY"
           existing=$(gh api --paginate "repos/$GH_REPO/issues/$PR/comments" --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- pr-review -->"))) | .id' | sed -n '1p')
           if [ -n "$existing" ]; then
