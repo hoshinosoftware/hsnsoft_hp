@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# review check
 # PostToolUse (Edit|Write): 編集されたファイルを Prettier で整形する
 set -u
 file=$(jq -r '.tool_input.file_path // empty')
