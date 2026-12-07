@@ -1,7 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 
 const SITE_NAME = 'ホシノソフトウェア';
-const GITHUB_URL = 'https://github.com/hoshinosoftware';
 const NOT_FOUND_PATH = '/this-page-does-not-exist/';
 
 // 全ページ共通の土台を確かめる対象(404 ページも含む)
@@ -38,14 +37,10 @@ async function checkCommonLayout(page: Page, path: string) {
 	await expect(header).not.toContainText(SITE_NAME);
 	await expect(header.locator('img, svg')).toHaveCount(0);
 
-	// フッター: © 年 ホシノソフトウェア と GitHub へのリンク
+	// フッター: © 年 ホシノソフトウェア だけ(GitHub はトップの連絡先に置く)
 	const footer = page.locator('body > footer');
-	await expect(footer).toContainText(`© ${new Date().getFullYear()} ${SITE_NAME}`);
-	await expect(footer.locator(`a[href="${GITHUB_URL}"]`)).toHaveCount(1);
-	// 著作権の表示はフッターの一番下
-	await expect(footer.locator(':scope > :last-child')).toContainText(
-		`© ${new Date().getFullYear()} ${SITE_NAME}`,
-	);
+	await expect(footer).toHaveText(`© ${new Date().getFullYear()} ${SITE_NAME}`);
+	await expect(footer.locator('a')).toHaveCount(0);
 
 	// OGP と Twitter Card
 	const ogImage = await meta(page, 'property', 'og:image');

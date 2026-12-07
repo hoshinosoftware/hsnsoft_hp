@@ -3,7 +3,7 @@ import { Font } from 'astro:assets';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { CONTACT_EMAIL, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 ---
 
 <!doctype html>
@@ -16,15 +16,18 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 	<body class="home">
 		<Header />
 		<main>
-			<h1>Coming Soon</h1>
-			<div class="samples">
-				<p class="lead" lang="en">
-					We are getting ready to launch something <strong>new</strong>. Stay tuned for updates.
-				</p>
-				<p class="lead">
-					新しいサイトを<strong>準備中</strong>です。公開まで、もうしばらくお待ちください。
-				</p>
-			</div>
+			<!-- ページの見出しは読み上げソフト向けで、画面には表示しない -->
+			<h1 class="visually-hidden">{SITE_TITLE}</h1>
+			<section class="contact" aria-labelledby="contact-heading">
+				<h2 id="contact-heading">
+					<span class="phrase">お仕事のご依頼</span>
+					<span class="sep">・</span>
+					<span class="phrase">お問い合わせ</span>
+				</h2>
+				<a class="mail" href={`mailto:${CONTACT_EMAIL}`}>
+					{CONTACT_EMAIL}
+				</a>
+			</section>
 		</main>
 		<Footer />
 	</body>
@@ -62,28 +65,70 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 		padding: 2rem;
 	}
 
-	h1 {
-		margin: 0;
-		font-size: clamp(2.5rem, 9vw, 6rem);
-		font-weight: 200;
-		letter-spacing: 0.15em;
+	.visually-hidden {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		clip-path: inset(50%);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	/* 背景のグラデーションを透かす、すりガラスのカード */
+	.contact {
+		display: flex;
+		flex-direction: column;
+		gap: 1.75rem;
+		align-items: center;
+		box-sizing: border-box;
+		max-width: 100%;
+		padding: clamp(2rem, 6vw, 3rem) clamp(1.5rem, 6vw, 3.5rem);
 		text-align: center;
+		background: rgb(255 255 255 / 10%);
+		border: 1px solid rgb(255 255 255 / 25%);
+		border-radius: 0.375rem;
+		box-shadow: 0 20px 50px rgb(0 0 0 / 25%);
+		backdrop-filter: blur(12px);
+	}
+
+	h2 {
+		margin: 0;
+		font-size: clamp(1.25rem, 4vw, 2rem);
+		font-weight: 300;
+		letter-spacing: 0.1em;
 		text-shadow: 0 0 40px rgb(255 255 255 / 35%);
 	}
 
-	.samples {
-		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
+	.phrase {
+		white-space: nowrap;
 	}
 
-	.lead {
-		max-width: 40rem;
-		margin: 0;
-		color: rgb(255 255 255 / 85%);
-		font-size: clamp(0.95rem, 2.2vw, 1.15rem);
-		line-height: 2;
-		text-align: center;
+	/* 狭い画面では「・」を消し、「お仕事のご依頼」と「お問い合わせ」の2行にする */
+	@media (max-width: 40rem) {
+		.phrase {
+			display: block;
+		}
+
+		.sep {
+			display: none;
+		}
+	}
+
+	.mail {
+		color: #fff;
+		font-size: clamp(1.1rem, 3.5vw, 1.6rem);
+		font-weight: 300;
+		letter-spacing: 0.08em;
+		text-decoration: none;
+	}
+
+	.mail:hover,
+	.mail:focus-visible {
+		text-shadow: 0 0 20px rgb(255 255 255 / 60%);
 	}
 
 	:global(body.home footer) {

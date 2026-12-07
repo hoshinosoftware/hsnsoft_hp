@@ -1,15 +1,10 @@
 ---
-import { COPYRIGHT_HOLDER, GITHUB_URL } from '../consts';
+import { COPYRIGHT_HOLDER } from '../consts';
 
 const today = new Date();
 ---
 
 <footer>
-	<p class="footer-links">
-		<a href={GITHUB_URL} rel="noopener">
-			GitHub
-		</a>
-	</p>
 	<p class="copyright">
 		&copy; {today.getFullYear()} {COPYRIGHT_HOLDER}
 	</p>
@@ -18,19 +13,5 @@ const today = new Date();
 <style>
 	p {
 		margin: 0;
-	}
-
-	.copyright {
-		margin-top: 0.5rem;
-	}
-
-	a {
-		color: inherit;
-		text-decoration: none;
-	}
-
-	a:hover,
-	a:focus-visible {
-		text-decoration: underline;
 	}
 </style>

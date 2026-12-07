@@ -5,11 +5,8 @@ export const SITE_DESCRIPTION = 'ホシノソフトウェアのブログ兼ポ�
 /** 著作権者 */
 export const COPYRIGHT_HOLDER = SITE_TITLE;
 
-/** GitHub の組織ページ */
-export const GITHUB_URL = 'https://github.com/hoshinosoftware';
-
 /** 連絡先のメールアドレス */
-export const CONTACT_EMAIL = 'devops@hsnsoft.io';
+export const CONTACT_EMAIL = 'contact@hsnsoft.io';
 
 /** og:image の既定の画像(public/ からのパス) */
 export const DEFAULT_OG_IMAGE = {
