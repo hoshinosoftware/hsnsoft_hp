@@ -1,10 +1,11 @@
 /** サイト名(画面には出さず、<title>、OGP、RSS に使う) */
-export const SITE_TITLE = 'HSNSOFT.IO';
+export const SITE_TITLE = 'ホシノソフトウェア';
 /** サイトの説明。meta description と OGP に使う */
-export const SITE_DESCRIPTION = 'ホシノソフトウェア - HSNSOFT.IO';
+export const SITE_DESCRIPTION =
+	'ホシノソフトウェアは、ものづくり記、製品レビュー、コラムを配信しているWEBメディアです。';
 
 /** 著作権者 */
-export const COPYRIGHT_HOLDER = 'ホシノソフトウェア - HSNSOFT.IO';
+export const COPYRIGHT_HOLDER = 'hsnsoft.io';
 
 /** 著作権表記の年(毎年は変えず、この年に固定する) */
 export const COPYRIGHT_YEAR = 2025;

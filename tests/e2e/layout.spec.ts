@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 
-const SITE_NAME = 'HSNSOFT.IO';
+const SITE_NAME = 'ホシノソフトウェア';
 const NOT_FOUND_PATH = '/this-page-does-not-exist/';
 
 // 全ページ共通の土台を確かめる対象(404 ページも含む)
@@ -37,9 +37,9 @@ async function checkCommonLayout(page: Page, path: string) {
 	await expect(header).not.toContainText(SITE_NAME);
 	await expect(header.locator('img, svg')).toHaveCount(0);
 
-	// フッター: © 2025 ホシノソフトウェア - HSNSOFT.IO だけ(GitHub はトップの連絡先に置く)
+	// フッター: © 2025 hsnsoft.io だけ(GitHub はトップの連絡先に置く)
 	const footer = page.locator('body > footer');
-	await expect(footer).toHaveText(`© 2025 ホシノソフトウェア - ${SITE_NAME}`);
+	await expect(footer).toHaveText('© 2025 hsnsoft.io');
 	await expect(footer.locator('a')).toHaveCount(0);
 
 	// OGP と Twitter Card
@@ -55,6 +55,14 @@ for (const { name, path } of pages) {
 		await checkCommonLayout(page, path);
 	});
 }
+
+test('トップ: サイトの説明文を meta description と og:description に出す', async ({ page }) => {
+	const description =
+		'ホシノソフトウェアは、ものづくり記、製品レビュー、コラムを配信しているWEBメディアです。';
+	await page.goto('/');
+	expect(await meta(page, 'name', 'description')).toBe(description);
+	expect(await meta(page, 'property', 'og:description')).toBe(description);
+});
 
 test('ブログ記事: ヘッダー、フッター、OGP が揃っている', async ({ page }) => {
 	const path = await firstPostPath(page);

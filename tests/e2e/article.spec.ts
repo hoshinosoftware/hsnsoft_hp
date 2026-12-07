@@ -143,7 +143,7 @@ test.describe('このメディアについて', () => {
 		await expect(about).toContainText('運営');
 		await expect(about).toContainText('ホシノソフトウェア');
 		await expect(about.locator('p')).toHaveText(
-			'HSNSOFT.IO は、ホシノソフトウェアが運営するメディアです。制作記、レビュー、コラムを掲載しています。',
+			'ホシノソフトウェアは、ものづくり記、製品レビュー、コラムを配信しているWEBメディアです。',
 		);
 
 		const link = about.getByRole('link');
