@@ -1,0 +1,178 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const { getCollection } = vi.hoisted(() => ({ getCollection: vi.fn() }));
+vi.mock('astro:content', () => ({ getCollection }));
+
+import {
+	assertSeriesExist,
+	getPosts,
+	getSeriesNeighbors,
+	getSeriesPosts,
+	isVisible,
+	sortByNewest,
+} from './posts';
+
+type TestPost = {
+	id: string;
+	data: {
+		pubDate: Date;
+		draft: boolean;
+		series?: { id: string; collection: 'series' };
+		seriesOrder?: number;
+	};
+};
+
+function post(
+	id: string,
+	pubDate: string,
+	options: { draft?: boolean; series?: string; seriesOrder?: number } = {},
+): TestPost {
+	return {
+		id,
+		data: {
+			pubDate: new Date(pubDate),
+			draft: options.draft ?? false,
+			series: options.series ? { id: options.series, collection: 'series' } : undefined,
+			seriesOrder: options.seriesOrder,
+		},
+	};
+}
+
+describe('isVisible', () => {
+	it('公開の記事は、本番でも開発でも表示する', () => {
+		expect(isVisible(post('a', '2026-01-01'), false)).toBe(true);
+		expect(isVisible(post('a', '2026-01-01'), true)).toBe(true);
+	});
+
+	it('draft の記事は、本番では出さず、開発では表示する', () => {
+		const draft = post('a', '2026-01-01', { draft: true });
+		expect(isVisible(draft, false)).toBe(false);
+		expect(isVisible(draft, true)).toBe(true);
+	});
+});
+
+describe('sortByNewest', () => {
+	it('公開日の新しい順に並べる', () => {
+		const posts = [post('old', '2026-01-01'), post('new', '2026-03-01'), post('mid', '2026-02-01')];
+		expect(sortByNewest(posts).map((p) => p.id)).toEqual(['new', 'mid', 'old']);
+	});
+
+	it('公開日が同じなら ID の昇順にし、順番を毎回そろえる', () => {
+		const posts = [post('b', '2026-01-01'), post('a', '2026-01-01')];
+		expect(sortByNewest(posts).map((p) => p.id)).toEqual(['a', 'b']);
+	});
+
+	it('元の配列を変えない', () => {
+		const posts = [post('old', '2026-01-01'), post('new', '2026-03-01')];
+		sortByNewest(posts);
+		expect(posts.map((p) => p.id)).toEqual(['old', 'new']);
+	});
+});
+
+describe('連載', () => {
+	// 公開日の順番と、連載の順番(seriesOrder)が違う場合も含める
+	const posts = [
+		post('grid-2', '2026-02-01', { series: 'off-grid', seriesOrder: 2 }),
+		post('grid-1', '2026-03-01', { series: 'off-grid', seriesOrder: 1 }),
+		post('grid-3', '2026-01-01', { series: 'off-grid', seriesOrder: 3 }),
+		post('server-1', '2026-01-15', { series: 'home-server', seriesOrder: 1 }),
+		post('single', '2026-01-20'),
+	];
+	const byId = (id: string) => posts.find((p) => p.id === id)!;
+
+	it('getSeriesPosts は、その連載の記事だけを seriesOrder の順に返す', () => {
+		expect(getSeriesPosts(posts, 'off-grid').map((p) => p.id)).toEqual([
+			'grid-1',
+			'grid-2',
+			'grid-3',
+		]);
+		expect(getSeriesPosts(posts, 'none')).toEqual([]);
+	});
+
+	it('途中の回は、前の回と次の回を返す', () => {
+		const { prev, next } = getSeriesNeighbors(posts, byId('grid-2'));
+		expect(prev?.id).toBe('grid-1');
+		expect(next?.id).toBe('grid-3');
+	});
+
+	it('最初の回には前の回がなく、最後の回には次の回がない', () => {
+		expect(getSeriesNeighbors(posts, byId('grid-1')).prev).toBeUndefined();
+		expect(getSeriesNeighbors(posts, byId('grid-1')).next?.id).toBe('grid-2');
+		expect(getSeriesNeighbors(posts, byId('grid-3')).prev?.id).toBe('grid-2');
+		expect(getSeriesNeighbors(posts, byId('grid-3')).next).toBeUndefined();
+	});
+
+	it('ほかの連載の記事を前後の回にしない', () => {
+		expect(getSeriesNeighbors(posts, byId('server-1'))).toEqual({
+			prev: undefined,
+			next: undefined,
+		});
+	});
+
+	it('連載に入っていない記事は、前後の回がない', () => {
+		expect(getSeriesNeighbors(posts, byId('single'))).toEqual({});
+	});
+
+	it('本番で draft の回を除いたあとは、その回を飛ばして前後をつなぐ', () => {
+		const withDraft = [
+			post('a-1', '2026-01-01', { series: 's', seriesOrder: 1 }),
+			post('a-2', '2026-01-02', { series: 's', seriesOrder: 2, draft: true }),
+			post('a-3', '2026-01-03', { series: 's', seriesOrder: 3 }),
+		];
+		const published = withDraft.filter((p) => isVisible(p, false));
+		const { prev, next } = getSeriesNeighbors(published, published[0]);
+		expect(prev).toBeUndefined();
+		expect(next?.id).toBe('a-3');
+	});
+});
+
+describe('assertSeriesExist', () => {
+	const seriesIds = new Set(['off-grid']);
+
+	it('連載がすべてあれば、何もしない', () => {
+		const posts = [
+			post('a', '2026-01-01', { series: 'off-grid', seriesOrder: 1 }),
+			post('b', '2026-01-01'),
+		];
+		expect(() => assertSeriesExist(posts, seriesIds)).not.toThrow();
+	});
+
+	it('存在しない連載を指す記事があれば、記事と連載の ID を挙げて失敗する', () => {
+		const posts = [post('a', '2026-01-01', { series: 'typo', seriesOrder: 1 })];
+		expect(() => assertSeriesExist(posts, seriesIds)).toThrow('a(series: typo)');
+	});
+});
+
+describe('getPosts', () => {
+	let blog: TestPost[];
+	let series: { id: string }[];
+
+	beforeEach(() => {
+		blog = [
+			post('old', '2026-01-01'),
+			post('draft', '2026-03-01', { draft: true }),
+			post('new', '2026-02-01', { series: 'off-grid', seriesOrder: 1 }),
+		];
+		series = [{ id: 'off-grid' }];
+		getCollection.mockReset();
+		getCollection.mockImplementation(async (name: string) => (name === 'blog' ? blog : series));
+	});
+
+	it('本番では draft を除き、新しい順に返す', async () => {
+		expect((await getPosts(false)).map((p) => p.id)).toEqual(['new', 'old']);
+	});
+
+	it('開発では draft も含めて、新しい順に返す', async () => {
+		expect((await getPosts(true)).map((p) => p.id)).toEqual(['draft', 'new', 'old']);
+	});
+
+	it('引数を省くと、Vitest(開発モード)なので draft も含める', async () => {
+		expect(import.meta.env.DEV).toBe(true);
+		expect((await getPosts()).map((p) => p.id)).toContain('draft');
+	});
+
+	it('存在しない連載を指す記事があれば失敗する(draft の記事でも)', async () => {
+		blog.push(post('typo', '2026-01-01', { draft: true, series: 'no-such', seriesOrder: 1 }));
+		await expect(getPosts(false)).rejects.toThrow('typo(series: no-such)');
+	});
+});
