@@ -7,6 +7,9 @@ if [ "$(jq -r '.stop_hook_active // false' <<<"$input")" = "true" ]; then
 	exit 0
 fi
 cd "$CLAUDE_PROJECT_DIR" || exit 0
+if [ -z "$(git status --porcelain)" ] && [ "$(git rev-list --count origin/main..HEAD 2>/dev/null || echo 0)" = "0" ]; then
+	exit 0
+fi
 if output=$(pnpm verify 2>&1); then
 	exit 0
 fi
