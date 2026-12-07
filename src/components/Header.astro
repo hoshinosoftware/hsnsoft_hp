@@ -21,7 +21,18 @@ const links = [
 </header>
 
 <style>
+	/*
+	 * 位置と幅は全ページ共通(ページごとに変えるのは色や書体だけ)。
+	 * トップの body は flex なので、header は画面幅に広げ、中央寄せは nav で行う
+	 */
+	nav {
+		max-width: 44rem;
+		margin: 0 auto;
+		padding: 1.5rem;
+	}
+
 	.site-nav {
+		line-height: 1.5;
 		display: flex;
 		gap: 1.5rem;
 		margin: 0;

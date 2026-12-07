@@ -42,6 +42,10 @@ async function checkCommonLayout(page: Page, path: string) {
 	const footer = page.locator('body > footer');
 	await expect(footer).toContainText(`© ${new Date().getFullYear()} ${SITE_NAME}`);
 	await expect(footer.locator(`a[href="${GITHUB_URL}"]`)).toHaveCount(1);
+	// 著作権の表示はフッターの一番下
+	await expect(footer.locator(':scope > :last-child')).toContainText(
+		`© ${new Date().getFullYear()} ${SITE_NAME}`,
+	);
 
 	// OGP と Twitter Card
 	const ogImage = await meta(page, 'property', 'og:image');
@@ -74,4 +78,25 @@ test('存在しないパスを開くと、独自の 404 ページが表示され
 	expect(response?.status()).toBe(404);
 	await expect(page.locator('h1')).toHaveText('ページが見つかりません');
 	await expect(page).toHaveTitle(`ページが見つかりません | ${SITE_NAME}`);
+});
+
+test('ヘッダーのリンクの位置が、トップとほかのページで同じ', async ({ page }) => {
+	// 書体の違いで文字の箱の大きさが変わるため、リンクを並べた枠(li)の位置で比べる
+	const positions: { name: string; boxes: { x: number; y: number }[] }[] = [];
+	for (const { name, path } of pages) {
+		await page.goto(path);
+		const boxes = await page.locator('body > header li').evaluateAll((els) =>
+			els.map((el) => {
+				const { x, y } = el.getBoundingClientRect();
+				return { x: Math.round(x), y: Math.round(y) };
+			}),
+		);
+		positions.push({ name, boxes });
+	}
+	const [top, ...rest] = positions;
+	for (const { name, boxes } of rest) {
+		// 先頭(トップ)の位置は同じ。2 つ目は文字幅の差で横にずれうるので縦位置だけ比べる
+		expect(boxes[0], `${name} の「トップ」の位置が ${top.name} と同じ`).toEqual(top.boxes[0]);
+		expect(boxes[1].y, `${name} の「ブログ」の縦位置が ${top.name} と同じ`).toBe(top.boxes[1].y);
+	}
 });

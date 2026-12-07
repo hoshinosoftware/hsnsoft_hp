@@ -5,13 +5,13 @@ const today = new Date();
 ---
 
 <footer>
-	<p class="copyright">
-		&copy; {today.getFullYear()} {COPYRIGHT_HOLDER}
-	</p>
 	<p class="footer-links">
 		<a href={GITHUB_URL} rel="noopener">
 			GitHub
 		</a>
+	</p>
+	<p class="copyright">
+		&copy; {today.getFullYear()} {COPYRIGHT_HOLDER}
 	</p>
 </footer>
 
@@ -20,7 +20,7 @@ const today = new Date();
 		margin: 0;
 	}
 
-	.footer-links {
+	.copyright {
 		margin-top: 0.5rem;
 	}
 
