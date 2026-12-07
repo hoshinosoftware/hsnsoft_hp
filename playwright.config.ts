@@ -1,8 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4321;
+// 開発サーバー(既定 4321)と重ならないポートにする。重なると、ローカルでは起動中の開発サーバーを
+// 再利用してしまい、draft の記事が見えるなど、本番と違う状態をテストすることになる
+const PORT = 4331;
 /** テスト用の記事でビルドしたサイト(dist-e2e)を配信するポート */
-const FIXTURES_PORT = 4322;
+const FIXTURES_PORT = 4332;
 const BASE_PATH = '/';
 
 /** 記事ページのテスト。本番の記事は増減するので、テスト用の記事(tests/fixtures/content/)で確かめる */
