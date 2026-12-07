@@ -20,9 +20,9 @@ import { CONTACT_EMAIL, GITHUB_URL, SITE_DESCRIPTION, SITE_TITLE } from '../cons
 			<h1 class="visually-hidden">{SITE_TITLE}</h1>
 			<section class="contact" aria-labelledby="contact-heading">
 				<h2 id="contact-heading">
-					お仕事のご依頼・
-					<wbr />
-					お問い合わせ
+					<span class="phrase">お仕事のご依頼</span>
+					<span class="sep">・</span>
+					<span class="phrase">お問い合わせ</span>
 				</h2>
 				<ul class="contact-links">
 					<li>
@@ -104,12 +104,25 @@ import { CONTACT_EMAIL, GITHUB_URL, SITE_DESCRIPTION, SITE_TITLE } from '../cons
 
 	h2 {
 		margin: 0;
-		/* 「・」の後ろだけで折り返す */
-		word-break: keep-all;
 		font-size: clamp(1.25rem, 4vw, 2rem);
 		font-weight: 300;
 		letter-spacing: 0.1em;
 		text-shadow: 0 0 40px rgb(255 255 255 / 35%);
+	}
+
+	.phrase {
+		white-space: nowrap;
+	}
+
+	/* 狭い画面では「・」を消し、「お仕事のご依頼」と「お問い合わせ」の2行にする */
+	@media (max-width: 40rem) {
+		.phrase {
+			display: block;
+		}
+
+		.sep {
+			display: none;
+		}
 	}
 
 	.contact-links {
