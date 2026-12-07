@@ -229,3 +229,133 @@ body.blog main {
 .back-link a:hover {
 	color: var(--blog-accent);
 }
+
+/* 一覧のサムネイル */
+.post-list a {
+	display: flex;
+	gap: 1rem;
+	align-items: flex-start;
+}
+
+.post-list .post-thumb {
+	flex: none;
+	width: 6rem;
+	height: auto;
+	aspect-ratio: 16 / 9;
+	object-fit: cover;
+	border-radius: 6px;
+}
+
+@media (min-width: 40rem) {
+	.post-list .post-thumb {
+		width: 10rem;
+	}
+}
+
+.post-list .post-body {
+	display: block;
+	min-width: 0;
+}
+
+/* 種類・進み具合・PR・下書きの印 */
+.badges {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 0.375rem;
+	margin-left: 0.5rem;
+	vertical-align: middle;
+}
+
+.badge {
+	padding: 0 0.5em;
+	border: 1px solid var(--blog-border);
+	border-radius: 4px;
+	font-size: 0.75rem;
+	line-height: 1.6;
+}
+
+.badge-pr {
+	border-color: #b45309;
+	color: #b45309;
+}
+
+.badge-draft {
+	border-color: #b91c1c;
+	background: #fef2f2;
+	color: #b91c1c;
+}
+
+.post-series {
+	display: block;
+	margin: 0.25rem 0 0;
+	color: var(--blog-accent);
+	font-size: 0.8125rem;
+}
+
+/* 記事の冒頭 */
+.post-sponsored {
+	margin: 1rem 0 0;
+	padding: 0.5em 0.75em;
+	border-radius: 4px;
+	background: #fffbeb;
+	color: #92400e;
+	font-size: 0.875rem;
+}
+
+.post-lead {
+	margin: 1.25rem 0 0;
+	color: var(--blog-muted);
+}
+
+.post-hero {
+	display: block;
+	width: 100%;
+	height: auto;
+	margin-top: 1.5rem;
+	border-radius: 8px;
+}
+
+.post-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1rem;
+	margin: 3rem 0 0;
+	padding: 0;
+	color: var(--blog-muted);
+	font-size: 0.875rem;
+	list-style: none;
+}
+
+/* 連載の前後の回 */
+.series-nav {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 1rem;
+	margin-top: 3rem;
+}
+
+.series-nav a {
+	display: block;
+	padding: 1rem;
+	border: 1px solid var(--blog-border);
+	border-radius: 6px;
+	color: inherit;
+	font-size: 0.9375rem;
+	line-height: 1.6;
+	text-decoration: none;
+}
+
+.series-nav a:hover {
+	border-color: var(--blog-accent);
+}
+
+.series-nav .series-next {
+	grid-column: 2;
+	text-align: right;
+}
+
+.series-nav-label {
+	display: block;
+	color: var(--blog-muted);
+	font-size: 0.8125rem;
+}

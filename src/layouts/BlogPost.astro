@@ -1,22 +1,43 @@
 ---
-import { Font } from 'astro:assets';
+import { Font, getImage, Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import PostBadges from '../components/PostBadges.astro';
 import { withBase } from '../utils/url';
 import '../styles/blog.css';
 
-type Props = CollectionEntry<'blog'>['data'];
+interface Props {
+	post: CollectionEntry<'blog'>;
+	series?: CollectionEntry<'series'>;
+	prev?: CollectionEntry<'blog'>;
+	next?: CollectionEntry<'blog'>;
+}
 
-const { title, description, pubDate, updatedDate } = Astro.props;
+const { post, series, prev, next } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, heroAlt, tags, sponsored } = post.data;
+
+// og:image も Astro の画像処理を通す(元の画像をそのまま出すと、EXIF が残るため)
+const ogImage = await getImage({
+	src: heroImage,
+	width: 1200,
+	height: 630,
+	fit: 'cover',
+	format: 'jpeg',
+});
 ---
 
 <!doctype html>
 <html lang="ja">
 	<head>
-		<BaseHead title={title} description={description} />
+		<BaseHead
+			title={title}
+			description={description}
+			type="article"
+			image={{ src: ogImage.src, width: 1200, height: 630, alt: heroAlt }}
+		/>
 		<Font cssVariable="--font-biz-udgothic" />
 	</head>
 	<body class="blog">
@@ -31,13 +52,53 @@ const { title, description, pubDate, updatedDate } = Astro.props;
 								(更新: <FormattedDate date={updatedDate} />)
 							</>
 						)}
+						<PostBadges {...post.data} />
 					</p>
 					<h1>{title}</h1>
+					{series && (
+						<p class="post-series">
+							連載「{series.data.name}」第{post.data.seriesOrder}回
+						</p>
+					)}
+					{sponsored && <p class="post-sponsored">この記事は広告・PR を含みます。</p>}
+					<p class="post-lead">{description}</p>
+					<Image
+						class="post-hero"
+						src={heroImage}
+						alt={heroAlt}
+						widths={[704, 1408]}
+						sizes="(min-width: 44rem) 41rem, 100vw"
+						loading="eager"
+						fetchpriority="high"
+					/>
 				</header>
 				<div class="prose">
 					<slot />
 				</div>
+				{tags.length > 0 && (
+					<ul class="post-tags" aria-label="タグ">
+						{tags.map((tag) => (
+							<li>#{tag}</li>
+						))}
+					</ul>
+				)}
 			</article>
+			{series && (prev || next) && (
+				<nav class="series-nav" aria-label={`連載「${series.data.name}」`}>
+					{prev && (
+						<a class="series-prev" href={withBase(`/blog/${prev.id}/`)}>
+							<span class="series-nav-label">← 前の回</span>
+							{prev.data.title}
+						</a>
+					)}
+					{next && (
+						<a class="series-next" href={withBase(`/blog/${next.id}/`)}>
+							<span class="series-nav-label">次の回 →</span>
+							{next.data.title}
+						</a>
+					)}
+				</nav>
+			)}
 			<p class="back-link">
 				<a href={withBase('/blog/')}>← ブログ一覧へ</a>
 			</p>

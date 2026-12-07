@@ -1,16 +1,19 @@
 ---
-import { Font } from 'astro:assets';
+import { Font, Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/Header.astro';
+import PostBadges from '../../components/PostBadges.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import { getPosts } from '../../utils/posts';
 import { withBase } from '../../utils/url';
 import '../../styles/blog.css';
 
-const posts = (await getCollection('blog')).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+const posts = await getPosts();
+const seriesNames = new Map(
+	(await getCollection('series')).map((series) => [series.id, series.data.name]),
 );
 ---
 
@@ -31,11 +34,26 @@ const posts = (await getCollection('blog')).sort(
 					{posts.map((post) => (
 						<li>
 							<a href={withBase(`/blog/${post.id}/`)}>
-								<span class="post-meta">
-									<FormattedDate date={post.data.pubDate} />
+								<Image
+									class="post-thumb"
+									src={post.data.heroImage}
+									alt={post.data.heroAlt}
+									widths={[240, 480]}
+									sizes="(min-width: 40rem) 10rem, 6rem"
+								/>
+								<span class="post-body">
+									<span class="post-meta">
+										<FormattedDate date={post.data.pubDate} />
+										<PostBadges {...post.data} />
+									</span>
+									<span class="post-title">{post.data.title}</span>
+									{post.data.series && (
+										<span class="post-series">
+											連載「{seriesNames.get(post.data.series.id)}」第{post.data.seriesOrder}回
+										</span>
+									)}
+									<span class="post-description">{post.data.description}</span>
 								</span>
-								<span class="post-title">{post.data.title}</span>
-								<span class="post-description">{post.data.description}</span>
 							</a>
 						</li>
 					))}

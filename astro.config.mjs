@@ -3,11 +3,13 @@
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig, fontProviders } from 'astro/config';
+import { imagePrivacy } from './src/integrations/image-privacy';
 
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://hsnsoft.io',
-	integrations: [mdx(), sitemap()],
+	// imagePrivacy: 公開する画像から位置情報を取り除く(src/integrations/image-privacy.ts)
+	integrations: [mdx(), sitemap(), imagePrivacy()],
 	// Google Fonts をビルド時にダウンロードして自サイトから配信する(外部への接続なし)
 	fonts: [
 		{
