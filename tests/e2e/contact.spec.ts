@@ -5,11 +5,11 @@ test.describe('トップ(連絡先)', () => {
 		await page.goto('/');
 	});
 
-	test('reply@hsnsoft.io への mailto のリンクがある', async ({ page }) => {
-		const link = page.locator('main a[href="mailto:reply@hsnsoft.io"]');
+	test('contact@hsnsoft.io への mailto のリンクがある', async ({ page }) => {
+		const link = page.locator('main a[href="mailto:contact@hsnsoft.io"]');
 		await expect(link).toHaveCount(1);
 		await expect(link).toBeVisible();
-		await expect(link).toHaveText('reply@hsnsoft.io');
+		await expect(link).toHaveText('contact@hsnsoft.io');
 	});
 
 	test('メールのリンクに下線がない', async ({ page }) => {
