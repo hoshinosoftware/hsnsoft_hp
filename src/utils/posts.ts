@@ -56,9 +56,10 @@ export function getSeriesNeighbors<T extends PostLike>(
  * 存在しない連載を指す記事があれば、その記事の ID と連載の ID を挙げて例外を投げる。
  */
 export function assertSeriesExist(posts: readonly PostLike[], seriesIds: ReadonlySet<string>) {
-	const missing = posts
-		.filter((post) => post.data.series && !seriesIds.has(post.data.series.id))
-		.map((post) => `${post.id}(series: ${post.data.series!.id})`);
+	const missing = posts.flatMap((post) => {
+		const seriesId = post.data.series?.id;
+		return seriesId && !seriesIds.has(seriesId) ? [`${post.id}(series: ${seriesId})`] : [];
+	});
 	if (missing.length > 0) {
 		throw new Error(
 			`存在しない連載を指している記事があります: ${missing.join(', ')}。` +

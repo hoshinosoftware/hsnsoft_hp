@@ -78,7 +78,11 @@ describe('連載', () => {
 		post('server-1', '2026-01-15', { series: 'home-server', seriesOrder: 1 }),
 		post('single', '2026-01-20'),
 	];
-	const byId = (id: string) => posts.find((p) => p.id === id)!;
+	const byId = (id: string) => {
+		const found = posts.find((p) => p.id === id);
+		if (!found) throw new Error(`テストの記事 ${id} がない`);
+		return found;
+	};
 
 	it('getSeriesPosts は、その連載の記事だけを seriesOrder の順に返す', () => {
 		expect(getSeriesPosts(posts, 'off-grid').map((p) => p.id)).toEqual([
