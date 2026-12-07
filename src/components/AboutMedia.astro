@@ -1,9 +1,10 @@
 ---
-import { PUBLISHER_NAME, SITE_TITLE } from '../consts';
+import { PUBLISHER_NAME, SITE_DESCRIPTION } from '../consts';
 import { withBase } from '../utils/url';
 
-// 記事の末尾に置く「このメディアについて」。筆者の名前は出さず、メディアと運営者を紹介する
-const intro = `${SITE_TITLE} は、${PUBLISHER_NAME}が運営するメディアです。制作記、レビュー、コラムを掲載しています。`;
+// 記事の末尾に置く「このメディアについて」。筆者の名前は出さず、メディアと運営者を紹介する。
+// 紹介文はサイトの説明文と同じにする
+const intro = SITE_DESCRIPTION;
 ---
 
 <aside class="about-media" aria-labelledby="about-media-heading">
