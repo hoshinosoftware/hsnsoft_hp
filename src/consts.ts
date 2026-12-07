@@ -1,16 +1,20 @@
-/** サイト名。著作権者もこの名前を使う(画面には出さず、<title>、OGP、RSS に使う) */
-export const SITE_TITLE = 'ホシノソフトウェア';
-export const SITE_DESCRIPTION = 'ホシノソフトウェアのブログ兼ポートフォリオ';
+/** サイト名(画面には出さず、<title>、OGP、RSS に使う) */
+export const SITE_TITLE = 'HSNSOFT.IO';
+/** サイトの説明。meta description と OGP に使う */
+export const SITE_DESCRIPTION = 'ホシノソフトウェア - HSNSOFT.IO';
 
 /** 著作権者 */
-export const COPYRIGHT_HOLDER = SITE_TITLE;
+export const COPYRIGHT_HOLDER = 'ホシノソフトウェア - HSNSOFT.IO';
+
+/** 著作権表記の年(毎年は変えず、この年に固定する) */
+export const COPYRIGHT_YEAR = 2025;
 
 /** 連絡先のメールアドレス */
 export const CONTACT_EMAIL = 'contact@hsnsoft.io';
 
 /** og:image の既定の画像(public/ からのパス) */
 export const DEFAULT_OG_IMAGE = {
-	path: '/ogp/hoshinosoftware-ogp.png',
+	path: '/ogp/hsnsoftio-ogp.png',
 	width: 1200,
 	height: 630,
 	alt: SITE_TITLE,
