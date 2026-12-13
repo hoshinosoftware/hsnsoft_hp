@@ -136,21 +136,33 @@ test.describe('PR の表示', () => {
 });
 
 test.describe('このメディアについて', () => {
-	test('本文のあとに、運営者とトップの連絡先へのリンクを置く', async ({ page }) => {
+	test('本文のあとに、ロゴと連絡先だけを置く', async ({ page }) => {
 		await page.goto(SERIES_1);
 		const about = page.getByRole('complementary', { name: 'このメディアについて' });
 		await expect(about).toBeVisible();
-		await expect(about).toContainText('運営');
-		await expect(about).toContainText('ホシノソフトウェア');
-		await expect(about.locator('p')).toHaveText(
-			'ホシノソフトウェアは、ものづくり記、製品レビュー、コラムを配信しているWEBメディアです。',
-		);
+		// 見出しは読み上げ用にだけ置き、紹介文や運営者は出さない
+		const heading = about.getByRole('heading', { level: 2 });
+		await expect(heading).toHaveClass(/visually-hidden/);
+		await expect(about.locator('p')).toHaveText(['お仕事のご依頼・お問い合わせ']);
+		await expect(about).not.toContainText('運営');
+		await expect(about).not.toContainText('WEBメディアです');
+		const logo = about.locator('img.about-media-logo');
+		await expect(logo).toHaveAttribute('src', '/logo/hsnsoftio-logo.svg');
+		await expect(logo).toHaveAttribute('alt', 'ホシノソフトウェア');
+		expect(
+			await logo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0),
+		).toBe(true);
 
 		// 連絡先は、トップのページではなく、メールアドレスに直接つなぐ
 		const link = about.getByRole('link');
 		await expect(link).toHaveAttribute('href', 'mailto:contact@hsnsoft.io');
 		await expect(link).toHaveText('contact@hsnsoft.io');
 		await expect(about).toContainText('お仕事のご依頼・お問い合わせ');
+
+		// ロゴは、連絡先の左にある
+		const logoBox = (await logo.boundingBox())!;
+		const contactBox = (await about.locator('.about-media-contact').boundingBox())!;
+		expect(logoBox.x + logoBox.width).toBeLessThanOrEqual(contactBox.x);
 
 		// 本文より後ろにある
 		const isAfterProse = await page.evaluate(() => {

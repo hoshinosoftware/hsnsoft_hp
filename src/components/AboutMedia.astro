@@ -1,20 +1,28 @@
 ---
-import { CONTACT_EMAIL, PUBLISHER_NAME, SITE_DESCRIPTION } from '../consts';
+import { CONTACT_EMAIL, SITE_TITLE } from '../consts';
+import { withBase } from '../utils/url';
 
-// 記事の末尾に置く「このメディアについて」。筆者の名前は出さず、メディアと運営者を紹介する。
-// 紹介文はサイトの説明文と同じにする
-const intro = SITE_DESCRIPTION;
+// 記事の末尾に置く「このメディアについて」。筆者の名前は出さず、ロゴと連絡先だけを置く。
+// 見出しは読み上げ用にだけ置き、画面には出さない
 ---
 
 <aside class="about-media" aria-labelledby="about-media-heading">
-	<h2 id="about-media-heading">このメディアについて</h2>
-	<p>{intro}</p>
-	<dl>
-		<dt>運営</dt>
-		<dd>{PUBLISHER_NAME}</dd>
-		<dt>連絡先</dt>
-		<dd>
-			お仕事のご依頼・お問い合わせ:<a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-		</dd>
-	</dl>
+	<h2 id="about-media-heading" class="visually-hidden">
+		このメディアについて
+	</h2>
+	<img
+		class="about-media-logo"
+		src={withBase('/logo/hsnsoftio-logo.svg')}
+		alt={SITE_TITLE}
+		width="612"
+		height="492"
+		loading="lazy"
+		decoding="async"
+	/>
+	<div class="about-media-contact">
+		<p class="about-media-label">お仕事のご依頼・お問い合わせ</p>
+		<a class="about-media-mail" href={`mailto:${CONTACT_EMAIL}`}>
+			{CONTACT_EMAIL}
+		</a>
+	</div>
 </aside>

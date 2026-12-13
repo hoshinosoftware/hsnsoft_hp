@@ -332,7 +332,11 @@ body.blog main {
 }
 
 /* このメディアについて */
+/* このメディアについて: 左にロゴ、右に連絡先 */
 .about-media {
+	display: flex;
+	gap: 1.25rem;
+	align-items: center;
 	margin-top: 3rem;
 	padding: 1.25rem 1.5rem;
 	border: 1px solid var(--blog-border);
@@ -341,32 +345,26 @@ body.blog main {
 	font-size: 0.9375rem;
 }
 
-.about-media h2 {
-	margin: 0 0 0.5rem;
-	font-size: 1rem;
+.about-media-logo {
+	display: block;
+	flex: none;
+	width: 4.5rem;
+	height: auto;
 }
 
-.about-media p {
+.about-media-contact {
+	min-width: 0;
+}
+
+.about-media-label {
 	margin: 0;
-}
-
-.about-media dl {
-	display: grid;
-	grid-template-columns: auto minmax(0, 1fr);
-	gap: 0.25rem 1rem;
-	margin: 0.75rem 0 0;
-}
-
-.about-media dt {
 	color: var(--blog-muted);
+	font-size: 0.8125rem;
 }
 
-.about-media dd {
-	margin: 0;
-}
-
-.about-media a {
+.about-media-mail {
 	color: var(--blog-accent);
+	overflow-wrap: anywhere;
 	text-underline-offset: 0.2em;
 }
 
