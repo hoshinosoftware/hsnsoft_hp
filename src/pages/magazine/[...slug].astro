@@ -3,7 +3,6 @@ import { getEntry, render } from 'astro:content';
 import BlogPost from '../../layouts/BlogPost.astro';
 import { getPosts, getRelatedPosts, getSeriesNeighbors, type Post } from '../../utils/posts';
 
-// 本番のビルドでは draft の記事のページを作らない(getPosts が除く)
 export async function getStaticPaths() {
 	const posts = await getPosts();
 	return posts.map((post) => ({

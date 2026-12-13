@@ -2,7 +2,6 @@
 import type { CollectionEntry } from 'astro:content';
 import { POST_KIND_LABELS, POST_STATUS_LABELS } from '../consts';
 
-// 記事の種類、制作記の進み具合、下書き、PR の印を並べる
 type Props = Pick<CollectionEntry<'blog'>['data'], 'kind' | 'status' | 'draft' | 'sponsored'>;
 
 const { kind, status, draft, sponsored } = Astro.props;

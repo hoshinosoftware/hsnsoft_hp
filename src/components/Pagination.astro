@@ -2,13 +2,11 @@
 import { paginationItems } from '../utils/posts';
 import { withBase } from '../utils/url';
 
-// ページ送り(今は新着だけで使う)。「← 前へ」、ページ番号、「次へ →」を並べる
 interface Props {
 	current: number;
 	last: number;
-	/** n ページ目の URL(base は付けない)を返す関数。例: latestPagePath */
+	/** base は付けずに返す(href にするときに withBase() を通す) */
 	pathFor: (pageNumber: number) => string;
-	/** ページ送りの名前(読み上げ用) */
 	label: string;
 }
 

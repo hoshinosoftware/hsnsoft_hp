@@ -1,39 +1,5 @@
 # hsnsoft_hp
 
-hoshinosoftware のブログ兼ポートフォリオサイトです。[Astro](https://astro.build/) で作り、GitHub Pages(独自ドメイン)で公開しています。
-
-公開 URL: https://hsnsoft.io/
-
-## 主なコマンド
-
-パッケージマネージャーは pnpm を使います。
-
-| コマンド      | 内容                                                                   |
-| :------------ | :--------------------------------------------------------------------- |
-| `pnpm dev`    | 開発サーバーを起動する(http://localhost:4321/)                         |
-| `pnpm verify` | lint → format:check → 型チェック → build → テスト(unit・e2e)を順に実行 |
-
-## 開発の流れ
-
-1. 人間が Issue を書き、着手してよいものに `ready` のラベルを付ける
-2. ボット(Claude Code)が `feat/番号-名前` のブランチで作業し、`pnpm verify` を通してから、`Closes #番号` を書いた PR を作る
-3. 人間が PR をレビューしてマージする
-
-## メンテナンスモード
-
-サイトを止めて作業するときは、メンテナンスモードでビルドします。トップ、記事、連載、タグ、404 など、すべてのページがメンテナンス画面になります(RSS や robots.txt など、HTML でないファイルはそのまま残ります)。
-
-- 本番: `package.json` の `config.maintenance` を `true` にして main に入れると、次のデプロイからメンテナンス画面になります。戻すときは `false` にします
-- 手元: `HSNSOFT_MAINTENANCE=1 pnpm build` でメンテナンスモード、`HSNSOFT_MAINTENANCE=0` で通常のビルドになります(環境変数は `package.json` より優先します)
-
-```json
-"config": {
-  "maintenance": true
-}
-```
-
-メンテナンス画面は `src/pages/maintenance.astro` です。通常のビルドでは公開しません。
-
 ## 記事の書き方
 
 記事は `src/content/blog/` に置きます。連載は `src/content/series.json`、タグは `src/content/tags.json` の 1 つのファイルにまとめます。記事は frontmatter に連載とタグの ID を書くだけで、ビルドのときに連載の目次、タグの一覧、トップの一覧に振り分けられます。見本として、下書きの記事 `src/content/blog/sample-build-log/` と、連載 `sample-series`、タグ `sample`・`how-to` があります。
@@ -147,3 +113,23 @@ src/content/
 | :----- | :--- | :---------------------------------------------------------------------------------------------------- |
 | `id`   | 必須 | タグの ID。英語で、英小文字、数字、ハイフンだけで書く(例 `solar`)。記事の `tags` に書き、URL にも使う |
 | `name` | 必須 | 画面に出すタグの名前(例 `ソーラー`)                                                                   |
+
+## メンテナンスモード
+
+- 本番: `package.json` の `config.maintenance` を `true` にして main に入れると、次のデプロイからメンテナンス画面になります。戻すときは `false` にします
+- 手元: `HSNSOFT_MAINTENANCE=1 pnpm build` でメンテナンスモード、`HSNSOFT_MAINTENANCE=0 pnpm build` で通常のビルドになります
+
+```json
+"config": {
+  "maintenance": true
+}
+```
+
+## セキュリティの報告
+
+脆弱性は、公開の Issue ではなく、GitHub の [Security Advisories](https://github.com/hoshinosoftware/hsnsoft_hp/security/advisories/new) から報告してください。報告先は https://hsnsoft.io/.well-known/security.txt にも載せています。
+
+## 連絡先
+
+- メール: contact@hsnsoft.io
+- サイト: https://hsnsoft.io/

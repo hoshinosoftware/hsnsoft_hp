@@ -2,15 +2,12 @@
 import type { CollectionEntry } from 'astro:content';
 import PostCard from './PostCard.astro';
 
-// トップのタブ(新着、ピックアップ)。どのタブも記事のリストを出す。
-// 最初のタブを開いた状態で HTML を作り、ほかのタブは JavaScript で切り替える。
-// JavaScript が動かないときは、タブを隠し、すべての欄を見出しつきで縦に並べる
+// JavaScript が動かないときも読めるように、タブを隠し、すべての欄を見出しつきで縦に並べる
 interface Props {
 	tabs: {
 		id: string;
 		label: string;
 		posts: CollectionEntry<'blog'>[];
-		/** 欄の下に置く「もっと見る」のリンク(新着の 2 ページ目へ)。省くと置かない */
 		moreHref?: string;
 	}[];
 }
@@ -80,7 +77,6 @@ const tabs = Astro.props.tabs.filter((tab) => tab.posts.length > 0);
 )}
 
 <script>
-	// タブの切り替え。クリックのほか、← → で隣のタブ、Home と End で端のタブに移る
 	for (const root of document.querySelectorAll<HTMLElement>('[data-magazine-tabs]')) {
 		const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
 		const select = (selected: HTMLButtonElement, focus: boolean) => {

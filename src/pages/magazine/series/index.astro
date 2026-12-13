@@ -6,8 +6,6 @@ import BlogList from '../../../layouts/BlogList.astro';
 import { getPosts, getSeriesShelf } from '../../../utils/posts';
 import { withBase } from '../../../utils/url';
 
-// 連載の一覧。すべての連載を 1 列のリストで並べる(ページには分けない)。
-// 並び順は、トップの連載の棚と同じ(新しく公開された回がある連載から)
 const shelf = getSeriesShelf(await getPosts(), await getCollection('series'));
 ---
 

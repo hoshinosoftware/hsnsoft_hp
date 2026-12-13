@@ -15,10 +15,8 @@ import {
 } from '../utils/posts';
 import { withBase } from '../utils/url';
 
-// サイトのトップ(マガジン)。先頭に記事のタブ(新着、ピックアップ)、その下に連載の棚を置く
 const posts = await getPosts();
 const tabs = [
-	// 新着はトップを 1 ページ目とし、新しい LATEST_LIMIT 件を出す。続きは「もっと見る」から 2 ページ目へ
 	{
 		id: 'latest',
 		label: '新着',
@@ -28,13 +26,11 @@ const tabs = [
 	{ id: 'pickup', label: 'ピックアップ', posts: getRecommendedPosts(posts) },
 ];
 const shelf = getSeriesShelf(posts, await getCollection('series'));
-// 棚に出すのは新しい連載から SERIES_SHELF_LIMIT 件まで。それより多いときは、連載の一覧ページへのリンクを置く
 const shelfVisible = shelf.slice(0, SERIES_SHELF_LIMIT);
 const hasMoreSeries = shelf.length > SERIES_SHELF_LIMIT;
 ---
 
 <BlogList title={SITE_TITLE} description={SITE_DESCRIPTION}>
-	<!-- ページの見出しは読み上げソフト向けで、画面には表示しない -->
 	<h1 class="visually-hidden">{SITE_TITLE}</h1>
 	{posts.length === 0 ? (
 		<p class="empty">まだ記事はありません。</p>
