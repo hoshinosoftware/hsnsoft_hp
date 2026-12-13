@@ -1,19 +1,23 @@
 ---
-import { latestPagePath, paginationItems } from '../utils/posts';
+import { paginationItems } from '../utils/posts';
 import { withBase } from '../utils/url';
 
-// 新着のページ送り。「← 前へ」、ページ番号、「次へ →」を並べる(1 ページ目はトップ)
+// ページ送り(新着、連載の一覧)。「← 前へ」、ページ番号、「次へ →」を並べる
 interface Props {
 	current: number;
 	last: number;
+	/** n ページ目の URL(base は付けない)を返す関数。例: latestPagePath、seriesListPagePath */
+	pathFor: (pageNumber: number) => string;
+	/** ページ送りの名前(読み上げ用) */
+	label: string;
 }
 
-const { current, last } = Astro.props;
-const href = (n: number) => withBase(latestPagePath(n));
+const { current, last, pathFor, label } = Astro.props;
+const href = (n: number) => withBase(pathFor(n));
 ---
 
 {last > 1 && (
-	<nav class="pagination" aria-label="新着のページ">
+	<nav class="pagination" aria-label={label}>
 		{current > 1 ? (
 			<a class="pagination-prev" href={href(current - 1)} rel="prev">
 				← 前へ

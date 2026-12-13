@@ -9,6 +9,7 @@ import {
 	getTagPosts,
 	latestPagePath,
 	paginationItems,
+	seriesListPagePath,
 	seriesPath,
 	tagPath,
 } from './posts';
@@ -130,6 +131,11 @@ describe('URL', () => {
 });
 
 describe('新着のページ送り', () => {
+	it('seriesListPagePath: 1 ページ目は /magazine/series/、2 ページ目からは /magazine/series/page/<番号>/', () => {
+		expect(seriesListPagePath(1)).toBe('/magazine/series/');
+		expect(seriesListPagePath(2)).toBe('/magazine/series/page/2/');
+	});
+
 	it('latestPagePath: 1 ページ目はトップ、2 ページ目からは /magazine/page/<番号>/', () => {
 		expect(latestPagePath(1)).toBe('/');
 		expect(latestPagePath(2)).toBe('/magazine/page/2/');

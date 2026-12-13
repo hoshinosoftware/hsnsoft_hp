@@ -20,6 +20,11 @@ body.blog {
 	font-size: 1rem;
 	line-height: 1.9;
 	-webkit-font-smoothing: antialiased;
+	/* 中身が短いページでも、フッターを画面の下端に置く */
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+	min-height: 100dvh;
 }
 
 /* ヘッダー(位置と幅は Header.astro、フッターは Footer.astro で全ページ共通にしている) */
@@ -32,6 +37,9 @@ body.blog > header a:hover {
 }
 
 body.blog main {
+	/* 縦に並べた中で、幅は左右の余白(1.5rem ずつ)を除いた分にし、残りの高さを埋める */
+	flex: 1 0 auto;
+	width: calc(100% - 3rem);
 	max-width: var(--blog-width);
 	margin: 0 auto;
 	padding: 3rem 1.5rem 4rem;
@@ -597,26 +605,6 @@ body.blog-list main {
 	}
 }
 
-/* 連載の 9 件目からは「ほかの連載を見る」に折りたたむ */
-.series-more {
-	margin-top: 0.75rem;
-}
-
-.series-more > summary {
-	color: var(--blog-accent);
-	font-size: 0.875rem;
-	cursor: pointer;
-}
-
-.series-more > summary:hover {
-	text-decoration: underline;
-	text-underline-offset: 0.2em;
-}
-
-.series-more > .series-shelf {
-	margin-top: 0.75rem;
-}
-
 /* 記事のリスト(タブ、タグの一覧): 1 列。左にサムネイル、右にタイトルなどを 1:3 の幅で並べる */
 .post-list .post-card {
 	border-bottom: 1px solid var(--blog-border);
@@ -788,20 +776,20 @@ body.blog-list main {
 	}
 }
 
-/* 新着の「もっと見る」(2 ページ目へのリンク) */
-.post-more {
+/* 「もっと見る」「ほかの連載を見る」のリンク(新着の 2 ページ目、連載の一覧へ) */
+.more-link {
 	margin: 0.75rem 0 0;
 	text-align: right;
 }
 
-.post-more a,
+.more-link a,
 .pagination a {
 	color: var(--blog-accent);
 	font-size: 0.875rem;
 	text-decoration: none;
 }
 
-.post-more a:hover,
+.more-link a:hover,
 .pagination a:hover {
 	text-decoration: underline;
 	text-underline-offset: 0.2em;

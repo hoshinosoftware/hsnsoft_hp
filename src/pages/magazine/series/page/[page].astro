@@ -1,0 +1,27 @@
+---
+import type { GetStaticPaths, Page } from 'astro';
+import { type CollectionEntry, getCollection } from 'astro:content';
+import SeriesListPage from '../../../../components/SeriesListPage.astro';
+import {
+	getPosts,
+	getSeriesShelf,
+	SERIES_PAGE_SIZE,
+	type SeriesShelfItem,
+} from '../../../../utils/posts';
+
+// 連載の一覧の 2 ページ目から。1 ページ目は /magazine/series/ なので、ここでは作らない
+export const getStaticPaths = (async ({ paginate }) => {
+	const shelf = getSeriesShelf(await getPosts(), await getCollection('series'));
+	return paginate(shelf, { pageSize: SERIES_PAGE_SIZE }).filter(
+		({ props }) => props.page.currentPage > 1,
+	);
+}) satisfies GetStaticPaths;
+
+interface Props {
+	page: Page<SeriesShelfItem<CollectionEntry<'series'>, CollectionEntry<'blog'>>>;
+}
+
+const { page } = Astro.props;
+---
+
+<SeriesListPage items={page.data} current={page.currentPage} last={page.lastPage} />

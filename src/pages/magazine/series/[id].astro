@@ -5,7 +5,13 @@ import FormattedDate from '../../../components/FormattedDate.astro';
 import PostBadges from '../../../components/PostBadges.astro';
 import { SITE_TITLE } from '../../../consts';
 import BlogList from '../../../layouts/BlogList.astro';
-import { getPosts, getSeriesPosts, postPath, type Post } from '../../../utils/posts';
+import {
+	getPosts,
+	getSeriesPosts,
+	postPath,
+	type Post,
+	seriesListPagePath,
+} from '../../../utils/posts';
 import { withBase } from '../../../utils/url';
 
 // 連載の目次。再生リストのように、第 1 回から順に並べる。
@@ -67,6 +73,6 @@ const { name, description, cover, coverAlt } = series.data;
 		))}
 	</ol>
 	<p class="back-link">
-		<a href={withBase('/')}>← トップへ</a>
+		<a href={withBase(seriesListPagePath(1))}>← 連載の一覧へ</a>
 	</p>
 </BlogList>

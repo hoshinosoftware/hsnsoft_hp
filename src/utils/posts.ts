@@ -127,8 +127,11 @@ export function getRecommendedPosts<T extends MagazinePostLike>(posts: readonly 
  */
 export const LATEST_LIMIT = 10;
 
-/** 連載の棚に、折りたたまずに出す連載の最大の数(広い画面で 4 列 × 2 段) */
+/** トップの連載の棚に出す連載の最大の数(広い画面で 4 列 × 2 段)。超えるときは、連載の一覧ページへのリンクを置く */
 export const SERIES_SHELF_LIMIT = 8;
+
+/** 連載の一覧ページの 1 ページの連載の数(広い画面で 4 列 × 6 段) */
+export const SERIES_PAGE_SIZE = 24;
 
 /** 連載の棚に並べる、連載 1 つ分の情報 */
 export type SeriesShelfItem<S, T> = {
@@ -218,4 +221,9 @@ export function paginationItems(current: number, last: number): (number | '…')
 		// 1 つだけ飛ぶときは '…' にせず、その番号を出す
 		return n - prev === 2 ? [n - 1, n] : ['…', n];
 	});
+}
+
+/** 連載の一覧ページの URL(base は付けない)。1 ページ目は /magazine/series/、2 ページ目からは /magazine/series/page/<番号>/ */
+export function seriesListPagePath(pageNumber: number): string {
+	return pageNumber <= 1 ? `${MAGAZINE_PATH}series/` : `${MAGAZINE_PATH}series/page/${pageNumber}/`;
 }

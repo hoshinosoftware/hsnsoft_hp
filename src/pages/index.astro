@@ -11,6 +11,7 @@ import {
 	LATEST_LIMIT,
 	latestPagePath,
 	SERIES_SHELF_LIMIT,
+	seriesListPagePath,
 } from '../utils/posts';
 import { withBase } from '../utils/url';
 
@@ -27,9 +28,9 @@ const tabs = [
 	{ id: 'pickup', label: 'ピックアップ', posts: getRecommendedPosts(posts) },
 ];
 const shelf = getSeriesShelf(posts, await getCollection('series'));
-// 棚に出すのは新しい連載から SERIES_SHELF_LIMIT 件まで。残りは折りたたむ
+// 棚に出すのは新しい連載から SERIES_SHELF_LIMIT 件まで。それより多いときは、連載の一覧ページへのリンクを置く
 const shelfVisible = shelf.slice(0, SERIES_SHELF_LIMIT);
-const shelfRest = shelf.slice(SERIES_SHELF_LIMIT);
+const hasMoreSeries = shelf.length > SERIES_SHELF_LIMIT;
 ---
 
 <BlogList title={SITE_TITLE} description={SITE_DESCRIPTION}>
@@ -47,11 +48,10 @@ const shelfRest = shelf.slice(SERIES_SHELF_LIMIT);
 						連載
 					</h2>
 					<SeriesShelf items={shelfVisible} />
-					{shelfRest.length > 0 && (
-						<details class="series-more">
-							<summary>ほかの連載を見る({shelfRest.length} 件)</summary>
-							<SeriesShelf items={shelfRest} />
-						</details>
+					{hasMoreSeries && (
+						<p class="more-link">
+							<a href={withBase(seriesListPagePath(1))}>ほかの連載を見る →</a>
+						</p>
 					)}
 				</section>
 			)}

@@ -127,3 +127,10 @@ test.describe('幅 375px の画面のフッター', () => {
 		expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
 	});
 });
+
+test('中身が短いページでも、フッターは画面の下端にある', async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 1200 });
+	await page.goto(NOT_FOUND_PATH);
+	const footer = (await page.locator('body > footer').boundingBox())!;
+	expect(Math.round(footer.y + footer.height)).toBe(1200);
+});

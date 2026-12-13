@@ -1,0 +1,14 @@
+---
+import { getCollection } from 'astro:content';
+import SeriesListPage from '../../../components/SeriesListPage.astro';
+import { getPosts, getSeriesShelf, SERIES_PAGE_SIZE } from '../../../utils/posts';
+
+// 連載の一覧の 1 ページ目。並び順はトップの連載の棚と同じ(新しく公開された回がある連載から)
+const shelf = getSeriesShelf(await getPosts(), await getCollection('series'));
+---
+
+<SeriesListPage
+	items={shelf.slice(0, SERIES_PAGE_SIZE)}
+	current={1}
+	last={Math.max(1, Math.ceil(shelf.length / SERIES_PAGE_SIZE))}
+/>

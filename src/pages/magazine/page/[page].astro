@@ -4,7 +4,7 @@ import Pagination from '../../../components/Pagination.astro';
 import PostCard from '../../../components/PostCard.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../../../consts';
 import BlogList from '../../../layouts/BlogList.astro';
-import { getPosts, LATEST_LIMIT, type Post } from '../../../utils/posts';
+import { getPosts, LATEST_LIMIT, latestPagePath, type Post } from '../../../utils/posts';
 import { withBase } from '../../../utils/url';
 
 // 新着の 2 ページ目から(/magazine/page/2/ …)。1 ページ目はトップ(/)の「新着」タブなので、ここでは作らない
@@ -34,7 +34,12 @@ const title = `新着の記事(${page.currentPage} ページ目)`;
 			<PostCard post={post} headingLevel={2} />
 		))}
 	</div>
-	<Pagination current={page.currentPage} last={page.lastPage} />
+	<Pagination
+		current={page.currentPage}
+		last={page.lastPage}
+		pathFor={latestPagePath}
+		label="新着のページ"
+	/>
 	<p class="back-link">
 		<a href={withBase('/')}>← トップへ</a>
 	</p>
