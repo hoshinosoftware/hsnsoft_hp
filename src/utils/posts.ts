@@ -130,9 +130,6 @@ export const LATEST_LIMIT = 10;
 /** トップの連載の棚に出す連載の最大の数(広い画面で 4 列 × 2 段)。超えるときは、連載の一覧ページへのリンクを置く */
 export const SERIES_SHELF_LIMIT = 8;
 
-/** 連載の一覧ページの 1 ページの連載の数(広い画面で 4 列 × 6 段) */
-export const SERIES_PAGE_SIZE = 24;
-
 /** 連載の棚に並べる、連載 1 つ分の情報 */
 export type SeriesShelfItem<S, T> = {
 	series: S;
@@ -223,7 +220,18 @@ export function paginationItems(current: number, last: number): (number | '…')
 	});
 }
 
-/** 連載の一覧ページの URL(base は付けない)。1 ページ目は /magazine/series/、2 ページ目からは /magazine/series/page/<番号>/ */
-export function seriesListPagePath(pageNumber: number): string {
-	return pageNumber <= 1 ? `${MAGAZINE_PATH}series/` : `${MAGAZINE_PATH}series/page/${pageNumber}/`;
+/** 連載の一覧ページの URL(base は付けない) */
+export const SERIES_LIST_PATH = `${MAGAZINE_PATH}series/`;
+
+/**
+ * 連載をジャンルごとに分ける。ジャンルは genres の順に並べ、連載のないジャンルは除く。
+ * 同じジャンルの中は、items の順(getSeriesShelf の順: 新しく公開された回がある連載から)のまま
+ */
+export function groupSeriesByGenre<I extends { series: { data: { genre: string } } }>(
+	items: I[],
+	genres: readonly I['series']['data']['genre'][],
+): { genre: I['series']['data']['genre']; items: I[] }[] {
+	return genres
+		.map((genre) => ({ genre, items: items.filter((item) => item.series.data.genre === genre) }))
+		.filter((group) => group.items.length > 0);
 }

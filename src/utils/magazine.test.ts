@@ -9,7 +9,8 @@ import {
 	getTagPosts,
 	latestPagePath,
 	paginationItems,
-	seriesListPagePath,
+	groupSeriesByGenre,
+	SERIES_LIST_PATH,
 	seriesPath,
 	tagPath,
 } from './posts';
@@ -131,11 +132,6 @@ describe('URL', () => {
 });
 
 describe('新着のページ送り', () => {
-	it('seriesListPagePath: 1 ページ目は /magazine/series/、2 ページ目からは /magazine/series/page/<番号>/', () => {
-		expect(seriesListPagePath(1)).toBe('/magazine/series/');
-		expect(seriesListPagePath(2)).toBe('/magazine/series/page/2/');
-	});
-
 	it('latestPagePath: 1 ページ目はトップ、2 ページ目からは /magazine/page/<番号>/', () => {
 		expect(latestPagePath(1)).toBe('/');
 		expect(latestPagePath(2)).toBe('/magazine/page/2/');
@@ -155,5 +151,27 @@ describe('新着のページ送り', () => {
 
 	it('paginationItems: 1 つだけ飛ぶところは「…」にせず、その番号を出す', () => {
 		expect(paginationItems(4, 9)).toEqual([1, 2, 3, 4, 5, '…', 9]);
+	});
+});
+
+describe('連載の一覧ページ', () => {
+	const item = (id: string, genre: string) => ({ series: { id, data: { genre } } });
+
+	it('SERIES_LIST_PATH は /magazine/series/', () => {
+		expect(SERIES_LIST_PATH).toBe('/magazine/series/');
+	});
+
+	it('groupSeriesByGenre: ジャンルの順に分け、中の順は保ち、連載のないジャンルは除く', () => {
+		const items = [item('a', 'pc'), item('b', 'column'), item('c', 'pc'), item('d', 'internet')];
+		const groups = groupSeriesByGenre(items, ['internet', 'pc', 'network', 'column']);
+		expect(groups.map((g) => [g.genre, g.items.map((i) => i.series.id)])).toEqual([
+			['internet', ['d']],
+			['pc', ['a', 'c']],
+			['column', ['b']],
+		]);
+	});
+
+	it('groupSeriesByGenre: genres にないジャンルの連載は出さない', () => {
+		expect(groupSeriesByGenre([item('a', 'other')], ['pc'])).toEqual([]);
 	});
 });

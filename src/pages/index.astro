@@ -11,7 +11,7 @@ import {
 	LATEST_LIMIT,
 	latestPagePath,
 	SERIES_SHELF_LIMIT,
-	seriesListPagePath,
+	SERIES_LIST_PATH,
 } from '../utils/posts';
 import { withBase } from '../utils/url';
 
@@ -50,7 +50,7 @@ const hasMoreSeries = shelf.length > SERIES_SHELF_LIMIT;
 					<SeriesShelf items={shelfVisible} />
 					{hasMoreSeries && (
 						<p class="more-link">
-							<a href={withBase(seriesListPagePath(1))}>ほかの連載を見る →</a>
+							<a href={withBase(SERIES_LIST_PATH)}>ほかの連載を見る →</a>
 						</p>
 					)}
 				</section>

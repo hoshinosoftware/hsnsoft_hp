@@ -776,6 +776,15 @@ body.blog-list main {
 	}
 }
 
+/* 連載の一覧ページ: ジャンルごとの見出しと、連載のリスト(記事のリストと同じ形) */
+.series-genre + .series-genre {
+	margin-top: 1.5rem;
+}
+
+.series-card .series-meta {
+	margin: 0.125rem 0 0;
+}
+
 /* 「もっと見る」「ほかの連載を見る」のリンク(新着の 2 ページ目、連載の一覧へ) */
 .more-link {
 	margin: 0.75rem 0 0;

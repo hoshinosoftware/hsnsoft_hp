@@ -1,14 +1,37 @@
 ---
 import { getCollection } from 'astro:content';
-import SeriesListPage from '../../../components/SeriesListPage.astro';
-import { getPosts, getSeriesShelf, SERIES_PAGE_SIZE } from '../../../utils/posts';
+import SeriesCard from '../../../components/SeriesCard.astro';
+import { SERIES_GENRE_LABELS, SITE_TITLE } from '../../../consts';
+import { SERIES_GENRES } from '../../../content.config';
+import BlogList from '../../../layouts/BlogList.astro';
+import { getPosts, getSeriesShelf, groupSeriesByGenre } from '../../../utils/posts';
+import { withBase } from '../../../utils/url';
 
-// 連載の一覧の 1 ページ目。並び順はトップの連載の棚と同じ(新しく公開された回がある連載から)
+// 連載の一覧。ジャンルごとに見出しを置き、その下に連載を 1 列のリストで並べる(ページには分けない)。
+// ジャンルの中は、トップの連載の棚と同じ順(新しく公開された回がある連載から)
 const shelf = getSeriesShelf(await getPosts(), await getCollection('series'));
+const groups = groupSeriesByGenre(shelf, SERIES_GENRES);
 ---
 
-<SeriesListPage
-	items={shelf.slice(0, SERIES_PAGE_SIZE)}
-	current={1}
-	last={Math.max(1, Math.ceil(shelf.length / SERIES_PAGE_SIZE))}
-/>
+<BlogList title={`連載の一覧 | ${SITE_TITLE}`} description="ホシノソフトウェアの連載の一覧です。">
+	<h1 class="visually-hidden">連載の一覧</h1>
+	{groups.length === 0 ? (
+		<p class="empty">まだ連載はありません。</p>
+	) : (
+		groups.map(({ genre, items }) => (
+			<section class="series-genre" aria-labelledby={`genre-${genre}`}>
+				<h2 id={`genre-${genre}`} class="section-label">
+					{SERIES_GENRE_LABELS[genre]}
+				</h2>
+				<div class="post-list">
+					{items.map((item) => (
+						<SeriesCard item={item} />
+					))}
+				</div>
+			</section>
+		))
+	)}
+	<p class="back-link">
+		<a href={withBase('/')}>← トップへ</a>
+	</p>
+</BlogList>

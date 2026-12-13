@@ -16,6 +16,20 @@ export const POST_KINDS = ['build', 'review', 'column'] as const;
 export const POST_STATUSES = ['planning', 'in-progress', 'done'] as const;
 
 /**
+ * 連載のジャンル。連載の一覧ページは、この順にジャンルの見出しを並べる。
+ * ジャンルを足すときは、ここと src/consts.ts の SERIES_GENRE_LABELS に足す
+ */
+export const SERIES_GENRES = [
+	'internet',
+	'pc',
+	'network',
+	'off-grid',
+	'column',
+	'pr',
+	'review',
+] as const;
+
+/**
  * 連載。1 つの連載を 1 つのフォルダにし、カバー画像も同じフォルダに置く。
  * 例: src/content/series/off-grid/index.md と src/content/series/off-grid/cover.jpg
  * フォルダ名(off-grid)が、記事の series に書く ID になる。
@@ -28,6 +42,8 @@ const series = defineCollection({
 			name: z.string(),
 			/** 連載の説明 */
 			description: z.string(),
+			/** ジャンル(SERIES_GENRES のどれか)。連載の一覧ページで、ジャンルごとに分けて並べる */
+			genre: z.enum(SERIES_GENRES),
 			/**
 			 * バナー画像(index.md からの相対パス)。連載の棚と目次の先頭に出す。
 			 * 16:9 で用意する(棚では 16:9 に切り抜いて表示する)

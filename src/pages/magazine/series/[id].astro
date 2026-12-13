@@ -10,7 +10,7 @@ import {
 	getSeriesPosts,
 	postPath,
 	type Post,
-	seriesListPagePath,
+	SERIES_LIST_PATH,
 } from '../../../utils/posts';
 import { withBase } from '../../../utils/url';
 
@@ -73,6 +73,6 @@ const { name, description, cover, coverAlt } = series.data;
 		))}
 	</ol>
 	<p class="back-link">
-		<a href={withBase(seriesListPagePath(1))}>← 連載の一覧へ</a>
+		<a href={withBase(SERIES_LIST_PATH)}>← 連載の一覧へ</a>
 	</p>
 </BlogList>

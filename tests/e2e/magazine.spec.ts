@@ -542,54 +542,79 @@ test.describe('新着のページ送り(2 ページ目から)', () => {
 });
 
 test.describe('連載の一覧ページ', () => {
-	test('すべての連載を、トップの棚と同じ順に、バナー・記事数・進み具合つきで並べる', async ({
-		page,
-	}) => {
+	/** ジャンルの見出しと、その下の連載(ジャンルの順、ジャンルの中は新しく公開された回がある順) */
+	const GENRES = [
+		['インターネット', ['fixture-series']],
+		['PC', ['handwired-keyboard', 'home-server', 'printed-parts']],
+		['ネットワーク', ['smart-home-wiring']],
+		['オフグリッド', ['off-grid-cabin', 'balcony-garden']],
+		['コラム', ['bicycle-restore', 'tool-essays', 'very-long-series']],
+		['PR', ['coffee-tools']],
+		['レビュー', ['lens-review']],
+	] as const;
+
+	test('連載をジャンルごとに分け、ジャンルの見出しの下に並べる', async ({ page }) => {
 		const response = await page.goto(SERIES_LIST);
 		expect(response?.status()).toBe(200);
 		await expect(page).toHaveTitle('連載の一覧 | ホシノソフトウェア');
-		expect(await hrefs(page, '.series-shelf a')).toEqual(
-			ALL_SERIES.map((id) => `/magazine/series/${id}/`),
-		);
-		for (const li of await page.locator('.series-shelf > li').all()) {
-			await expect(li.locator('img')).toHaveAttribute('alt', /連載/);
-			await expect(li.locator('.series-count')).toHaveText(/^全 \d+ 回$/);
+		await expect(page.locator('.series-genre > h2')).toHaveText(GENRES.map(([label]) => label));
+		for (const [label, ids] of GENRES) {
+			const section = page.getByRole('region', { name: label });
+			const links = await section
+				.locator('.series-card a')
+				.evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+			expect(links, label).toEqual(ids.map((id) => `/magazine/series/${id}/`));
 		}
+		// すべての連載が、どこかのジャンルに 1 回ずつ出る
+		expect(await page.locator('.series-card').count()).toBe(ALL_SERIES.length);
 	});
 
-	test('連載の数や何ページ目かは出さず、見出しは読み上げ用にだけ置く', async ({ page }) => {
-		await page.goto(SERIES_LIST);
-		const h1 = page.getByRole('heading', { level: 1 });
-		await expect(h1).toHaveText('連載の一覧');
-		const box = (await h1.boundingBox())!;
-		expect(box.width * box.height).toBeLessThanOrEqual(1);
-		const shown = (await page.locator('main > :not(.visually-hidden)').allTextContents()).join('');
-		expect(shown).not.toMatch(/\d+ ?件|ページ目/);
-		// 連載が 24 件以下なので、ページ送りは出さず、2 ページ目も作らない
-		await expect(page.locator('.pagination')).toHaveCount(0);
-		const second = await page.request.get('/magazine/series/page/2/');
-		expect(second.status()).toBe(404);
-	});
-
-	test('広い画面では 4 列、幅 375px の画面では 2 列に並べ、横スクロールが出ない', async ({
+	test('連載はタイルではなく、記事と同じリスト(左にバナー、右に連載名・説明・記事数・進み具合)で並べる', async ({
 		page,
 	}) => {
-		const columns = async () =>
-			new Set(
-				await page
-					.locator('.series-shelf > li')
-					.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left))),
-			).size;
 		await page.goto(SERIES_LIST);
-		expect(await columns()).toBe(4);
-		await page.setViewportSize({ width: 375, height: 812 });
-		await page.goto(SERIES_LIST);
-		expect(await columns()).toBe(2);
+		const card = page.locator(`.series-card:has(a[href="${SERIES}"])`);
+		await expect(card.locator('img')).toHaveAttribute('alt', '「テスト連載」と書かれたバナー画像');
+		await expect(card.getByRole('heading', { level: 3 })).toHaveText('テスト連載');
+		await expect(card.locator('.post-card-lead')).toHaveText('E2E テスト用の連載です。');
+		await expect(card.locator('.series-count')).toHaveText('全 3 回');
+		await expect(card.locator('.series-status')).toHaveText('完成');
+		await expect(
+			page.locator('.series-card:has(a[href="/magazine/series/lens-review/"]) .series-status'),
+		).toHaveCount(0);
+		await expect(page.locator('.series-shelf')).toHaveCount(0);
+
+		for (const width of [1280, 375]) {
+			await page.setViewportSize({ width, height: 900 });
+			const lefts = await page
+				.locator('.series-card')
+				.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)));
+			// どの行も左端がそろい、1 列に縦に積まれている
+			expect(new Set(lefts).size, `${width}px`).toBe(1);
+			for (const c of await page.locator('.series-card').all()) {
+				const thumb = (await c.locator('.post-card-thumb').boundingBox())!;
+				const title = (await c.locator('.post-card-title').boundingBox())!;
+				expect(thumb.x + thumb.width).toBeLessThanOrEqual(title.x);
+				expect(title.y).toBeLessThan(thumb.y + thumb.height);
+			}
+		}
 		const { scrollWidth, clientWidth } = await page.evaluate(() => ({
 			scrollWidth: document.documentElement.scrollWidth,
 			clientWidth: document.documentElement.clientWidth,
 		}));
 		expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+	});
+
+	test('ページには分けず、連載の数や何ページ目かは出さない', async ({ page }) => {
+		await page.goto(SERIES_LIST);
+		const h1 = page.getByRole('heading', { level: 1 });
+		await expect(h1).toHaveText('連載の一覧');
+		const box = (await h1.boundingBox())!;
+		expect(box.width * box.height).toBeLessThanOrEqual(1);
+		await expect(page.locator('.pagination')).toHaveCount(0);
+		await expect(page.locator('main')).not.toContainText(/\d+ ?件|ページ目/);
+		const second = await page.request.get('/magazine/series/page/2/');
+		expect(second.status()).toBe(404);
 	});
 
 	test('連載の目次ページから、連載の一覧に戻れる', async ({ page }) => {
