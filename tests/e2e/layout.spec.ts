@@ -6,13 +6,12 @@ const NOT_FOUND_PATH = '/this-page-does-not-exist/';
 // 全ページ共通の土台を確かめる対象(404 ページも含む)
 const pages = [
 	{ name: 'トップ', path: '/' },
-	{ name: 'マガジン', path: '/magazine/' },
 	{ name: '404', path: NOT_FOUND_PATH },
 ];
 
 /** 記事があれば、最初の 1 件も対象に加える */
 async function firstPostPath(page: Page): Promise<string | undefined> {
-	await page.goto('/magazine/');
+	await page.goto('/');
 	const links = page.locator('.post-card a');
 	if ((await links.count()) === 0) return undefined;
 	return (await links.first().getAttribute('href')) ?? undefined;
@@ -25,22 +24,26 @@ async function meta(page: Page, attr: 'property' | 'name', key: string) {
 async function checkCommonLayout(page: Page, path: string) {
 	await page.goto(path);
 
-	// ヘッダー: トップとマガジンへのリンクだけ。サイト名とロゴは出さない
+	// ヘッダー: トップへのリンクにした小さなサイト名だけ。ロゴは出さず、区切り線などの帯も付けない
 	const header = page.locator('body > header');
 	await expect(header).toHaveCount(1);
 	const headerLinks = header.locator('a');
-	await expect(headerLinks).toHaveCount(2);
-	expect(await headerLinks.evaluateAll((els) => els.map((el) => el.getAttribute('href')))).toEqual([
-		'/',
-		'/magazine/',
-	]);
-	await expect(header).not.toContainText(SITE_NAME);
+	await expect(headerLinks).toHaveCount(1);
+	await expect(headerLinks).toHaveAttribute('href', '/');
+	await expect(headerLinks).toHaveText(SITE_NAME);
 	await expect(header.locator('img, svg')).toHaveCount(0);
+	for (const el of [header, header.locator('nav')]) {
+		await expect(el).toHaveCSS('border-bottom-style', 'none');
+	}
 
-	// フッター: © 2025 hsnsoft.io だけ(GitHub はトップの連絡先に置く)
+	// フッター: 連絡先のメールアドレスと © 2025 hsnsoft.io
 	const footer = page.locator('body > footer');
-	await expect(footer).toHaveText('© 2025 hsnsoft.io');
-	await expect(footer.locator('a')).toHaveCount(0);
+	await expect(footer.locator('p')).toHaveText([
+		'お仕事のご依頼・お問い合わせ:contact@hsnsoft.io',
+		'© 2025 hsnsoft.io',
+	]);
+	await expect(footer.locator('a')).toHaveCount(1);
+	await expect(footer.locator('a')).toHaveAttribute('href', 'mailto:contact@hsnsoft.io');
 
 	// OGP と Twitter Card
 	const ogImage = await meta(page, 'property', 'og:image');
@@ -83,23 +86,18 @@ test('存在しないパスを開くと、独自の 404 ページが表示され
 	await expect(page).toHaveTitle(`ページが見つかりません | ${SITE_NAME}`);
 });
 
-test('ヘッダーのリンクの位置が、トップとほかのページで同じ', async ({ page }) => {
-	// 書体の違いで文字の箱の大きさが変わるため、リンクを並べた枠(li)の位置で比べる
-	const positions: { name: string; boxes: { x: number; y: number }[] }[] = [];
+test('ヘッダーのサイト名の位置が、トップとほかのページで同じ', async ({ page }) => {
+	const positions: { name: string; x: number; y: number }[] = [];
 	for (const { name, path } of pages) {
 		await page.goto(path);
-		const boxes = await page.locator('body > header li').evaluateAll((els) =>
-			els.map((el) => {
-				const { x, y } = el.getBoundingClientRect();
-				return { x: Math.round(x), y: Math.round(y) };
-			}),
-		);
-		positions.push({ name, boxes });
+		const box = (await page.locator('body > header a').boundingBox())!;
+		positions.push({ name, x: Math.round(box.x), y: Math.round(box.y) });
 	}
 	const [top, ...rest] = positions;
-	for (const { name, boxes } of rest) {
-		// 先頭(トップ)の位置は同じ。2 つ目は文字幅の差で横にずれうるので縦位置だけ比べる
-		expect(boxes[0], `${name} の「トップ」の位置が ${top.name} と同じ`).toEqual(top.boxes[0]);
-		expect(boxes[1].y, `${name} の「マガジン」の縦位置が ${top.name} と同じ`).toBe(top.boxes[1].y);
+	for (const { name, x, y } of rest) {
+		expect({ x, y }, `${name} のサイト名の位置が ${top.name} と同じ`).toEqual({
+			x: top.x,
+			y: top.y,
+		});
 	}
 });

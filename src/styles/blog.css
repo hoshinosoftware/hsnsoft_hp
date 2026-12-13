@@ -29,15 +29,12 @@ body.blog > footer {
 	padding: 1.5rem;
 }
 
-body.blog > header > nav {
-	border-bottom: 1px solid var(--blog-border);
-}
-
 body.blog > header a {
 	color: var(--blog-text);
-	font-weight: 700;
-	letter-spacing: 0.05em;
-	text-decoration: none;
+}
+
+body.blog > header a:hover {
+	color: var(--blog-accent);
 }
 
 body.blog > footer {
@@ -45,6 +42,15 @@ body.blog > footer {
 	color: var(--blog-muted);
 	font-size: 0.8125rem;
 	text-align: center;
+}
+
+body.blog > footer a {
+	color: inherit;
+	text-underline-offset: 0.2em;
+}
+
+body.blog > footer a:hover {
+	color: var(--blog-accent);
 }
 
 body.blog main {
@@ -468,9 +474,9 @@ body.blog main {
 	text-underline-offset: 0.2em;
 }
 
-/* マガジンのトップ: 記事のタブ(特集、新着、バックナンバー)と連載の棚 */
+/* トップ: 記事のタブ(特集、新着、バックナンバー)と連載の棚 */
 
-/* 一覧のページ(マガジンのトップ、連載の目次、タグの一覧)は、ひと目で多くの記事が見えるように、記事のページより文字と余白を詰める */
+/* 一覧のページ(トップ、連載の目次、タグの一覧)は、ひと目で多くの記事が見えるように、記事のページより文字と余白を詰める */
 body.blog-list main {
 	padding-top: 1.25rem;
 	padding-bottom: 3rem;

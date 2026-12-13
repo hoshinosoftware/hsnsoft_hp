@@ -1,10 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 // サイトはルート (/) で公開する
-const pages = [
-	{ name: 'トップ', path: '/' },
-	{ name: 'マガジン', path: '/magazine/' },
-];
+const pages = [{ name: 'トップ', path: '/' }];
 
 for (const { name, path } of pages) {
 	test.describe(name, () => {

@@ -8,7 +8,7 @@ import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
 import PostBadges from '../components/PostBadges.astro';
 import RelatedPosts from '../components/RelatedPosts.astro';
-import { MAGAZINE_PATH, postPath, seriesPath, tagPath } from '../utils/posts';
+import { postPath, seriesPath, tagPath } from '../utils/posts';
 import { withBase } from '../utils/url';
 import '../styles/blog.css';
 
@@ -114,7 +114,7 @@ const ogImage = await getImage({
 			<AboutMedia />
 			<RelatedPosts posts={related} />
 			<p class="back-link">
-				<a href={withBase(MAGAZINE_PATH)}>← マガジンのトップへ</a>
+				<a href={withBase('/')}>← トップへ</a>
 			</p>
 		</main>
 		<Footer />

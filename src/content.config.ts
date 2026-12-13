@@ -67,9 +67,9 @@ const blog = defineCollection({
 				seriesOrder: z.number().int().positive().optional(),
 				status: z.enum(POST_STATUSES).optional(),
 				tags: z.array(z.string()).default([]),
-				/** 特集の記事。マガジンのトップの「特集」タブに出す */
+				/** 特集の記事。トップの「特集」タブに出す */
 				featured: z.boolean().default(false),
-				/** 読んでほしいおすすめの記事。マガジンのトップの「バックナンバー」タブに出す */
+				/** 読んでほしいおすすめの記事。トップの「バックナンバー」タブに出す */
 				recommended: z.boolean().default(false),
 				/** true にすると本番のビルドに出さない(開発サーバーでは表示する) */
 				draft: z.boolean().default(false),

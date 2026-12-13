@@ -146,8 +146,11 @@ test.describe('このメディアについて', () => {
 			'ホシノソフトウェアは、ものづくり記、製品レビュー、コラムを配信しているWEBメディアです。',
 		);
 
+		// 連絡先は、トップのページではなく、メールアドレスに直接つなぐ
 		const link = about.getByRole('link');
-		await expect(link).toHaveAttribute('href', '/#contact');
+		await expect(link).toHaveAttribute('href', 'mailto:contact@hsnsoft.io');
+		await expect(link).toHaveText('contact@hsnsoft.io');
+		await expect(about).toContainText('お仕事のご依頼・お問い合わせ');
 
 		// 本文より後ろにある
 		const isAfterProse = await page.evaluate(() => {
@@ -162,11 +165,9 @@ test.describe('このメディアについて', () => {
 		expect(isAfterProse).toBe(true);
 	});
 
-	test('連絡先のリンクを開くと、トップの連絡先に移る', async ({ page }) => {
+	test('記事のページのフッターにも、連絡先のメールアドレスがある', async ({ page }) => {
 		await page.goto(SERIES_1);
-		await page.locator('.about-media a').click();
-		await expect(page).toHaveURL(/\/#contact$/);
-		await expect(page.locator('#contact a[href^="mailto:"]')).toBeInViewport();
+		await expect(page.locator('body > footer a[href="mailto:contact@hsnsoft.io"]')).toBeVisible();
 	});
 
 	test('筆者の名前を出さない', async ({ page }) => {
@@ -230,7 +231,7 @@ test.describe('OGP', () => {
 	});
 
 	test('記事でないページには、article の情報を出さない', async ({ page }) => {
-		await page.goto('/magazine/');
+		await page.goto('/');
 		expect(await meta(page, 'og:type')).toBe('website');
 		await expect(page.locator('meta[property^="article:"]')).toHaveCount(0);
 	});

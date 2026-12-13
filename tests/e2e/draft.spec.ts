@@ -10,7 +10,7 @@ test.describe('draft の記事', () => {
 	});
 
 	test('一覧に出さない', async ({ page }) => {
-		await page.goto('/magazine/');
+		await page.goto('/');
 		await expect(page.locator(`a[href="${DRAFT_PATH}"]`)).toHaveCount(0);
 	});
 

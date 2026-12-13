@@ -1,8 +1,12 @@
 ---
-import { COPYRIGHT_HOLDER, COPYRIGHT_YEAR } from '../consts';
+import { CONTACT_EMAIL, COPYRIGHT_HOLDER, COPYRIGHT_YEAR } from '../consts';
 ---
 
 <footer>
+	<!-- 連絡先は全ページのフッターに置く(記事の末尾の「このメディアについて」からもここと同じ宛先に送れる) -->
+	<p id="contact" class="contact">
+		お仕事のご依頼・お問い合わせ:<a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+	</p>
 	<p class="copyright">
 		&copy; {COPYRIGHT_YEAR} {COPYRIGHT_HOLDER}
 	</p>
@@ -11,5 +15,9 @@ import { COPYRIGHT_HOLDER, COPYRIGHT_YEAR } from '../consts';
 <style>
 	p {
 		margin: 0;
+	}
+
+	.contact {
+		margin-bottom: 0.25rem;
 	}
 </style>

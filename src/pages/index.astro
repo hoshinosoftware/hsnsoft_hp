@@ -1,159 +1,53 @@
 ---
-import { Font } from 'astro:assets';
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
-import { CONTACT_EMAIL, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { getCollection } from 'astro:content';
+import MagazineTabs from '../components/MagazineTabs.astro';
+import SeriesShelf from '../components/SeriesShelf.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import BlogList from '../layouts/BlogList.astro';
+import {
+	getFeaturedPosts,
+	getPosts,
+	getRecommendedPosts,
+	getSeriesShelf,
+	SERIES_SHELF_LIMIT,
+} from '../utils/posts';
+
+// サイトのトップ(マガジン)。先頭に記事のタブ(特集、新着、バックナンバー)、その下に連載の棚を置く
+const posts = await getPosts();
+const tabs = [
+	{ id: 'featured', label: '特集', posts: getFeaturedPosts(posts) },
+	{ id: 'latest', label: '新着', posts },
+	{ id: 'backnumber', label: 'バックナンバー', posts: getRecommendedPosts(posts) },
+];
+const shelf = getSeriesShelf(posts, await getCollection('series'));
+// 棚に出すのは新しい連載から SERIES_SHELF_LIMIT 件まで。残りは折りたたむ
+const shelfVisible = shelf.slice(0, SERIES_SHELF_LIMIT);
+const shelfRest = shelf.slice(SERIES_SHELF_LIMIT);
 ---
 
-<!doctype html>
-<html lang="ja">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-		<Font cssVariable="--font-outfit" preload={[{ subset: 'latin' }]} />
-		<Font cssVariable="--font-zenkaku" />
-	</head>
-	<body class="home">
-		<Header />
-		<main>
-			<!-- ページの見出しは読み上げソフト向けで、画面には表示しない -->
-			<h1 class="visually-hidden">{SITE_TITLE}</h1>
-			<section id="contact" class="contact" aria-labelledby="contact-heading">
-				<h2 id="contact-heading">
-					<span class="phrase">お仕事のご依頼</span>
-					<span class="sep">・</span>
-					<span class="phrase">お問い合わせ</span>
-				</h2>
-				<a class="mail" href={`mailto:${CONTACT_EMAIL}`}>
-					{CONTACT_EMAIL}
-				</a>
-			</section>
-		</main>
-		<Footer />
-	</body>
-</html>
+<BlogList title={SITE_TITLE} description={SITE_DESCRIPTION}>
+	<!-- ページの見出しは読み上げソフト向けで、画面には表示しない -->
+	<h1 class="visually-hidden">{SITE_TITLE}</h1>
+	{posts.length === 0 ? (
+		<p class="empty">まだ記事はありません。</p>
+	) : (
+		<>
+			<MagazineTabs tabs={tabs} />
 
-<style>
-	:global(body.home) {
-		display: flex;
-		flex-direction: column;
-		min-height: 100vh;
-		min-height: 100dvh;
-		margin: 0;
-		color: #fff;
-		/* 英字は Outfit、日本語は Zen Kaku Gothic New で表示する */
-		font-family: var(--font-outfit), var(--font-zenkaku);
-		background: linear-gradient(135deg, #1e1b4b, #4c1d95, #9d174d, #0e7490);
-		background-size: 400% 400%;
-		animation: gradient-shift 18s ease infinite;
-	}
-
-	:global(body.home header a) {
-		color: rgb(255 255 255 / 85%);
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-decoration: none;
-	}
-
-	main {
-		display: flex;
-		flex-direction: column;
-		gap: 2rem;
-		flex: 1;
-		align-items: center;
-		justify-content: center;
-		padding: 2rem;
-	}
-
-	.visually-hidden {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		margin: -1px;
-		padding: 0;
-		overflow: hidden;
-		clip: rect(0 0 0 0);
-		clip-path: inset(50%);
-		white-space: nowrap;
-		border: 0;
-	}
-
-	/* 背景のグラデーションを透かす、すりガラスのカード */
-	.contact {
-		display: flex;
-		flex-direction: column;
-		gap: 1.75rem;
-		align-items: center;
-		box-sizing: border-box;
-		max-width: 100%;
-		padding: clamp(2rem, 6vw, 3rem) clamp(1.5rem, 6vw, 3.5rem);
-		text-align: center;
-		background: rgb(255 255 255 / 10%);
-		border: 1px solid rgb(255 255 255 / 25%);
-		border-radius: 0.375rem;
-		box-shadow: 0 20px 50px rgb(0 0 0 / 25%);
-		backdrop-filter: blur(12px);
-	}
-
-	h2 {
-		margin: 0;
-		font-size: clamp(1.25rem, 4vw, 2rem);
-		font-weight: 300;
-		letter-spacing: 0.1em;
-		text-shadow: 0 0 40px rgb(255 255 255 / 35%);
-	}
-
-	.phrase {
-		white-space: nowrap;
-	}
-
-	/* 狭い画面では「・」を消し、「お仕事のご依頼」と「お問い合わせ」の2行にする */
-	@media (max-width: 40rem) {
-		.phrase {
-			display: block;
-		}
-
-		.sep {
-			display: none;
-		}
-	}
-
-	.mail {
-		color: #fff;
-		font-size: clamp(1.1rem, 3.5vw, 1.6rem);
-		font-weight: 300;
-		letter-spacing: 0.08em;
-		text-decoration: none;
-	}
-
-	.mail:hover,
-	.mail:focus-visible {
-		text-shadow: 0 0 20px rgb(255 255 255 / 60%);
-	}
-
-	:global(body.home footer) {
-		padding: 1.5rem;
-		color: rgb(255 255 255 / 70%);
-		font-size: 0.875rem;
-		letter-spacing: 0.05em;
-		text-align: center;
-	}
-
-	@keyframes gradient-shift {
-		0% {
-			background-position: 0% 50%;
-		}
-		50% {
-			background-position: 100% 50%;
-		}
-		100% {
-			background-position: 0% 50%;
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		:global(body.home) {
-			animation: none;
-		}
-	}
-</style>
+			{shelf.length > 0 && (
+				<section class="magazine-series" aria-labelledby="series-heading">
+					<h2 id="series-heading" class="section-label">
+						連載
+					</h2>
+					<SeriesShelf items={shelfVisible} />
+					{shelfRest.length > 0 && (
+						<details class="series-more">
+							<summary>ほかの連載を見る({shelfRest.length} 件)</summary>
+							<SeriesShelf items={shelfRest} />
+						</details>
+					)}
+				</section>
+			)}
+		</>
+	)}
+</BlogList>

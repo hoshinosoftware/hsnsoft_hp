@@ -182,7 +182,7 @@ export function getTagPosts<T extends RelatedPostLike>(posts: readonly T[], tag:
 	return sortByNewest(posts.filter((post) => post.data.tags.includes(tag)));
 }
 
-/** マガジンのトップの URL(base は付けない) */
+/** 記事、連載の目次、タグの一覧の URL の土台(base は付けない)。マガジンのトップはサイトのトップ(/)に置く */
 export const MAGAZINE_PATH = '/magazine/';
 
 /** 記事のページの URL(base は付けない) */

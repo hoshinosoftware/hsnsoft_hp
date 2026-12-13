@@ -4,7 +4,8 @@ import { expect, type Page, test } from '@playwright/test';
 // 新しい順: series-part-3, sponsored-review, series-part-2, tag-only-column(featured), series-part-1, lonely-column(recommended)。
 // そのあとに、連載の棚を確かめるための連載 11 個の記事(2026-09-25 より前)が続く。
 // そのうち smart-home-wiring-3 は featured、home-server-1 と printed-parts-1 は recommended
-const MAGAZINE = '/magazine/';
+// マガジンはサイトのトップ(/)に置く
+const MAGAZINE = '/';
 const SERIES = '/magazine/series/fixture-series/';
 const TAG_SOLAR = `/magazine/tags/${encodeURIComponent('ソーラー')}/`;
 const TAG_WIRING = `/magazine/tags/${encodeURIComponent('配線')}/`;
@@ -15,7 +16,7 @@ async function hrefs(page: Page, selector: string) {
 		.evaluateAll((els) => els.map((el) => el.getAttribute('href') ?? ''));
 }
 
-test.describe('マガジンのトップ(表紙)', () => {
+test.describe('トップ(マガジン)', () => {
 	test('先頭に「特集」「新着」「バックナンバー」のタブを置き、はじめは特集を開いておく', async ({
 		page,
 	}) => {
@@ -200,19 +201,21 @@ test.describe('マガジンのトップ(表紙)', () => {
 		expect(await shelfGrid(page)).toEqual({ columns: 4, rows: 2 });
 	});
 
-	test('「マガジン」の見出し(h1)は、画面に出さず、読み上げ用にだけ残す', async ({ page }) => {
+	test('h1(サイト名)は、画面に出さず、読み上げ用にだけ残す', async ({ page }) => {
 		await page.goto(MAGAZINE);
 		const h1 = page.getByRole('heading', { level: 1 });
-		await expect(h1).toHaveText('マガジン');
+		await expect(h1).toHaveText('ホシノソフトウェア');
 		const box = (await h1.boundingBox())!;
 		expect(box.width * box.height).toBeLessThanOrEqual(1);
-		await expect(page).toHaveTitle('マガジン | ホシノソフトウェア');
+		await expect(page).toHaveTitle('ホシノソフトウェア');
 	});
 
-	test('前の URL(/blog/)を開くと、マガジンのトップに移る', async ({ page }) => {
-		await page.goto('/blog/');
-		await expect(page).toHaveURL(/\/magazine\/$/);
-	});
+	for (const oldPath of ['/blog/', '/magazine/']) {
+		test(`前の一覧の URL(${oldPath})を開くと、トップに移る`, async ({ page, baseURL }) => {
+			await page.goto(oldPath);
+			await expect(page).toHaveURL(new URL('/', baseURL).href);
+		});
+	}
 
 	test('画像の角は、ごく小さな丸み(2px)にする', async ({ page }) => {
 		await page.goto(MAGAZINE);
@@ -444,7 +447,7 @@ async function expectClampedToLines(page: Page, selector: string, lines: number)
 	}
 }
 
-/** マガジンのトップを開き、名前のタブを選ぶ */
+/** トップ(マガジン)を開き、名前のタブを選ぶ */
 async function openTab(page: Page, name: string) {
 	await page.goto(MAGAZINE);
 	await page.getByRole('tab', { name }).click();
