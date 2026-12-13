@@ -774,11 +774,6 @@ body.blog-list main {
 	}
 }
 
-/* 連載の一覧ページ: ジャンルごとの見出しと、連載のリスト(記事のリストと同じ形) */
-.series-genre + .series-genre {
-	margin-top: 1.5rem;
-}
-
 .series-card .series-meta {
 	margin: 0.125rem 0 0;
 }

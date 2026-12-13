@@ -6,7 +6,7 @@ heroImage: ../../images/hero.jpg
 heroAlt: レビューのカバー画像
 kind: review
 tags:
-  - ソーラー
+  - solar
 sponsored: true
 ---
 

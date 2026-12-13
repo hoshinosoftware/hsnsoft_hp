@@ -9,7 +9,7 @@ series: fixture-series
 seriesOrder: 1
 status: planning
 tags:
-  - ソーラー
+  - solar
 ---
 
 第 1 回の本文です。

@@ -82,7 +82,7 @@ export function getRelatedPosts<T extends RelatedPostLike>(
 }
 
 /**
- * 記事の series が、どれも src/content/series/ にある連載を指しているかを確かめる。
+ * 記事の series が、どれも src/content/series.json にある連載を指しているかを確かめる。
  * 存在しない連載を指す記事があれば、その記事の ID と連載の ID を挙げて例外を投げる。
  */
 export function assertSeriesExist(posts: readonly PostLike[], seriesIds: ReadonlySet<string>) {
@@ -93,7 +93,23 @@ export function assertSeriesExist(posts: readonly PostLike[], seriesIds: Readonl
 	if (missing.length > 0) {
 		throw new Error(
 			`存在しない連載を指している記事があります: ${missing.join(', ')}。` +
-				'src/content/series/<連載の ID>/index.md を作るか、series を直してください。',
+				'src/content/series.json に連載を足すか、series を直してください。',
+		);
+	}
+}
+
+/**
+ * 記事の tags が、どれも src/content/tags.json にあるタグの ID かを確かめる。
+ * ないタグを書いた記事があれば、その記事の ID とタグを挙げて例外を投げる。
+ */
+export function assertTagsExist(posts: readonly RelatedPostLike[], tagIds: ReadonlySet<string>) {
+	const missing = posts.flatMap((post) =>
+		post.data.tags.filter((tag) => !tagIds.has(tag)).map((tag) => `${post.id}(tags: ${tag})`),
+	);
+	if (missing.length > 0) {
+		throw new Error(
+			`tags.json にないタグを書いた記事があります: ${missing.join(', ')}。` +
+				'src/content/tags.json にタグを足すか、tags を直してください(tags には表示名ではなく ID を書きます)。',
 		);
 	}
 }
@@ -103,11 +119,17 @@ export function assertSeriesExist(posts: readonly PostLike[], seriesIds: Readonl
  * 一覧、記事ページ、RSS はすべてこの関数を使い、draft の扱いをそろえる。
  *
  * 存在しない連載を指す記事があると、Astro はログを出すだけでビルドを続けるため、
- * ここで確かめてビルドを失敗させる(draft の記事も含めて確かめる)。
+ * ここで確かめてビルドを失敗させる。tags.json にないタグも、同じくビルドを失敗させる
+ * (どちらも draft の記事も含めて確かめる)。
  */
 export async function getPosts(includeDrafts: boolean = import.meta.env.DEV): Promise<Post[]> {
-	const [all, series] = await Promise.all([getCollection('blog'), getCollection('series')]);
+	const [all, series, tags] = await Promise.all([
+		getCollection('blog'),
+		getCollection('series'),
+		getCollection('tags'),
+	]);
 	assertSeriesExist(all, new Set(series.map((s) => s.id)));
+	assertTagsExist(all, new Set(tags.map((t) => t.id)));
 	return sortByNewest(all.filter((post) => isVisible(post, includeDrafts)));
 }
 
@@ -168,7 +190,21 @@ export function getSeriesShelf<S extends { id: string }, T extends MagazinePostL
 		.map(({ series, count, latest, first }) => ({ series, count, latest, first }));
 }
 
-/** 記事に付いているタグを、重複なしで、名前の順に返す */
+/**
+ * タグの ID から表示名を引く表を返す(src/content/tags.json から作る)。
+ * 記事の tags は getPosts() で確かめてあるので、記事のタグの ID は必ず表にある
+ */
+export async function getTagNames(): Promise<ReadonlyMap<string, string>> {
+	const tags = await getCollection('tags');
+	return new Map(tags.map((tag) => [tag.id, tag.data.name]));
+}
+
+/** タグの ID を表示名にする。表にない ID は、そのまま返す */
+export function tagName(names: ReadonlyMap<string, string>, tagId: string): string {
+	return names.get(tagId) ?? tagId;
+}
+
+/** 記事に付いているタグの ID を、重複なしで、ID の順に返す */
 export function getAllTags(posts: readonly RelatedPostLike[]): string[] {
 	return [...new Set(posts.flatMap((post) => post.data.tags))].sort((a, b) => a.localeCompare(b));
 }
@@ -186,9 +222,9 @@ export function postPath(postId: string): string {
 	return `${MAGAZINE_PATH}${postId}/`;
 }
 
-/** タグの一覧ページの URL(base は付けない) */
-export function tagPath(tag: string): string {
-	return `${MAGAZINE_PATH}tags/${encodeURIComponent(tag)}/`;
+/** タグの一覧ページの URL(base は付けない)。tagId は tags.json の id(英小文字、数字、ハイフン) */
+export function tagPath(tagId: string): string {
+	return `${MAGAZINE_PATH}tags/${encodeURIComponent(tagId)}/`;
 }
 
 /** 連載の目次ページの URL(base は付けない) */
@@ -222,16 +258,3 @@ export function paginationItems(current: number, last: number): (number | '…')
 
 /** 連載の一覧ページの URL(base は付けない) */
 export const SERIES_LIST_PATH = `${MAGAZINE_PATH}series/`;
-
-/**
- * 連載をジャンルごとに分ける。ジャンルは genres の順に並べ、連載のないジャンルは除く。
- * 同じジャンルの中は、items の順(getSeriesShelf の順: 新しく公開された回がある連載から)のまま
- */
-export function groupSeriesByGenre<I extends { series: { data: { genre: string } } }>(
-	items: I[],
-	genres: readonly I['series']['data']['genre'][],
-): { genre: I['series']['data']['genre']; items: I[] }[] {
-	return genres
-		.map((genre) => ({ genre, items: items.filter((item) => item.series.data.genre === genre) }))
-		.filter((group) => group.items.length > 0);
-}

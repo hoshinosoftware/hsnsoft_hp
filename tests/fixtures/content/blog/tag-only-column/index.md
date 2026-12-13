@@ -6,7 +6,7 @@ heroImage: ../../images/hero.jpg
 heroAlt: コラムのカバー画像
 kind: column
 tags:
-  - ソーラー
+  - solar
 ---
 
 コラムの本文です。

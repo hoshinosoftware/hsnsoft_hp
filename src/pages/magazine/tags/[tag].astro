@@ -2,32 +2,42 @@
 import PostCard from '../../../components/PostCard.astro';
 import { SITE_TITLE } from '../../../consts';
 import BlogList from '../../../layouts/BlogList.astro';
-import { getAllTags, getPosts, getTagPosts, type Post } from '../../../utils/posts';
+import {
+	getAllTags,
+	getPosts,
+	getTagNames,
+	getTagPosts,
+	type Post,
+	tagName,
+} from '../../../utils/posts';
 import { withBase } from '../../../utils/url';
 
-// タグごとの一覧。本番では draft の記事だけに付いたタグのページは作らない(getPosts が除く)
+// タグごとの一覧。URL はタグの ID(/magazine/tags/<ID>/)、画面には tags.json の表示名を出す。
+// 記事のないタグと、本番では draft の記事だけに付いたタグのページは作らない(getPosts が除く)
 export async function getStaticPaths() {
 	const posts = await getPosts();
+	const tagNames = await getTagNames();
 	return getAllTags(posts).map((tag) => ({
 		params: { tag },
-		props: { tag, posts: getTagPosts(posts, tag) },
+		props: { name: tagName(tagNames, tag), posts: getTagPosts(posts, tag) },
 	}));
 }
 
 interface Props {
-	tag: string;
+	/** タグの表示名 */
+	name: string;
 	posts: Post[];
 }
 
-const { tag, posts } = Astro.props;
+const { name, posts } = Astro.props;
 ---
 
 <BlogList
-	title={`#${tag} の記事 | ${SITE_TITLE}`}
-	description={`タグ「${tag}」の付いた記事の一覧です。`}
+	title={`#${name} の記事 | ${SITE_TITLE}`}
+	description={`タグ「${name}」の付いた記事の一覧です。`}
 >
 	<p class="section-label">タグ</p>
-	<h1 class="blog-title">#{tag}</h1>
+	<h1 class="blog-title">#{name}</h1>
 	<p class="tag-count">{posts.length} 件の記事</p>
 	<div class="post-list">
 		{posts.map((post) => (

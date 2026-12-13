@@ -8,7 +8,7 @@ const PATHS = [
 	'/magazine/series-part-1/',
 	'/magazine/series/',
 	'/magazine/series/fixture-series/',
-	'/magazine/tags/%E9%85%8D%E7%B7%9A/',
+	'/magazine/tags/wiring/',
 	'/magazine/page/2/',
 	'/blog/',
 	'/no-such-page/',
