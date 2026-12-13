@@ -2,6 +2,7 @@
 import { getEntry, render } from 'astro:content';
 import BlogPost from '../../layouts/BlogPost.astro';
 import { getPosts, getRelatedPosts, getSeriesNeighbors, type Post } from '../../utils/posts';
+import { tocItems } from '../../utils/toc';
 
 export async function getStaticPaths() {
 	const posts = await getPosts();
@@ -24,9 +25,17 @@ interface Props {
 
 const { post, prev, next, related } = Astro.props;
 const series = post.data.series ? await getEntry(post.data.series) : undefined;
-const { Content } = await render(post);
+// headings は本文の見出しだけで、Astro が付けた id(slug)を持つ。Markdown と MDX で同じ形になる
+const { Content, headings } = await render(post);
 ---
 
-<BlogPost post={post} series={series} prev={prev} next={next} related={related}>
+<BlogPost
+	post={post}
+	series={series}
+	prev={prev}
+	next={next}
+	related={related}
+	toc={tocItems(headings)}
+>
 	<Content />
 </BlogPost>
