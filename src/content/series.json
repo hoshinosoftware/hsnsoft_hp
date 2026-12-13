@@ -1,8 +1,8 @@
 [
   {
-    "id": "jitaku-network",
-    "name": "自宅ではじめる、ローカルネットワーク構築",
-    "description": "ネットワーク機器の設定・構築・電気設備の構築まですべて紹介します。",
+    "id": "sample-series",
+    "name": "サンプル連載",
+    "description": "連載の書き方の見本です。長く続くプロジェクトを、回ごとの記事にまとめます。",
     "cover": "./series/sample-series.jpg",
     "coverAlt": "「SAMPLE SERIES」と書かれた緑のグラデーションの画像"
   }

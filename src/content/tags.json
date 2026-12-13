@@ -1,4 +1,4 @@
 [
-  { "id": "diy", "name": "DIY" },
-  { "id": "network", "name": "ネットワーク" }
+  { "id": "how-to", "name": "書き方" },
+  { "id": "sample", "name": "サンプル" }
 ]

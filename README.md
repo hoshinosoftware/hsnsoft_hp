@@ -36,7 +36,7 @@ hoshinosoftware のブログ兼ポートフォリオサイトです。[Astro](ht
 
 ## 記事の書き方
 
-記事は `src/content/blog/` に置きます。連載は `src/content/series.json`、タグは `src/content/tags.json` の 1 つのファイルにまとめます。記事は frontmatter に連載とタグの ID を書くだけで、ビルドのときに連載の目次、タグの一覧、トップの一覧に振り分けられます。見本として、下書きの記事 `src/content/blog/sample-build-log/` があり、連載 `jitaku-network` と、タグ `network`、`diy` を使っています。
+記事は `src/content/blog/` に置きます。連載は `src/content/series.json`、タグは `src/content/tags.json` の 1 つのファイルにまとめます。記事は frontmatter に連載とタグの ID を書くだけで、ビルドのときに連載の目次、タグの一覧、トップの一覧に振り分けられます。見本として、下書きの記事 `src/content/blog/sample-build-log/` と、連載 `sample-series`、タグ `sample`・`how-to` があります。
 
 ### フォルダの作り方
 

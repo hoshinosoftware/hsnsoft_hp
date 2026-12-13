@@ -6,12 +6,12 @@ pubDate: 2026-12-07
 heroImage: ./hero.jpg
 heroAlt: 「SAMPLE ARTICLE」と書かれた紫から水色のグラデーションの画像
 kind: build
-series: jitaku-network
+series: sample-series
 seriesOrder: 1
 status: in-progress
 tags:
-  - network
-  - diy
+  - sample
+  - how-to
 featured: false
 draft: true
 sponsored: false
