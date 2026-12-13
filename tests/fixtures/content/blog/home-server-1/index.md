@@ -5,6 +5,7 @@ pubDate: 2025-11-01
 heroImage: ../../images/hero.jpg
 heroAlt: 連載「自宅サーバーを組む」第 1 回のカバー画像
 kind: build
+recommended: true
 series: home-server
 seriesOrder: 1
 status: done

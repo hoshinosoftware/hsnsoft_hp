@@ -1,0 +1,100 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import PostCard from './PostCard.astro';
+
+// マガジンのトップのタブ(特集、新着、バックナンバー)。どのタブも記事のリストを出す。
+// 最初のタブを開いた状態で HTML を作り、ほかのタブは JavaScript で切り替える。
+// JavaScript が動かないときは、タブを隠し、すべての欄を見出しつきで縦に並べる
+interface Props {
+	tabs: { id: string; label: string; posts: CollectionEntry<'blog'>[] }[];
+}
+
+const tabs = Astro.props.tabs.filter((tab) => tab.posts.length > 0);
+---
+
+{tabs.length > 0 && (
+	<div class="magazine-tabs" data-magazine-tabs>
+		<div class="tab-list" role="tablist" aria-label="記事の一覧">
+			{tabs.map((tab, index) => (
+				<button
+					type="button"
+					class="tab"
+					role="tab"
+					id={`tab-${tab.id}`}
+					aria-controls={`panel-${tab.id}`}
+					aria-selected={index === 0 ? 'true' : 'false'}
+					tabindex={index === 0 ? 0 : -1}
+				>
+					{tab.label}
+				</button>
+			))}
+		</div>
+		{tabs.map((tab, index) => (
+			<section
+				class="tab-panel"
+				role="tabpanel"
+				id={`panel-${tab.id}`}
+				aria-labelledby={`tab-${tab.id}`}
+				tabindex="0"
+				hidden={index !== 0}
+			>
+				<h2 class="tab-panel-heading visually-hidden">{tab.label}</h2>
+				<div class="post-list">
+					{tab.posts.map((post) => (
+						<PostCard post={post} />
+					))}
+				</div>
+			</section>
+		))}
+		<noscript>
+			<style>
+				.tab-list {
+					display: none;
+				}
+				.tab-panel[hidden] {
+					display: block;
+				}
+				.tab-panel-heading.visually-hidden {
+					position: static;
+					width: auto;
+					height: auto;
+					margin: 1.5rem 0 0.5rem;
+					overflow: visible;
+					clip: auto;
+					white-space: normal;
+				}
+			</style>
+		</noscript>
+	</div>
+)}
+
+<script>
+	// タブの切り替え。クリックのほか、← → で隣のタブ、Home と End で端のタブに移る
+	for (const root of document.querySelectorAll<HTMLElement>('[data-magazine-tabs]')) {
+		const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+		const select = (selected: HTMLButtonElement, focus: boolean) => {
+			for (const tab of tabs) {
+				const isSelected = tab === selected;
+				tab.setAttribute('aria-selected', String(isSelected));
+				tab.tabIndex = isSelected ? 0 : -1;
+				const panel = document.getElementById(tab.getAttribute('aria-controls') ?? '');
+				if (panel) panel.hidden = !isSelected;
+			}
+			if (focus) selected.focus();
+		};
+		tabs.forEach((tab, index) => {
+			tab.addEventListener('click', () => select(tab, false));
+			tab.addEventListener('keydown', (event) => {
+				const next = {
+					ArrowRight: (index + 1) % tabs.length,
+					ArrowLeft: (index - 1 + tabs.length) % tabs.length,
+					Home: 0,
+					End: tabs.length - 1,
+				}[event.key];
+				if (next === undefined) return;
+				event.preventDefault();
+				select(tabs[next], true);
+			});
+		});
+	}
+</script>

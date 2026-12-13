@@ -13,7 +13,7 @@ const pages = [
 /** 記事があれば、最初の 1 件も対象に加える */
 async function firstPostPath(page: Page): Promise<string | undefined> {
 	await page.goto('/magazine/');
-	const links = page.locator('.magazine-featured a, .post-card a');
+	const links = page.locator('.post-card a');
 	if ((await links.count()) === 0) return undefined;
 	return (await links.first().getAttribute('href')) ?? undefined;
 }

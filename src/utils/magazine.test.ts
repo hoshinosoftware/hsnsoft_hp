@@ -4,9 +4,10 @@ vi.mock('astro:content', () => ({ getCollection: vi.fn() }));
 
 import {
 	getAllTags,
+	getFeaturedPosts,
+	getRecommendedPosts,
 	getSeriesShelf,
 	getTagPosts,
-	pickFeatured,
 	seriesPath,
 	tagPath,
 } from './posts';
@@ -17,6 +18,7 @@ type TestPost = {
 		pubDate: Date;
 		draft: boolean;
 		featured: boolean;
+		recommended: boolean;
 		status?: string;
 		series?: { id: string };
 		seriesOrder?: number;
@@ -29,6 +31,7 @@ function post(
 	pubDate: string,
 	options: {
 		featured?: boolean;
+		recommended?: boolean;
 		status?: string;
 		series?: string;
 		seriesOrder?: number;
@@ -41,6 +44,7 @@ function post(
 			pubDate: new Date(pubDate),
 			draft: false,
 			featured: options.featured ?? false,
+			recommended: options.recommended ?? false,
 			status: options.status,
 			series: options.series ? { id: options.series } : undefined,
 			seriesOrder: options.seriesOrder,
@@ -49,23 +53,38 @@ function post(
 	};
 }
 
-describe('pickFeatured', () => {
-	it('featured: true の記事のうち、最新のものを選ぶ(もっと新しい記事があっても)', () => {
+describe('getFeaturedPosts(特集タブ)', () => {
+	it('featured: true の記事だけを、新しい順に返す(もっと新しい記事があっても)', () => {
 		const posts = [
 			post('newest', '2026-03-01'),
 			post('old-featured', '2026-01-01', { featured: true }),
 			post('new-featured', '2026-02-01', { featured: true }),
 		];
-		expect(pickFeatured(posts)?.id).toBe('new-featured');
+		expect(getFeaturedPosts(posts).map((p) => p.id)).toEqual(['new-featured', 'old-featured']);
 	});
 
-	it('featured の記事がなければ、最新の記事を選ぶ', () => {
+	it('featured の記事がなければ、最新の記事 1 本を特集にする', () => {
 		const posts = [post('old', '2026-01-01'), post('new', '2026-02-01')];
-		expect(pickFeatured(posts)?.id).toBe('new');
+		expect(getFeaturedPosts(posts).map((p) => p.id)).toEqual(['new']);
 	});
 
-	it('記事が 0 件なら undefined(一覧は「まだ記事はありません」を出す)', () => {
-		expect(pickFeatured([])).toBeUndefined();
+	it('記事が 0 件なら空(一覧は「まだ記事はありません」を出す)', () => {
+		expect(getFeaturedPosts([])).toEqual([]);
+	});
+});
+
+describe('getRecommendedPosts(バックナンバータブ)', () => {
+	it('recommended: true の記事だけを、新しい順に返す', () => {
+		const posts = [
+			post('old-pick', '2025-01-01', { recommended: true }),
+			post('normal', '2026-03-01'),
+			post('new-pick', '2026-01-01', { recommended: true }),
+		];
+		expect(getRecommendedPosts(posts).map((p) => p.id)).toEqual(['new-pick', 'old-pick']);
+	});
+
+	it('おすすめの記事がなければ空(タブを出さない)', () => {
+		expect(getRecommendedPosts([post('a', '2026-01-01')])).toEqual([]);
 	});
 });
 

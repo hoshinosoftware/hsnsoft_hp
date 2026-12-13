@@ -5,6 +5,7 @@ pubDate: 2025-06-01
 heroImage: ../../images/hero.jpg
 heroAlt: 連載「3D プリンターで作る小物」第 1 回のカバー画像
 kind: build
+recommended: true
 series: printed-parts
 seriesOrder: 1
 status: done
