@@ -558,31 +558,14 @@ test.describe('新着のページ送り(2 ページ目から)', () => {
 });
 
 test.describe('連載の一覧ページ', () => {
-	/** ジャンルの見出しと、その下の連載(ジャンルの順、ジャンルの中は新しく公開された回がある順) */
-	const GENRES = [
-		['インターネット', ['fixture-series']],
-		['PC', ['handwired-keyboard', 'home-server', 'printed-parts']],
-		['ネットワーク', ['smart-home-wiring']],
-		['オフグリッド', ['off-grid-cabin', 'balcony-garden']],
-		['コラム', ['bicycle-restore', 'tool-essays', 'very-long-series']],
-		['PR', ['coffee-tools']],
-		['レビュー', ['lens-review']],
-	] as const;
-
-	test('連載をジャンルごとに分け、ジャンルの見出しの下に並べる', async ({ page }) => {
+	test('すべての連載を、見出しで分けずに、新しく公開された回がある順に並べる', async ({ page }) => {
 		const response = await page.goto(SERIES_LIST);
 		expect(response?.status()).toBe(200);
 		await expect(page).toHaveTitle('連載の一覧 | ホシノソフトウェア');
-		await expect(page.locator('.series-genre > h2')).toHaveText(GENRES.map(([label]) => label));
-		for (const [label, ids] of GENRES) {
-			const section = page.getByRole('region', { name: label });
-			const links = await section
-				.locator('.series-card a')
-				.evaluateAll((els) => els.map((el) => el.getAttribute('href')));
-			expect(links, label).toEqual(ids.map((id) => `/magazine/series/${id}/`));
-		}
-		// すべての連載が、どこかのジャンルに 1 回ずつ出る
-		expect(await page.locator('.series-card').count()).toBe(ALL_SERIES.length);
+		expect(await hrefs(page, '.series-card a')).toEqual(
+			ALL_SERIES.map((id) => `/magazine/series/${id}/`),
+		);
+		await expect(page.locator('main h2')).toHaveCount(0);
 	});
 
 	test('連載はタイルではなく、記事と同じリスト(左にバナー、右に連載名・説明・記事数・進み具合)で並べる', async ({

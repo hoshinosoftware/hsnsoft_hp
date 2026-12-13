@@ -20,20 +20,6 @@ export const POST_KINDS = ['build', 'review', 'column'] as const;
 export const POST_STATUSES = ['planning', 'in-progress', 'done'] as const;
 
 /**
- * 連載のジャンル。連載の一覧ページは、この順にジャンルの見出しを並べる。
- * ジャンルを足すときは、ここと src/consts.ts の SERIES_GENRE_LABELS に足す
- */
-export const SERIES_GENRES = [
-	'internet',
-	'pc',
-	'network',
-	'off-grid',
-	'column',
-	'pr',
-	'review',
-] as const;
-
-/**
  * 連載。すべての連載を src/content/series.json の 1 つの配列にまとめる。
  * id が、記事の series に書く ID になる(連載の目次の URL /magazine/series/<ID>/ にも使う)。
  */
@@ -47,8 +33,6 @@ const series = defineCollection({
 			name: z.string(),
 			/** 連載の説明 */
 			description: z.string(),
-			/** ジャンル(SERIES_GENRES のどれか)。連載の一覧ページで、ジャンルごとに分けて並べる */
-			genre: z.enum(SERIES_GENRES),
 			/**
 			 * バナー画像(series.json からの相対パス。例: ./series/off-grid.jpg)。
 			 * 画像は src/content/series/ に置く。連載の棚と目次の先頭に出す。

@@ -258,16 +258,3 @@ export function paginationItems(current: number, last: number): (number | '…')
 
 /** 連載の一覧ページの URL(base は付けない) */
 export const SERIES_LIST_PATH = `${MAGAZINE_PATH}series/`;
-
-/**
- * 連載をジャンルごとに分ける。ジャンルは genres の順に並べ、連載のないジャンルは除く。
- * 同じジャンルの中は、items の順(getSeriesShelf の順: 新しく公開された回がある連載から)のまま
- */
-export function groupSeriesByGenre<I extends { series: { data: { genre: string } } }>(
-	items: I[],
-	genres: readonly I['series']['data']['genre'][],
-): { genre: I['series']['data']['genre']; items: I[] }[] {
-	return genres
-		.map((genre) => ({ genre, items: items.filter((item) => item.series.data.genre === genre) }))
-		.filter((group) => group.items.length > 0);
-}
