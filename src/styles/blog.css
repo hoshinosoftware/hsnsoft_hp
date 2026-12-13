@@ -759,7 +759,10 @@ body.blog main {
 	overflow-wrap: anywhere;
 }
 
-/* リスト(新着、タグの一覧、連載の目次)のタイトルとリード文は 2 行まで。はみ出す分は「…」にする */
+/*
+ * リスト(新着、タグの一覧、連載の目次)のタイトルとリード文は、幅の狭い画面では 2 行まで、
+ * 広い画面では 1 行まで。はみ出す分は「…」にする
+ */
 .post-card-title,
 .post-card-lead,
 .series-toc-title {
@@ -768,4 +771,13 @@ body.blog main {
 	-webkit-box-orient: vertical;
 	-webkit-line-clamp: 2;
 	line-clamp: 2;
+}
+
+@media (min-width: 40rem) {
+	.post-card-title,
+	.post-card-lead,
+	.series-toc-title {
+		-webkit-line-clamp: 1;
+		line-clamp: 1;
+	}
 }

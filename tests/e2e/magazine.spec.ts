@@ -249,8 +249,8 @@ test.describe('幅 375px の画面', () => {
 
 	test('新着のタイトルとリード文は 2 行までにし、はみ出す分は「…」で切る', async ({ page }) => {
 		await page.goto(MAGAZINE);
-		await expectClampedToTwoLines(page, '.magazine-latest .post-card-title');
-		await expectClampedToTwoLines(page, '.magazine-latest .post-card-lead');
+		await expectClampedToLines(page, '.magazine-latest .post-card-title', 2);
+		await expectClampedToLines(page, '.magazine-latest .post-card-lead', 2);
 		// 長いタイトルとリード文の第 2 回は、幅の狭い画面では 2 行に収まらず、切られている
 		const longCard = page.locator('.post-card:has(a[href="/magazine/series-part-2/"])');
 		for (const selector of ['.post-card-title', '.post-card-lead']) {
@@ -263,10 +263,10 @@ test.describe('幅 375px の画面', () => {
 
 	test('連載の目次とタグの一覧のタイトルも 2 行までにする', async ({ page }) => {
 		await page.goto(SERIES);
-		await expectClampedToTwoLines(page, '.series-toc-title');
+		await expectClampedToLines(page, '.series-toc-title', 2);
 		await page.goto(TAG_SOLAR);
-		await expectClampedToTwoLines(page, '.post-card-title');
-		await expectClampedToTwoLines(page, '.post-card-lead');
+		await expectClampedToLines(page, '.post-card-title', 2);
+		await expectClampedToLines(page, '.post-card-lead', 2);
 	});
 });
 
@@ -274,6 +274,29 @@ test.describe('新着のリスト(広い画面)', () => {
 	test('広い画面でも 1 列で、左にサムネイル、右にタイトルを置く', async ({ page }) => {
 		await page.goto(MAGAZINE);
 		await expectListLayout(page, ['.magazine-latest .post-card']);
+	});
+
+	test('広い画面では、新着のタイトルとリード文を 1 行までにし、はみ出す分は「…」で切る', async ({
+		page,
+	}) => {
+		await page.goto(MAGAZINE);
+		await expectClampedToLines(page, '.magazine-latest .post-card-title', 1);
+		await expectClampedToLines(page, '.magazine-latest .post-card-lead', 1);
+		const longCard = page.locator('.post-card:has(a[href="/magazine/series-part-2/"])');
+		for (const selector of ['.post-card-title', '.post-card-lead']) {
+			const cut = await longCard
+				.locator(selector)
+				.evaluate((el) => el.scrollHeight > el.clientHeight + 1);
+			expect(cut, selector).toBe(true);
+		}
+	});
+
+	test('広い画面では、連載の目次とタグの一覧のタイトルも 1 行までにする', async ({ page }) => {
+		await page.goto(SERIES);
+		await expectClampedToLines(page, '.series-toc-title', 1);
+		await page.goto(TAG_SOLAR);
+		await expectClampedToLines(page, '.post-card-title', 1);
+		await expectClampedToLines(page, '.post-card-lead', 1);
 	});
 
 	test('記事と記事の間を空けすぎない', async ({ page }) => {
@@ -319,8 +342,8 @@ async function shelfGrid(page: Page) {
 	};
 }
 
-/** どの要素も 2 行以内に収まり、2 行で切る指定(line-clamp)が効いていることを確かめる */
-async function expectClampedToTwoLines(page: Page, selector: string) {
+/** どの要素も lines 行以内に収まり、lines 行で切る指定(line-clamp)が効いていることを確かめる */
+async function expectClampedToLines(page: Page, selector: string, lines: number) {
 	const items = await page.locator(selector).evaluateAll((els) =>
 		els.map((el) => {
 			const style = getComputedStyle(el);
@@ -333,7 +356,7 @@ async function expectClampedToTwoLines(page: Page, selector: string) {
 	);
 	expect(items.length, selector).toBeGreaterThan(0);
 	for (const { height, lineHeight, clamp } of items) {
-		expect(clamp, selector).toBe('2');
-		expect(height, selector).toBeLessThanOrEqual(lineHeight * 2 + 1);
+		expect(clamp, selector).toBe(String(lines));
+		expect(height, selector).toBeLessThanOrEqual(lineHeight * lines + 1);
 	}
 }
