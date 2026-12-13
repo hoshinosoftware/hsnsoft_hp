@@ -113,3 +113,23 @@ src/content/
 | :----- | :--- | :---------------------------------------------------------------------------------------------------- |
 | `id`   | 必須 | タグの ID。英語で、英小文字、数字、ハイフンだけで書く(例 `solar`)。記事の `tags` に書き、URL にも使う |
 | `name` | 必須 | 画面に出すタグの名前(例 `ソーラー`)                                                                   |
+
+## メンテナンスモード
+
+- 本番: `package.json` の `config.maintenance` を `true` にして main に入れると、次のデプロイからメンテナンス画面になります。戻すときは `false` にします
+- 手元: `HSNSOFT_MAINTENANCE=1 pnpm build` でメンテナンスモード、`HSNSOFT_MAINTENANCE=0 pnpm build` で通常のビルドになります
+
+```json
+"config": {
+  "maintenance": true
+}
+```
+
+## セキュリティの報告
+
+脆弱性は、公開の Issue ではなく、GitHub の [Security Advisories](https://github.com/hoshinosoftware/hsnsoft_hp/security/advisories/new) から報告してください。報告先は https://hsnsoft.io/.well-known/security.txt にも載せています。
+
+## 連絡先
+
+- メール: contact@hsnsoft.io
+- サイト: https://hsnsoft.io/
