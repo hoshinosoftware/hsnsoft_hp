@@ -8,7 +8,9 @@ import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
 import PostBadges from '../components/PostBadges.astro';
 import RelatedPosts from '../components/RelatedPosts.astro';
+import TableOfContents from '../components/TableOfContents.astro';
 import { getTagNames, postPath, seriesPath, tagName, tagPath } from '../utils/posts';
+import type { TocItem } from '../utils/toc';
 import { withBase } from '../utils/url';
 import '../styles/blog.css';
 
@@ -18,9 +20,10 @@ interface Props {
 	prev?: CollectionEntry<'blog'>;
 	next?: CollectionEntry<'blog'>;
 	related?: CollectionEntry<'blog'>[];
+	toc?: TocItem[];
 }
 
-const { post, series, prev, next, related = [] } = Astro.props;
+const { post, series, prev, next, related = [], toc = [] } = Astro.props;
 const { title, description, pubDate, updatedDate, heroImage, heroAlt, tags, sponsored } = post.data;
 const tagNames = await getTagNames();
 
@@ -52,74 +55,78 @@ const ogImage = await getImage({
 	</head>
 	<body class="blog">
 		<Header />
-		<main>
-			<article>
-				<header class="post-header">
-					<Image
-						class="post-hero"
-						src={heroImage}
-						alt={heroAlt}
-						widths={[704, 1408]}
-						sizes="(min-width: 44rem) 41rem, 100vw"
-						loading="eager"
-						fetchpriority="high"
-					/>
-					{series && (
-						<p class="post-series">
-							<a href={withBase(seriesPath(series.id))}>
-								連載「{series.data.name}」第 {post.data.seriesOrder} 回
-							</a>
-						</p>
-					)}
-					<PostBadges {...post.data} />
-					<h1>{title}</h1>
-					{sponsored && <p class="post-sponsored">この記事は広告・PR を含みます。</p>}
-					<p class="post-dates">
-						<span>
-							公開日 <FormattedDate date={pubDate} />
-						</span>
-						{updatedDate && (
-							<span>
-								更新日 <FormattedDate date={updatedDate} />
-							</span>
+		<main class="post-layout">
+			<div class="post-column">
+				<article>
+					<header class="post-header">
+						<Image
+							class="post-hero"
+							src={heroImage}
+							alt={heroAlt}
+							widths={[704, 1408]}
+							sizes="(min-width: 44rem) 41rem, 100vw"
+							loading="eager"
+							fetchpriority="high"
+						/>
+						{series && (
+							<p class="post-series">
+								<a href={withBase(seriesPath(series.id))}>
+									連載「{series.data.name}」第 {post.data.seriesOrder} 回
+								</a>
+							</p>
 						)}
-					</p>
-					<p class="post-lead">{description}</p>
-					{tags.length > 0 && (
-						<ul class="post-tags" aria-label="タグ">
-							{tags.map((tag) => (
-								<li>
-									<a href={withBase(tagPath(tag))}>#{tagName(tagNames, tag)}</a>
-								</li>
-							))}
-						</ul>
-					)}
-				</header>
-				<div class="prose">
-					<slot />
-				</div>
-			</article>
-			{series && (prev || next) && (
-				<nav class="series-nav" aria-label={`連載「${series.data.name}」`}>
-					{prev && (
-						<a class="series-prev" href={withBase(postPath(prev.id))} rel="prev">
-							<span class="series-nav-label">← 前の回</span>
-							{prev.data.title}
-						</a>
-					)}
-					{next && (
-						<a class="series-next" href={withBase(postPath(next.id))} rel="next">
-							<span class="series-nav-label">次の回 →</span>
-							{next.data.title}
-						</a>
-					)}
-				</nav>
-			)}
-			<AboutMedia />
-			<RelatedPosts posts={related} />
-			<p class="back-link">
-				<a href={withBase('/')}>← トップへ</a>
-			</p>
+						<PostBadges {...post.data} />
+						<h1>{title}</h1>
+						{sponsored && <p class="post-sponsored">この記事は広告・PR を含みます。</p>}
+						<p class="post-dates">
+							<span>
+								公開日 <FormattedDate date={pubDate} />
+							</span>
+							{updatedDate && (
+								<span>
+									更新日 <FormattedDate date={updatedDate} />
+								</span>
+							)}
+						</p>
+						<p class="post-lead">{description}</p>
+						{tags.length > 0 && (
+							<ul class="post-tags" aria-label="タグ">
+								{tags.map((tag) => (
+									<li>
+										<a href={withBase(tagPath(tag))}>#{tagName(tagNames, tag)}</a>
+									</li>
+								))}
+							</ul>
+						)}
+					</header>
+					<TableOfContents items={toc} variant="inline" />
+					<div class="prose">
+						<slot />
+					</div>
+				</article>
+				{series && (prev || next) && (
+					<nav class="series-nav" aria-label={`連載「${series.data.name}」`}>
+						{prev && (
+							<a class="series-prev" href={withBase(postPath(prev.id))} rel="prev">
+								<span class="series-nav-label">← 前の回</span>
+								{prev.data.title}
+							</a>
+						)}
+						{next && (
+							<a class="series-next" href={withBase(postPath(next.id))} rel="next">
+								<span class="series-nav-label">次の回 →</span>
+								{next.data.title}
+							</a>
+						)}
+					</nav>
+				)}
+				<AboutMedia />
+				<RelatedPosts posts={related} />
+				<p class="back-link">
+					<a href={withBase('/')}>← トップへ</a>
+				</p>
+			</div>
+			<TableOfContents items={toc} variant="side" />
 		</main>
 		<Footer />
 	</body>

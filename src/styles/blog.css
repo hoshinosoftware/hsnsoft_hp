@@ -817,3 +817,31 @@ body.blog-list main {
 .pagination-gap {
 	color: var(--blog-muted);
 }
+
+/* 目次から移ったときに、見出しが画面の上端に貼りつかないように、少し余白を残す */
+.prose :is(h2, h3) {
+	scroll-margin-top: 1.5rem;
+}
+
+/*
+ * 広い画面の記事ページは、左に種類のメニュー(まだない)、中央に本文、右に目次の 3 列にする。
+ * 本文の列は、ヘッダーと揃うように画面の中央に置く。幅は TableOfContents.astro と合わせる
+ */
+@media (min-width: 76rem) {
+	body.blog main.post-layout {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, var(--blog-width)) minmax(0, 1fr);
+		column-gap: 2.5rem;
+		width: auto;
+		max-width: none;
+	}
+
+	.post-layout > .post-column {
+		grid-column: 2;
+	}
+
+	.post-layout > .toc-side {
+		grid-column: 3;
+		max-width: 15rem;
+	}
+}

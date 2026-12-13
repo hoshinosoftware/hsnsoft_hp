@@ -1,0 +1,196 @@
+---
+import type { TocItem } from '../utils/toc';
+
+interface Props {
+	items: TocItem[];
+	/** inline: 狭い画面で本文の前に置く、開閉できる目次。side: 広い画面で本文の右に固定する目次 */
+	variant: 'inline' | 'side';
+}
+
+const { items, variant } = Astro.props;
+const headingId = `toc-heading-${variant}`;
+---
+
+{items.length > 0 &&
+	(variant === 'inline' ? (
+		<details class="toc toc-inline" data-toc>
+			<summary id={headingId}>目次</summary>
+			<nav aria-labelledby={headingId}>
+				<ol class="toc-list">
+					{items.map((item) => (
+						<li class={`toc-depth-${item.depth}`}>
+							<a href={`#${item.slug}`}>{item.text}</a>
+						</li>
+					))}
+				</ol>
+			</nav>
+		</details>
+	) : (
+		<aside class="toc toc-side" data-toc>
+			<nav aria-labelledby={headingId}>
+				<h2 id={headingId} class="toc-title">
+					目次
+				</h2>
+				<ol class="toc-list">
+					{items.map((item) => (
+						<li class={`toc-depth-${item.depth}`}>
+							<a href={`#${item.slug}`}>{item.text}</a>
+						</li>
+					))}
+				</ol>
+			</nav>
+		</aside>
+	))}
+
+{items.length > 0 && variant === 'side' && <script>
+	// いま読んでいる見出しを、目次で強調する。リンク自体は普通のページ内リンクなので、
+	// JavaScript が動かなくても移動できる
+	const ACTIVE_LINE_RATIO = 0.25;
+
+	const side = document.querySelector<HTMLElement>('.toc-side');
+	const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc] a[href^="#"]')];
+	const headings = [
+		...new Set(
+			links
+				.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
+				.filter((el): el is HTMLElement => el !== null),
+		),
+	];
+
+	function update() {
+		const line = window.innerHeight * ACTIVE_LINE_RATIO;
+		let current: HTMLElement | undefined;
+		for (const heading of headings) {
+			if (heading.getBoundingClientRect().top <= line) current = heading;
+			else break;
+		}
+		for (const link of links) {
+			const active = current !== undefined && decodeURIComponent(link.hash.slice(1)) === current.id;
+			if (active) link.setAttribute('aria-current', 'location');
+			else link.removeAttribute('aria-current');
+		}
+		keepActiveVisible();
+	}
+
+	// 目次が画面より長いとき、強調した項目が目次の中で見えるように、目次だけをスクロールする
+	function keepActiveVisible() {
+		const active = side?.querySelector<HTMLElement>('a[aria-current]');
+		if (!side || !active) return;
+		const sideBox = side.getBoundingClientRect();
+		const box = active.getBoundingClientRect();
+		// 端にぴったり寄せると切れて見えるので、項目が枠の外にかかったら、枠の中央に寄せる
+		if (box.top < sideBox.top || box.bottom > sideBox.bottom) {
+			side.scrollTop += box.top + box.height / 2 - (sideBox.top + sideBox.height / 2);
+		}
+	}
+
+	let scheduled = false;
+	function schedule() {
+		if (scheduled) return;
+		scheduled = true;
+		requestAnimationFrame(() => {
+			scheduled = false;
+			update();
+		});
+	}
+
+	if (headings.length > 0) {
+		window.addEventListener('scroll', schedule, { passive: true });
+		window.addEventListener('resize', schedule);
+		window.addEventListener('hashchange', schedule);
+		update();
+	}
+</script>}
+
+<style>
+	.toc {
+		font-size: 0.875rem;
+		line-height: 1.6;
+	}
+
+	/* 本文より小さく詰めて、長い目次でもひと目で多くの見出しが見えるようにする */
+	.toc-list {
+		margin: 0;
+		padding: 0;
+		font-size: 0.75rem;
+		line-height: 1.5;
+		letter-spacing: -0.02em;
+		list-style: none;
+	}
+
+	.toc-list li + li {
+		margin-top: 0.25rem;
+	}
+
+	.toc-depth-3 {
+		padding-left: 1rem;
+	}
+
+	.toc a {
+		display: block;
+		padding-left: 0.75rem;
+		border-left: 2px solid transparent;
+		color: var(--blog-muted);
+		overflow-wrap: anywhere;
+		text-decoration: none;
+	}
+
+	.toc a:hover,
+	.toc a:focus-visible {
+		color: var(--blog-accent);
+	}
+
+	.toc a[aria-current] {
+		border-left-color: var(--blog-accent);
+		color: var(--blog-accent);
+		font-weight: 700;
+	}
+
+	.toc-inline {
+		margin: 0 0 2.5rem;
+		padding: 0.75rem 1rem;
+		border: 1px solid var(--blog-border);
+		border-radius: 6px;
+		background: #fff;
+	}
+
+	.toc-inline summary {
+		cursor: pointer;
+		font-weight: 700;
+	}
+
+	.toc-inline[open] summary {
+		margin-bottom: 0.75rem;
+	}
+
+	.toc-side {
+		display: none;
+	}
+
+	.toc-title {
+		margin: 0 0 0.75rem;
+		color: var(--blog-text);
+		font-size: 0.8125rem;
+		letter-spacing: 0.1em;
+	}
+
+	/* 広い画面の幅は、blog.css の .post-layout と合わせる */
+	@media (min-width: 76rem) {
+		.toc-inline {
+			display: none;
+		}
+
+		.toc-side {
+			display: block;
+			position: sticky;
+			top: 1.5rem;
+			align-self: start;
+			max-height: calc(100vh - 3rem);
+			max-height: calc(100dvh - 3rem);
+			overflow-y: auto;
+			overscroll-behavior: contain;
+			/* 下までスクロールしたとき、最後の項目が枠の端で切れないようにする */
+			padding-bottom: 0.5rem;
+		}
+	}
+</style>

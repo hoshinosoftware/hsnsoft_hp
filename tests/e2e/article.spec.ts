@@ -263,3 +263,186 @@ test.describe('幅 375px の画面', () => {
 		});
 	}
 });
+
+test.describe('目次', () => {
+	const WIDE = { width: 1280, height: 800 };
+	const NARROW = { width: 375, height: 812 };
+
+	/** 本文の h2 と h3 の id。目次はこれと同じ順、同じ数になる */
+	async function proseHeadingIds(page: Page) {
+		return page.locator('.prose :is(h2, h3)').evaluateAll((els) => els.map((el) => `#${el.id}`));
+	}
+
+	/** 見出しが画面の中にあり、ほかの要素に隠れていない */
+	async function expectHeadingUncovered(page: Page, id: string) {
+		const result = await page.evaluate((id) => {
+			const heading = document.getElementById(id)!;
+			const box = heading.getBoundingClientRect();
+			const x = box.left + Math.min(box.width / 2, 40);
+			const y = box.top + box.height / 2;
+			const hit = document.elementFromPoint(x, y);
+			return { top: box.top, covered: !hit || !heading.contains(hit) };
+		}, id);
+		expect(result.top).toBeGreaterThanOrEqual(0);
+		expect(result.top).toBeLessThan(200);
+		expect(result.covered).toBe(false);
+	}
+
+	test.describe('広い画面', () => {
+		test.use({ viewport: WIDE });
+
+		for (const [path, format] of [
+			[SERIES_3, 'MDX'],
+			[SERIES_2, 'Markdown'],
+		] as const) {
+			test(`${format} の記事で、本文の h2 と h3 だけを、見出しへのリンクにする`, async ({
+				page,
+			}) => {
+				await page.goto(path);
+				const toc = page.getByRole('navigation', { name: '目次' });
+				await expect(toc).toBeVisible();
+				const ids = await proseHeadingIds(page);
+				expect(ids.length).toBeGreaterThan(0);
+				expect(await hrefs(page, '.toc-side a')).toEqual(ids);
+			});
+		}
+
+		test('タイトル、h4、このメディアについて、関連記事の見出しを含めない', async ({ page }) => {
+			await page.goto(SERIES_3);
+			const toc = page.locator('.toc-side .toc-list');
+			await expect(toc).not.toContainText('テスト連載の第 3 回');
+			await expect(toc).not.toContainText('h4');
+			await expect(toc).not.toContainText('このメディアについて');
+			await expect(toc).not.toContainText('関連記事');
+			await expect(page.locator('.toc-side .toc-list li')).toHaveCount(36);
+			await expect(page.locator('.toc-side .toc-title')).toHaveText('目次');
+		});
+
+		test('本文の右に置き、スクロールしても画面の上部に固定する', async ({ page }) => {
+			await page.goto(SERIES_3);
+			const side = page.locator('.toc-side');
+			await expect(page.locator('.toc-inline')).toBeHidden();
+			const proseBox = (await page.locator('.prose').boundingBox())!;
+			const sideBox = (await side.boundingBox())!;
+			expect(sideBox.x).toBeGreaterThanOrEqual(proseBox.x + proseBox.width);
+
+			// 本文の列は、ヘッダーと揃うように中央に置く
+			const siteName = (await page.locator('.site-name').boundingBox())!;
+			expect(Math.abs(siteName.x - proseBox.x)).toBeLessThanOrEqual(1);
+
+			await page.evaluate(() => window.scrollTo(0, 4000));
+			await expect.poll(async () => (await side.boundingBox())!.y).toBeGreaterThanOrEqual(0);
+			const scrolled = (await side.boundingBox())!;
+			expect(scrolled.y).toBeLessThan(40);
+		});
+
+		test('目次が画面より長いときは、目次の中でスクロールする', async ({ page }) => {
+			await page.goto(SERIES_3);
+			const size = await page.locator('.toc-side').evaluate((el) => ({
+				overflowY: getComputedStyle(el).overflowY,
+				clientHeight: el.clientHeight,
+				scrollHeight: el.scrollHeight,
+			}));
+			expect(size.overflowY).toBe('auto');
+			expect(size.clientHeight).toBeLessThanOrEqual(WIDE.height);
+			expect(size.scrollHeight).toBeGreaterThan(size.clientHeight);
+		});
+
+		test('いま読んでいる見出しを強調し、目次の中で見えるようにする', async ({ page }) => {
+			await page.goto(SERIES_3);
+			const current = page.locator('.toc-side a[aria-current]');
+
+			const ids = await proseHeadingIds(page);
+			for (const id of [ids[0], ids[20], ids.at(-1)!]) {
+				await page.evaluate((id) => {
+					const top = document.getElementById(id)!.getBoundingClientRect().top;
+					window.scrollBy(0, top - 10);
+				}, id.slice(1));
+				await expect(current).toHaveCount(1);
+				await expect(current).toHaveAttribute('href', id);
+				await expect(current).toHaveCSS('font-weight', '700');
+				// 目次の枠の中に、項目がまるごと見えている
+				await expect
+					.poll(() =>
+						current.evaluate((link) => {
+							const box = link.getBoundingClientRect();
+							const side = link.closest('.toc-side')!.getBoundingClientRect();
+							return box.top >= side.top && box.bottom <= side.bottom;
+						}),
+					)
+					.toBe(true);
+			}
+		});
+
+		test('目次から移ったとき、見出しが隠れない', async ({ page }) => {
+			await page.goto(SERIES_3);
+			const link = page.locator('.toc-side a').nth(25);
+			const id = (await link.getAttribute('href'))!.slice(1);
+			await link.click();
+			await expect(page).toHaveURL(new RegExp(`#${encodeURIComponent(id)}$`));
+			await expectHeadingUncovered(page, decodeURIComponent(id));
+			await expect(page.locator('.toc-side a[aria-current]')).toHaveAttribute('href', `#${id}`);
+		});
+	});
+
+	test.describe('狭い画面', () => {
+		test.use({ viewport: NARROW });
+
+		test('本文の前に、閉じた「目次」を置き、開くと見出しへのリンクが出る', async ({ page }) => {
+			await page.goto(SERIES_3);
+			const details = page.locator('details.toc-inline');
+			await expect(details).toBeVisible();
+			await expect(details).not.toHaveAttribute('open');
+			await expect(page.locator('.toc-side')).toBeHidden();
+			await expect(details.locator('summary')).toHaveText('目次');
+			await expect(details.locator('a').first()).toBeHidden();
+
+			// 本文の前にある
+			const isBeforeProse = await page.evaluate(() => {
+				const toc = document.querySelector('details.toc-inline')!;
+				const prose = document.querySelector('.prose')!;
+				return !!(toc.compareDocumentPosition(prose) & Node.DOCUMENT_POSITION_FOLLOWING);
+			});
+			expect(isBeforeProse).toBe(true);
+
+			await details.locator('summary').click();
+			await expect(details).toHaveAttribute('open');
+			await expect(page.getByRole('navigation', { name: '目次' })).toBeVisible();
+			expect(await hrefs(page, '.toc-inline a')).toEqual(await proseHeadingIds(page));
+
+			// 開いても横スクロールが出ない
+			const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+				scrollWidth: document.documentElement.scrollWidth,
+				clientWidth: document.documentElement.clientWidth,
+			}));
+			expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+
+			const link = details.locator('a').nth(10);
+			const id = (await link.getAttribute('href'))!.slice(1);
+			await link.click();
+			await expectHeadingUncovered(page, decodeURIComponent(id));
+		});
+	});
+
+	test.describe('JavaScript が動かないとき', () => {
+		test.use({ javaScriptEnabled: false, viewport: WIDE });
+
+		test('目次のリンクで、見出しへ移れる', async ({ page }) => {
+			await page.goto(SERIES_3);
+			const link = page.locator('.toc-side a').nth(30);
+			const id = (await link.getAttribute('href'))!.slice(1);
+			await link.click();
+			await expect(page).toHaveURL(new RegExp(`#${encodeURIComponent(id)}$`));
+			await expectHeadingUncovered(page, decodeURIComponent(id));
+		});
+	});
+
+	test('見出しがない記事には、目次を出さない', async ({ page }) => {
+		for (const viewport of [WIDE, NARROW]) {
+			await page.setViewportSize(viewport);
+			await page.goto(SERIES_1);
+			await expect(page.locator('.toc')).toHaveCount(0);
+			await expect(page.getByText('目次', { exact: true })).toHaveCount(0);
+		}
+	});
+});
