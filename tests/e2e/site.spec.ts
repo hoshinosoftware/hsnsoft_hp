@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 // サイトはルート (/) で公開する
 const pages = [
 	{ name: 'トップ', path: '/' },
-	{ name: 'ブログ一覧', path: '/blog/' },
+	{ name: 'マガジン', path: '/magazine/' },
 ];
 
 for (const { name, path } of pages) {

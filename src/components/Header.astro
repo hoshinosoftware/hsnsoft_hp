@@ -1,10 +1,11 @@
 ---
+import { MAGAZINE_PATH } from '../utils/posts';
 import { withBase } from '../utils/url';
 
-// サイト名とロゴは画面に出さず、トップとブログへのリンクだけを置く
+// サイト名とロゴは画面に出さず、トップとマガジンへのリンクだけを置く
 const links = [
 	{ href: withBase('/'), label: 'トップ' },
-	{ href: withBase('/blog/'), label: 'ブログ' },
+	{ href: withBase(MAGAZINE_PATH), label: 'マガジン' },
 ];
 ---
 

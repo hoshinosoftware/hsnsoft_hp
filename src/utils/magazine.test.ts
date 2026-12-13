@@ -122,12 +122,12 @@ describe('タグ', () => {
 
 describe('URL', () => {
 	it('タグの URL は、日本語や空白をエンコードする', () => {
-		expect(tagPath('solar')).toBe('/blog/tags/solar/');
-		expect(tagPath('ソーラー')).toBe('/blog/tags/%E3%82%BD%E3%83%BC%E3%83%A9%E3%83%BC/');
-		expect(tagPath('a b')).toBe('/blog/tags/a%20b/');
+		expect(tagPath('solar')).toBe('/magazine/tags/solar/');
+		expect(tagPath('ソーラー')).toBe('/magazine/tags/%E3%82%BD%E3%83%BC%E3%83%A9%E3%83%BC/');
+		expect(tagPath('a b')).toBe('/magazine/tags/a%20b/');
 	});
 
 	it('連載の URL は、連載の ID を使う', () => {
-		expect(seriesPath('off-grid')).toBe('/blog/series/off-grid/');
+		expect(seriesPath('off-grid')).toBe('/magazine/series/off-grid/');
 	});
 });

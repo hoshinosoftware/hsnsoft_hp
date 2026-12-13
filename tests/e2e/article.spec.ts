@@ -1,13 +1,13 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // テスト用の記事(tests/fixtures/content/)でビルドしたサイトを使う(playwright.config.ts の article)
-const SERIES_1 = '/blog/series-part-1/';
-const SERIES_2 = '/blog/series-part-2/';
-const SERIES_3 = '/blog/series-part-3/';
-const SPONSORED = '/blog/sponsored-review/';
-const LONELY = '/blog/lonely-column/';
+const SERIES_1 = '/magazine/series-part-1/';
+const SERIES_2 = '/magazine/series-part-2/';
+const SERIES_3 = '/magazine/series-part-3/';
+const SPONSORED = '/magazine/sponsored-review/';
+const LONELY = '/magazine/lonely-column/';
 
-const ALL_POSTS = [SERIES_1, SERIES_2, SERIES_3, SPONSORED, '/blog/tag-only-column/', LONELY];
+const ALL_POSTS = [SERIES_1, SERIES_2, SERIES_3, SPONSORED, '/magazine/tag-only-column/', LONELY];
 
 async function meta(page: Page, property: string) {
 	return page.locator(`meta[property="${property}"]`).getAttribute('content');
@@ -230,7 +230,7 @@ test.describe('OGP', () => {
 	});
 
 	test('記事でないページには、article の情報を出さない', async ({ page }) => {
-		await page.goto('/blog/');
+		await page.goto('/magazine/');
 		expect(await meta(page, 'og:type')).toBe('website');
 		await expect(page.locator('meta[property^="article:"]')).toHaveCount(0);
 	});

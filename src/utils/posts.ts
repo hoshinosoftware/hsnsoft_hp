@@ -171,12 +171,20 @@ export function getTagPosts<T extends RelatedPostLike>(posts: readonly T[], tag:
 	return sortByNewest(posts.filter((post) => post.data.tags.includes(tag)));
 }
 
+/** マガジンのトップの URL(base は付けない) */
+export const MAGAZINE_PATH = '/magazine/';
+
+/** 記事のページの URL(base は付けない) */
+export function postPath(postId: string): string {
+	return `${MAGAZINE_PATH}${postId}/`;
+}
+
 /** タグの一覧ページの URL(base は付けない) */
 export function tagPath(tag: string): string {
-	return `/blog/tags/${encodeURIComponent(tag)}/`;
+	return `${MAGAZINE_PATH}tags/${encodeURIComponent(tag)}/`;
 }
 
 /** 連載の目次ページの URL(base は付けない) */
 export function seriesPath(seriesId: string): string {
-	return `/blog/series/${seriesId}/`;
+	return `${MAGAZINE_PATH}series/${seriesId}/`;
 }

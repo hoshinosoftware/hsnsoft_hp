@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const pages = ['/', '/blog/'];
+const pages = ['/', '/magazine/'];
 
 for (const path of pages) {
 	test(`${path} にファビコンが設定され、画像を取得できる`, async ({ page, request }) => {

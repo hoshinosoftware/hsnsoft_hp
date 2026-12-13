@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 // 見本の記事 src/content/blog/sample-build-log/ は draft: true なので、本番のビルドに出ない
-const DRAFT_PATH = '/blog/sample-build-log/';
+const DRAFT_PATH = '/magazine/sample-build-log/';
 
 test.describe('draft の記事', () => {
 	test('記事のページを作らない', async ({ request }) => {
@@ -10,7 +10,7 @@ test.describe('draft の記事', () => {
 	});
 
 	test('一覧に出さない', async ({ page }) => {
-		await page.goto('/blog/');
+		await page.goto('/magazine/');
 		await expect(page.locator(`a[href="${DRAFT_PATH}"]`)).toHaveCount(0);
 	});
 

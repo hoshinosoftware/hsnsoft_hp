@@ -29,7 +29,7 @@ hoshinosoftware のブログ兼ポートフォリオサイトです。[Astro](ht
 
 ```text
 src/content/blog/
-└── solar-panel-1/          ← https://hsnsoft.io/blog/solar-panel-1/
+└── solar-panel-1/          ← https://hsnsoft.io/magazine/solar-panel-1/
     ├── index.md
     ├── hero.jpg            ← アイキャッチ画像
     └── wiring.jpg          ← 本文の画像

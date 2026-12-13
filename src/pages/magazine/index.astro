@@ -6,10 +6,10 @@ import PostBadges from '../../components/PostBadges.astro';
 import PostCard from '../../components/PostCard.astro';
 import { POST_STATUS_LABELS, SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
 import BlogList from '../../layouts/BlogList.astro';
-import { getPosts, getSeriesShelf, pickFeatured, seriesPath } from '../../utils/posts';
+import { getPosts, getSeriesShelf, pickFeatured, postPath, seriesPath } from '../../utils/posts';
 import { withBase } from '../../utils/url';
 
-// 雑誌の表紙のように、特集、連載の棚、新着のグリッドの順に並べる
+// 雑誌の表紙のように、特集、連載の棚、新着のリストの順に並べる
 const posts = await getPosts();
 const featured = pickFeatured(posts);
 const shelf = getSeriesShelf(posts, await getCollection('series'));
@@ -17,8 +17,8 @@ const shelf = getSeriesShelf(posts, await getCollection('series'));
 const latest = posts.filter((post) => post !== featured);
 ---
 
-<BlogList title={`ブログ | ${SITE_TITLE}`} description={SITE_DESCRIPTION}>
-	<h1 class="blog-title">ブログ</h1>
+<BlogList title={`マガジン | ${SITE_TITLE}`} description={SITE_DESCRIPTION}>
+	<h1 class="visually-hidden">マガジン</h1>
 	{!featured ? (
 		<p class="empty">まだ記事はありません。</p>
 	) : (
@@ -27,7 +27,7 @@ const latest = posts.filter((post) => post !== featured);
 				<h2 id="featured-heading" class="section-label">
 					特集
 				</h2>
-				<a href={withBase(`/blog/${featured.id}/`)}>
+				<a href={withBase(postPath(featured.id))}>
 					<Image
 						class="featured-thumb"
 						src={featured.data.heroImage}
@@ -81,7 +81,7 @@ const latest = posts.filter((post) => post !== featured);
 					<h2 id="latest-heading" class="section-label">
 						新着
 					</h2>
-					<div class="post-grid">
+					<div class="post-list">
 						{latest.map((post) => (
 							<PostCard post={post} />
 						))}

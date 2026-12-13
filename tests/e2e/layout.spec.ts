@@ -6,13 +6,13 @@ const NOT_FOUND_PATH = '/this-page-does-not-exist/';
 // 全ページ共通の土台を確かめる対象(404 ページも含む)
 const pages = [
 	{ name: 'トップ', path: '/' },
-	{ name: 'ブログ一覧', path: '/blog/' },
+	{ name: 'マガジン', path: '/magazine/' },
 	{ name: '404', path: NOT_FOUND_PATH },
 ];
 
-/** ブログ記事があれば、最初の 1 件も対象に加える */
+/** 記事があれば、最初の 1 件も対象に加える */
 async function firstPostPath(page: Page): Promise<string | undefined> {
-	await page.goto('/blog/');
+	await page.goto('/magazine/');
 	const links = page.locator('.magazine-featured a, .post-card a');
 	if ((await links.count()) === 0) return undefined;
 	return (await links.first().getAttribute('href')) ?? undefined;
@@ -25,14 +25,14 @@ async function meta(page: Page, attr: 'property' | 'name', key: string) {
 async function checkCommonLayout(page: Page, path: string) {
 	await page.goto(path);
 
-	// ヘッダー: トップとブログへのリンクだけ。サイト名とロゴは出さない
+	// ヘッダー: トップとマガジンへのリンクだけ。サイト名とロゴは出さない
 	const header = page.locator('body > header');
 	await expect(header).toHaveCount(1);
 	const headerLinks = header.locator('a');
 	await expect(headerLinks).toHaveCount(2);
 	expect(await headerLinks.evaluateAll((els) => els.map((el) => el.getAttribute('href')))).toEqual([
 		'/',
-		'/blog/',
+		'/magazine/',
 	]);
 	await expect(header).not.toContainText(SITE_NAME);
 	await expect(header.locator('img, svg')).toHaveCount(0);
@@ -64,9 +64,9 @@ test('トップ: サイトの説明文を meta description と og:description �
 	expect(await meta(page, 'property', 'og:description')).toBe(description);
 });
 
-test('ブログ記事: ヘッダー、フッター、OGP が揃っている', async ({ page }) => {
+test('記事: ヘッダー、フッター、OGP が揃っている', async ({ page }) => {
 	const path = await firstPostPath(page);
-	test.skip(!path, 'ブログ記事がまだない');
+	test.skip(!path, '記事がまだない');
 	await checkCommonLayout(page, path!);
 });
 
@@ -100,6 +100,6 @@ test('ヘッダーのリンクの位置が、トップとほかのページで�
 	for (const { name, boxes } of rest) {
 		// 先頭(トップ)の位置は同じ。2 つ目は文字幅の差で横にずれうるので縦位置だけ比べる
 		expect(boxes[0], `${name} の「トップ」の位置が ${top.name} と同じ`).toEqual(top.boxes[0]);
-		expect(boxes[1].y, `${name} の「ブログ」の縦位置が ${top.name} と同じ`).toBe(top.boxes[1].y);
+		expect(boxes[1].y, `${name} の「マガジン」の縦位置が ${top.name} と同じ`).toBe(top.boxes[1].y);
 	}
 });

@@ -38,7 +38,7 @@ const series = defineCollection({
 /**
  * 記事。1 本の記事を 1 つのフォルダにし、画像も同じフォルダに置く。
  * 例: src/content/blog/2026-12-solar-panel/index.md と hero.jpg
- * フォルダ名が URL(/blog/<フォルダ名>/)になる。
+ * フォルダ名が URL(/magazine/<フォルダ名>/)になる。
  */
 const blog = defineCollection({
 	loader: glob({ base: `${CONTENT_ROOT}/blog`, pattern: '**/index.{md,mdx}' }),

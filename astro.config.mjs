@@ -12,6 +12,10 @@ const e2eFixtures = process.env.HSNSOFT_E2E_FIXTURES === '1';
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://hsnsoft.io',
+	// ブログはマガジンに名前を変えた。前の URL(/blog/)を開いた人を、マガジンのトップへ移す
+	redirects: {
+		'/blog': '/magazine/',
+	},
 	outDir: e2eFixtures ? './dist-e2e' : './dist',
 	// imagePrivacy: 公開する画像から位置情報を取り除く(src/integrations/image-privacy.ts)
 	integrations: [mdx(), sitemap(), imagePrivacy()],

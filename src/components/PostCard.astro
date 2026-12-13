@@ -1,11 +1,12 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
+import { postPath } from '../utils/posts';
 import { withBase } from '../utils/url';
 import FormattedDate from './FormattedDate.astro';
 import PostBadges from './PostBadges.astro';
 
-// 新着のグリッドとタグの一覧に並べる、記事 1 本分のカード
+// 新着とタグの一覧に並べる、記事 1 本分の行(左にサムネイル、右にタイトルなど)
 interface Props {
 	post: CollectionEntry<'blog'>;
 	/** タイトルの見出しの階層。ページの見出しの並びに合わせる */
@@ -17,19 +18,21 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
 ---
 
 <article class="post-card">
-	<a href={withBase(`/blog/${post.id}/`)}>
+	<a href={withBase(postPath(post.id))}>
 		<Image
 			class="post-card-thumb"
 			src={post.data.heroImage}
 			alt={post.data.heroAlt}
-			widths={[400, 800]}
-			sizes="(min-width: 44rem) 20rem, 100vw"
+			widths={[240, 480]}
+			sizes="(min-width: 40rem) 11rem, 7rem"
 		/>
-		<PostBadges {...post.data} />
-		<Heading class="post-card-title">{post.data.title}</Heading>
-		<p class="post-card-lead">{post.data.description}</p>
-		<p class="post-card-date">
-			<FormattedDate date={post.data.pubDate} />
-		</p>
+		<div class="post-card-body">
+			<PostBadges {...post.data} />
+			<Heading class="post-card-title">{post.data.title}</Heading>
+			<p class="post-card-lead">{post.data.description}</p>
+			<p class="post-card-date">
+				<FormattedDate date={post.data.pubDate} />
+			</p>
+		</div>
 	</a>
 </article>

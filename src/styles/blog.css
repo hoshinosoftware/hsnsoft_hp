@@ -466,9 +466,9 @@ body.blog main {
 	text-underline-offset: 0.2em;
 }
 
-/* ブログの一覧(雑誌の表紙): 特集、連載の棚、新着のグリッド */
+/* マガジンのトップ(雑誌の表紙): 特集、連載の棚、新着のリスト */
 .section-label {
-	margin: 0 0 0.75rem;
+	margin: 0 0 0.5rem;
 	color: var(--blog-accent);
 	font-size: 0.8125rem;
 	font-weight: 700;
@@ -478,7 +478,7 @@ body.blog main {
 .magazine-featured,
 .magazine-series,
 .magazine-latest {
-	margin-bottom: 3.5rem;
+	margin-bottom: 2.5rem;
 }
 
 .magazine-featured a,
@@ -493,7 +493,11 @@ body.blog main {
 .magazine-featured .badges,
 .post-card .badges {
 	display: flex;
-	margin: 0.75rem 0 0;
+	margin: 0;
+}
+
+.magazine-featured .badges {
+	margin-top: 0.75rem;
 }
 
 .featured-thumb,
@@ -509,23 +513,24 @@ body.blog main {
 }
 
 .featured-title {
-	margin: 0.5rem 0 0;
+	margin: 0.25rem 0 0;
 	font-size: clamp(1.375rem, 4vw, 1.75rem);
 	line-height: 1.5;
 	transition: color 0.15s;
 }
 
-.featured-lead,
-.post-card-lead {
-	margin: 0.5rem 0 0;
+.featured-lead {
+	margin: 0.25rem 0 0;
 	color: var(--blog-muted);
+	line-height: 1.8;
 }
 
 .featured-date,
 .post-card-date {
-	margin: 0.25rem 0 0;
+	margin: 0.125rem 0 0;
 	color: var(--blog-muted);
 	font-size: 0.8125rem;
+	line-height: 1.6;
 }
 
 /* 連載の棚 */
@@ -561,22 +566,50 @@ body.blog main {
 	font-size: 0.75rem;
 }
 
-/* 新着のグリッドとタグの一覧 */
-.post-grid {
+/* 新着とタグの一覧: 1 列のリスト。左にサムネイル、右にタイトルなど */
+.post-list .post-card {
+	border-bottom: 1px solid var(--blog-border);
+}
+
+.post-list .post-card:first-child {
+	border-top: 1px solid var(--blog-border);
+}
+
+.post-card a {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
-	gap: 2rem 1.5rem;
+	grid-template-columns: 7rem minmax(0, 1fr);
+	gap: 1rem;
+	align-items: start;
+	padding: 1rem 0;
+}
+
+@media (min-width: 40rem) {
+	.post-card a {
+		grid-template-columns: 11rem minmax(0, 1fr);
+		gap: 1.25rem;
+	}
+}
+
+.post-card-thumb {
+	border-radius: 6px;
+}
+
+.post-card-body {
+	min-width: 0;
 }
 
 .post-card-title {
 	margin: 0.25rem 0 0;
-	font-size: 1.0625rem;
+	font-size: 1rem;
 	line-height: 1.6;
 	transition: color 0.15s;
 }
 
 .post-card-lead {
-	font-size: 0.9375rem;
+	margin: 0.125rem 0 0;
+	color: var(--blog-muted);
+	font-size: 0.875rem;
+	line-height: 1.7;
 }
 
 .magazine-featured a:hover .featured-title,
@@ -591,9 +624,22 @@ body.blog main {
 }
 
 .tag-count {
-	margin: -1.5rem 0 2rem;
+	margin: -1.5rem 0 1.5rem;
 	color: var(--blog-muted);
 	font-size: 0.875rem;
+}
+
+/* 読み上げには使い、画面には出さない見出し */
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+	border: 0;
 }
 
 /* 連載の目次 */
@@ -636,7 +682,7 @@ body.blog main {
 
 .series-toc a {
 	display: grid;
-	grid-template-columns: 6rem minmax(0, 1fr);
+	grid-template-columns: 7rem minmax(0, 1fr);
 	gap: 0.25rem 1rem;
 	padding: 1.25rem 0;
 }
@@ -670,7 +716,7 @@ body.blog main {
 
 @media (min-width: 40rem) {
 	.series-toc a {
-		grid-template-columns: 10rem minmax(0, 1fr);
+		grid-template-columns: 11rem minmax(0, 1fr);
 	}
 }
 

@@ -2,7 +2,7 @@
 import PostCard from '../../../components/PostCard.astro';
 import { SITE_TITLE } from '../../../consts';
 import BlogList from '../../../layouts/BlogList.astro';
-import { getAllTags, getPosts, getTagPosts, type Post } from '../../../utils/posts';
+import { getAllTags, getPosts, getTagPosts, MAGAZINE_PATH, type Post } from '../../../utils/posts';
 import { withBase } from '../../../utils/url';
 
 // タグごとの一覧。本番では draft の記事だけに付いたタグのページは作らない(getPosts が除く)
@@ -29,12 +29,12 @@ const { tag, posts } = Astro.props;
 	<p class="section-label">タグ</p>
 	<h1 class="blog-title">#{tag}</h1>
 	<p class="tag-count">{posts.length} 件の記事</p>
-	<div class="post-grid">
+	<div class="post-list">
 		{posts.map((post) => (
 			<PostCard post={post} headingLevel={2} />
 		))}
 	</div>
 	<p class="back-link">
-		<a href={withBase('/blog/')}>← ブログ一覧へ</a>
+		<a href={withBase(MAGAZINE_PATH)}>← マガジンのトップへ</a>
 	</p>
 </BlogList>

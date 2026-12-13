@@ -2,10 +2,10 @@ import { expect, type Page, test } from '@playwright/test';
 
 // テスト用の記事(tests/fixtures/content/)でビルドしたサイトを使う(playwright.config.ts の article)。
 // 新しい順: series-part-3, sponsored-review, series-part-2, tag-only-column(featured), series-part-1, lonely-column
-const BLOG = '/blog/';
-const SERIES = '/blog/series/fixture-series/';
-const TAG_SOLAR = `/blog/tags/${encodeURIComponent('ソーラー')}/`;
-const TAG_WIRING = `/blog/tags/${encodeURIComponent('配線')}/`;
+const MAGAZINE = '/magazine/';
+const SERIES = '/magazine/series/fixture-series/';
+const TAG_SOLAR = `/magazine/tags/${encodeURIComponent('ソーラー')}/`;
+const TAG_WIRING = `/magazine/tags/${encodeURIComponent('配線')}/`;
 
 async function hrefs(page: Page, selector: string) {
 	return page
@@ -13,18 +13,18 @@ async function hrefs(page: Page, selector: string) {
 		.evaluateAll((els) => els.map((el) => el.getAttribute('href') ?? ''));
 }
 
-test.describe('ブログの一覧(表紙)', () => {
+test.describe('マガジンのトップ(表紙)', () => {
 	test('先頭に、featured: true のうち最新の記事を、特集として大きく出す', async ({ page }) => {
-		await page.goto(BLOG);
+		await page.goto(MAGAZINE);
 		const featured = page.getByRole('region', { name: '特集' });
 		// もっと新しい記事があっても、featured の記事を選ぶ
-		await expect(featured.locator('a')).toHaveAttribute('href', '/blog/tag-only-column/');
+		await expect(featured.locator('a')).toHaveAttribute('href', '/magazine/tag-only-column/');
 		await expect(featured.getByRole('heading', { level: 3 })).toHaveText('同じタグのテストコラム');
 		await expect(featured.locator('img')).toHaveAttribute('alt', 'コラムのカバー画像');
 		await expect(featured.locator('.badge').first()).toHaveText('コラム');
 		await expect(featured.locator('time')).toHaveAttribute('datetime', '2026-11-05T00:00:00.000Z');
 
-		// 特集は、連載の棚と新着より前にあり、新着のカードより大きい
+		// 特集は、連載の棚と新着より前にあり、新着のサムネイルより大きい
 		const sections = await page
 			.locator('main section')
 			.evaluateAll((els) => els.map((el) => el.className));
@@ -37,7 +37,7 @@ test.describe('ブログの一覧(表紙)', () => {
 	test('連載の棚: カバー画像、連載名、記事数、最新の回の進み具合を出し、目次へリンクする', async ({
 		page,
 	}) => {
-		await page.goto(BLOG);
+		await page.goto(MAGAZINE);
 		const shelf = page.getByRole('region', { name: '連載' });
 		const items = shelf.locator('li');
 		await expect(items).toHaveCount(1);
@@ -50,17 +50,17 @@ test.describe('ブログの一覧(表紙)', () => {
 		await expect(item.locator('.series-status')).toHaveText('完成');
 	});
 
-	test('新着のグリッド: 特集以外の記事を新しい順に、カバー画像、種類、タイトル、リード文、公開日つきで出す', async ({
+	test('新着のリスト: 特集以外の記事を新しい順に、カバー画像、種類、タイトル、リード文、公開日つきで出す', async ({
 		page,
 	}) => {
-		await page.goto(BLOG);
+		await page.goto(MAGAZINE);
 		const latest = page.getByRole('region', { name: '新着' });
 		expect(await hrefs(page, '.magazine-latest .post-card a')).toEqual([
-			'/blog/series-part-3/',
-			'/blog/sponsored-review/',
-			'/blog/series-part-2/',
-			'/blog/series-part-1/',
-			'/blog/lonely-column/',
+			'/magazine/series-part-3/',
+			'/magazine/sponsored-review/',
+			'/magazine/series-part-2/',
+			'/magazine/series-part-1/',
+			'/magazine/lonely-column/',
 		]);
 		const card = latest.locator('.post-card').nth(1);
 		await expect(card.locator('img')).toHaveAttribute('alt', 'レビューのカバー画像');
@@ -78,8 +78,22 @@ test.describe('ブログの一覧(表紙)', () => {
 		await expect(page.locator('.empty')).toHaveCount(0);
 	});
 
+	test('「マガジン」の見出し(h1)は、画面に出さず、読み上げ用にだけ残す', async ({ page }) => {
+		await page.goto(MAGAZINE);
+		const h1 = page.getByRole('heading', { level: 1 });
+		await expect(h1).toHaveText('マガジン');
+		const box = (await h1.boundingBox())!;
+		expect(box.width * box.height).toBeLessThanOrEqual(1);
+		await expect(page).toHaveTitle('マガジン | ホシノソフトウェア');
+	});
+
+	test('前の URL(/blog/)を開くと、マガジンのトップに移る', async ({ page }) => {
+		await page.goto('/blog/');
+		await expect(page).toHaveURL(/\/magazine\/$/);
+	});
+
 	test('サイト内リンクが 404 にならない', async ({ page, request }) => {
-		for (const path of [BLOG, SERIES, TAG_SOLAR]) {
+		for (const path of [MAGAZINE, SERIES, TAG_SOLAR]) {
 			await page.goto(path);
 			for (const href of await hrefs(page, 'main a[href^="/"]')) {
 				const response = await request.get(href);
@@ -100,15 +114,15 @@ test.describe('連載の目次', () => {
 		);
 		const toc = page.getByRole('list', { name: '目次' });
 		expect(await hrefs(page, '.series-toc a')).toEqual([
-			'/blog/series-part-1/',
-			'/blog/series-part-2/',
-			'/blog/series-part-3/',
+			'/magazine/series-part-1/',
+			'/magazine/series-part-2/',
+			'/magazine/series-part-3/',
 		]);
 		await expect(toc.locator('.series-toc-number')).toHaveText(['第 1 回', '第 2 回', '第 3 回']);
 	});
 
 	test('記事の連載名から、連載の目次に移れる', async ({ page }) => {
-		await page.goto('/blog/series-part-2/');
+		await page.goto('/magazine/series-part-2/');
 		await page.locator('.post-header .post-series a').click();
 		await expect(page).toHaveURL(new RegExp(`${SERIES}$`));
 	});
@@ -121,27 +135,27 @@ test.describe('タグの一覧', () => {
 		await expect(page.getByRole('heading', { level: 1 })).toHaveText('#ソーラー');
 		await expect(page.locator('.tag-count')).toHaveText('4 件の記事');
 		expect(await hrefs(page, '.post-card a')).toEqual([
-			'/blog/sponsored-review/',
-			'/blog/series-part-2/',
-			'/blog/tag-only-column/',
-			'/blog/series-part-1/',
+			'/magazine/sponsored-review/',
+			'/magazine/series-part-2/',
+			'/magazine/tag-only-column/',
+			'/magazine/series-part-1/',
 		]);
 	});
 
 	test('記事のタグから、タグの一覧に移れる', async ({ page }) => {
-		await page.goto('/blog/series-part-2/');
+		await page.goto('/magazine/series-part-2/');
 		const tags = page.getByRole('list', { name: 'タグ' });
 		expect(await hrefs(page, '.post-tags a')).toEqual([TAG_SOLAR, TAG_WIRING]);
 		await tags.getByRole('link', { name: '#配線' }).click();
 		await expect(page.getByRole('heading', { level: 1 })).toHaveText('#配線');
-		expect(await hrefs(page, '.post-card a')).toEqual(['/blog/series-part-2/']);
+		expect(await hrefs(page, '.post-card a')).toEqual(['/magazine/series-part-2/']);
 	});
 });
 
 test.describe('幅 375px の画面', () => {
 	test.use({ viewport: { width: 375, height: 812 } });
 
-	for (const path of [BLOG, SERIES, TAG_SOLAR, TAG_WIRING]) {
+	for (const path of [MAGAZINE, SERIES, TAG_SOLAR, TAG_WIRING]) {
 		test(`${path} に横スクロールが出ない`, async ({ page }) => {
 			await page.goto(path);
 			const { scrollWidth, clientWidth } = await page.evaluate(() => ({
@@ -152,18 +166,45 @@ test.describe('幅 375px の画面', () => {
 		});
 	}
 
-	test('一覧の特集、連載の棚、新着を 1 列で並べる', async ({ page }) => {
-		await page.goto(BLOG);
-		for (const selector of ['.series-shelf > li', '.magazine-latest .post-card']) {
-			const lefts = await page
-				.locator(selector)
-				.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)));
-			expect(lefts.length, selector).toBeGreaterThan(0);
-			// どのカードも左端がそろい、縦に積まれている
-			expect(new Set(lefts).size, selector).toBe(1);
-		}
-		const featured = (await page.locator('.featured-thumb').boundingBox())!;
-		const card = (await page.locator('.post-card-thumb').first().boundingBox())!;
-		expect(Math.round(card.width)).toBe(Math.round(featured.width));
+	test('特集、連載の棚、新着を 1 列で並べ、新着は左にサムネイル、右にタイトルを置く', async ({
+		page,
+	}) => {
+		await page.goto(MAGAZINE);
+		await expectListLayout(page, ['.series-shelf > li', '.magazine-latest .post-card']);
 	});
 });
+
+test.describe('新着のリスト(広い画面)', () => {
+	test('広い画面でも 1 列で、左にサムネイル、右にタイトルを置く', async ({ page }) => {
+		await page.goto(MAGAZINE);
+		await expectListLayout(page, ['.magazine-latest .post-card']);
+	});
+
+	test('記事と記事の間を空けすぎない', async ({ page }) => {
+		await page.goto(MAGAZINE);
+		const cards = page.locator('.magazine-latest .post-card');
+		const first = (await cards.nth(0).boundingBox())!;
+		const second = (await cards.nth(1).boundingBox())!;
+		// 行どうしは境界線で区切り、間に余白を足さない
+		expect(Math.abs(second.y - (first.y + first.height))).toBeLessThanOrEqual(1);
+	});
+});
+
+/** 指定した要素が 1 列に並び、新着の行では、サムネイルがタイトルの左にあることを確かめる */
+async function expectListLayout(page: Page, selectors: string[]) {
+	for (const selector of selectors) {
+		const lefts = await page
+			.locator(selector)
+			.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)));
+		expect(lefts.length, selector).toBeGreaterThan(0);
+		// どの行も左端がそろい、縦に積まれている
+		expect(new Set(lefts).size, selector).toBe(1);
+	}
+	for (const card of await page.locator('.magazine-latest .post-card').all()) {
+		const thumb = (await card.locator('.post-card-thumb').boundingBox())!;
+		const title = (await card.locator('.post-card-title').boundingBox())!;
+		expect(thumb.x + thumb.width).toBeLessThanOrEqual(title.x);
+		// サムネイルとタイトルは同じ行の高さにある
+		expect(title.y).toBeLessThan(thumb.y + thumb.height);
+	}
+}
