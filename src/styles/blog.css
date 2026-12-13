@@ -452,7 +452,7 @@ body.blog main {
 	text-underline-offset: 0.2em;
 }
 
-/* トップ: 記事のタブ(新着、バックナンバー)と連載の棚 */
+/* トップ: 記事のタブ(新着、ピックアップ)と連載の棚 */
 
 /* 一覧のページ(トップ、連載の目次、タグの一覧)は、ひと目で多くの記事が見えるように、記事のページより文字と余白を詰める */
 body.blog-list main {
@@ -597,23 +597,27 @@ body.blog-list main {
 	}
 }
 
-/* 9 件目からの連載は、折りたたんでおく */
-.series-more {
+/* 新着の 11 件目からと、連載の 9 件目からは「もっと見る」に折りたたむ */
+.series-more,
+.post-more {
 	margin-top: 0.75rem;
 }
 
-.series-more > summary {
+.series-more > summary,
+.post-more > summary {
 	color: var(--blog-accent);
 	font-size: 0.875rem;
 	cursor: pointer;
 }
 
-.series-more > summary:hover {
+.series-more > summary:hover,
+.post-more > summary:hover {
 	text-decoration: underline;
 	text-underline-offset: 0.2em;
 }
 
-.series-more > .series-shelf {
+.series-more > .series-shelf,
+.post-more > .post-list {
 	margin-top: 0.75rem;
 }
 

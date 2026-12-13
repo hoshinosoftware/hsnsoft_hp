@@ -17,17 +17,15 @@ async function hrefs(page: Page, selector: string) {
 }
 
 test.describe('トップ(マガジン)', () => {
-	test('先頭に「新着」「バックナンバー」のタブを置き、はじめは新着を開いておく', async ({
-		page,
-	}) => {
+	test('先頭に「新着」「ピックアップ」のタブを置き、はじめは新着を開いておく', async ({ page }) => {
 		await page.goto(MAGAZINE);
 		const tabs = page.getByRole('tablist', { name: '記事の一覧' }).getByRole('tab');
 		// 特集は、今は使わないので、タブを出さない
-		await expect(tabs).toHaveText(['新着', 'バックナンバー']);
+		await expect(tabs).toHaveText(['新着', 'ピックアップ']);
 		await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true');
 		await expect(page.getByRole('tabpanel')).toHaveCount(1);
 		await expect(page.locator('#panel-latest')).toBeVisible();
-		await expect(page.locator('#panel-backnumber')).toBeHidden();
+		await expect(page.locator('#panel-pickup')).toBeHidden();
 		await expect(page.locator('#panel-featured')).toHaveCount(0);
 
 		// タブは連載の棚より前にある
@@ -43,7 +41,7 @@ test.describe('トップ(マガジン)', () => {
 		await openTab(page, '新着');
 		const latest = page.locator('#panel-latest');
 		await expect(latest).toBeVisible();
-		await expect(page.locator('#panel-backnumber')).toBeHidden();
+		await expect(page.locator('#panel-pickup')).toBeHidden();
 		const latestHrefs = await hrefs(page, '#panel-latest .post-card a');
 		expect(latestHrefs).toHaveLength(36);
 		expect(latestHrefs.slice(0, 6)).toEqual([
@@ -61,6 +59,8 @@ test.describe('トップ(マガジン)', () => {
 		await expect(card.getByRole('heading', { level: 3 })).toHaveText('提供品のテストレビュー');
 		await expect(card.locator('.post-card-lead')).toHaveText('提供を受けた品物のレビューです。');
 		await expect(card.locator('time')).toHaveAttribute('datetime', '2026-11-15T00:00:00.000Z');
+		// 11 件目からは「もっと見る」の中にあるので、開いてから、すべての記事を確かめる
+		await latest.locator('.post-more > summary').click();
 		for (const c of await latest.locator('.post-card').all()) {
 			await expect(c.locator('img')).toHaveCount(1);
 			await expect(c.locator('.badge').first()).toBeVisible();
@@ -70,10 +70,36 @@ test.describe('トップ(マガジン)', () => {
 		await expect(page.locator('.empty')).toHaveCount(0);
 	});
 
-	test('バックナンバータブ: recommended: true の記事を、新しい順に並べる', async ({ page }) => {
-		await openTab(page, 'バックナンバー');
-		await expect(page.locator('#panel-backnumber')).toBeVisible();
-		expect(await hrefs(page, '#panel-backnumber .post-card a')).toEqual([
+	test('新着タブ: はじめは新しい 10 件だけを出し、残りは「もっと見る」で開く', async ({ page }) => {
+		await openTab(page, '新着');
+		const visible = page.locator('#panel-latest > .post-list > .post-card');
+		await expect(visible).toHaveCount(10);
+		for (const card of await visible.all()) await expect(card).toBeVisible();
+
+		const more = page.locator('#panel-latest > details.post-more');
+		await expect(more.locator('summary')).toHaveText('もっと見る(残り 26 件)');
+		const rest = more.locator('.post-card');
+		await expect(rest).toHaveCount(26);
+		await expect(rest.first()).toBeHidden();
+		await more.locator('summary').click();
+		await expect(rest.first()).toBeVisible();
+		await expect(rest.first().locator('a')).toHaveAttribute('href', '/magazine/lens-review-3/');
+		// 連載の棚は、新着の 10 件のすぐ下にある(全部の記事の下ではない)
+		await more.locator('summary').click();
+		const moreBox = (await more.boundingBox())!;
+		const shelfBox = (await page.locator('.magazine-series').boundingBox())!;
+		expect(shelfBox.y - (moreBox.y + moreBox.height)).toBeLessThan(80);
+	});
+
+	test('ピックアップのタブは、件数を絞らない', async ({ page }) => {
+		await openTab(page, 'ピックアップ');
+		await expect(page.locator('#panel-pickup .post-more')).toHaveCount(0);
+	});
+
+	test('ピックアップタブ: recommended: true の記事を、新しい順に並べる', async ({ page }) => {
+		await openTab(page, 'ピックアップ');
+		await expect(page.locator('#panel-pickup')).toBeVisible();
+		expect(await hrefs(page, '#panel-pickup .post-card a')).toEqual([
 			'/magazine/lonely-column/',
 			'/magazine/home-server-1/',
 			'/magazine/printed-parts-1/',
@@ -85,9 +111,9 @@ test.describe('トップ(マガジン)', () => {
 		const tab = (name: string) => page.getByRole('tab', { name });
 		await tab('新着').focus();
 		await page.keyboard.press('ArrowRight');
-		await expect(tab('バックナンバー')).toBeFocused();
-		await expect(tab('バックナンバー')).toHaveAttribute('aria-selected', 'true');
-		await expect(page.locator('#panel-backnumber')).toBeVisible();
+		await expect(tab('ピックアップ')).toBeFocused();
+		await expect(tab('ピックアップ')).toHaveAttribute('aria-selected', 'true');
+		await expect(page.locator('#panel-pickup')).toBeVisible();
 		await expect(page.locator('#panel-latest')).toBeHidden();
 		// 選んでいないタブは Tab キーで止まらない
 		await expect(tab('新着')).toHaveAttribute('tabindex', '-1');
@@ -95,11 +121,11 @@ test.describe('トップ(マガジン)', () => {
 		await page.keyboard.press('ArrowRight');
 		await expect(tab('新着')).toHaveAttribute('aria-selected', 'true');
 		await page.keyboard.press('End');
-		await expect(tab('バックナンバー')).toHaveAttribute('aria-selected', 'true');
+		await expect(tab('ピックアップ')).toHaveAttribute('aria-selected', 'true');
 		await page.keyboard.press('Home');
 		await expect(tab('新着')).toHaveAttribute('aria-selected', 'true');
 		await page.keyboard.press('ArrowLeft');
-		await expect(tab('バックナンバー')).toHaveAttribute('aria-selected', 'true');
+		await expect(tab('ピックアップ')).toHaveAttribute('aria-selected', 'true');
 	});
 
 	test('JavaScript が動かないときは、タブを隠し、すべての欄を見出しつきで並べる', async ({
@@ -111,7 +137,7 @@ test.describe('トップ(マガジン)', () => {
 		await expect(page.getByRole('tablist')).toBeHidden();
 		for (const [id, label] of [
 			['latest', '新着'],
-			['backnumber', 'バックナンバー'],
+			['pickup', 'ピックアップ'],
 		]) {
 			await expect(page.locator(`#panel-${id}`)).toBeVisible();
 			await expect(page.locator(`#panel-${id} > h2`)).toHaveText(label);
@@ -295,7 +321,7 @@ test.describe('幅 375px の画面', () => {
 
 	test('新着を 1 列で並べ、左にサムネイル、右にタイトルを置く', async ({ page }) => {
 		await openTab(page, '新着');
-		await expectListLayout(page, ['#panel-latest .post-card']);
+		await expectListLayout(page, ['#panel-latest > .post-list > .post-card']);
 	});
 
 	test('記事のリストは、画像とテキストの幅をおよそ 1:3 にし、文字を小さめにする', async ({
@@ -348,7 +374,7 @@ test.describe('幅 375px の画面', () => {
 test.describe('新着のリスト(広い画面)', () => {
 	test('広い画面でも 1 列で、左にサムネイル、右にタイトルを置く', async ({ page }) => {
 		await openTab(page, '新着');
-		await expectListLayout(page, ['#panel-latest .post-card']);
+		await expectListLayout(page, ['#panel-latest > .post-list > .post-card']);
 	});
 
 	test('広い画面では、新着のタイトルとリード文を 1 行までにし、はみ出す分は「…」で切る', async ({
@@ -357,6 +383,8 @@ test.describe('新着のリスト(広い画面)', () => {
 		await openTab(page, '新着');
 		await expectClampedToLines(page, '#panel-latest .post-card-title', 1);
 		await expectClampedToLines(page, '#panel-latest .post-card-lead', 1);
+		// 長いリード文の記事は 11 件目より後ろにあるので、「もっと見る」を開く
+		await page.locator('#panel-latest .post-more > summary').click();
 		// 長いタイトル(第 2 回)と、長いリード文(とても長い名前の連載の第 2 回)は、1 行に収まらず、切られている
 		for (const [postId, selector] of [
 			['series-part-2', '.post-card-title'],
@@ -397,7 +425,7 @@ async function expectListLayout(page: Page, selectors: string[]) {
 		// どの行も左端がそろい、縦に積まれている
 		expect(new Set(lefts).size, selector).toBe(1);
 	}
-	for (const card of await page.locator('#panel-latest .post-card').all()) {
+	for (const card of await page.locator('#panel-latest > .post-list > .post-card').all()) {
 		const thumb = (await card.locator('.post-card-thumb').boundingBox())!;
 		const title = (await card.locator('.post-card-title').boundingBox())!;
 		expect(thumb.x + thumb.width).toBeLessThanOrEqual(title.x);

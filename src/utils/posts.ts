@@ -111,15 +111,18 @@ export async function getPosts(includeDrafts: boolean = import.meta.env.DEV): Pr
 	return sortByNewest(all.filter((post) => isVisible(post, includeDrafts)));
 }
 
-/** バックナンバーと連載の棚の計算に使う、記事の最低限の形 */
+/** ピックアップと連載の棚の計算に使う、記事の最低限の形 */
 type MagazinePostLike = PostLike & {
 	data: { recommended: boolean; status?: string };
 };
 
-/** 「バックナンバー」タブの記事(recommended: true の記事)を、新しい順に返す */
+/** 「ピックアップ」タブの記事(recommended: true の記事)を、新しい順に返す */
 export function getRecommendedPosts<T extends MagazinePostLike>(posts: readonly T[]): T[] {
 	return sortByNewest(posts.filter((post) => post.data.recommended));
 }
+
+/** トップの「新着」タブに、折りたたまずに出す記事の数。残りは「もっと見る」で開く */
+export const LATEST_LIMIT = 10;
 
 /** 連載の棚に、折りたたまずに出す連載の最大の数(広い画面で 4 列 × 2 段) */
 export const SERIES_SHELF_LIMIT = 8;

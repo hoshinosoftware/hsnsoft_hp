@@ -2,11 +2,17 @@
 import type { CollectionEntry } from 'astro:content';
 import PostCard from './PostCard.astro';
 
-// トップのタブ(新着、バックナンバー)。どのタブも記事のリストを出す。
+// トップのタブ(新着、ピックアップ)。どのタブも記事のリストを出す。
 // 最初のタブを開いた状態で HTML を作り、ほかのタブは JavaScript で切り替える。
 // JavaScript が動かないときは、タブを隠し、すべての欄を見出しつきで縦に並べる
 interface Props {
-	tabs: { id: string; label: string; posts: CollectionEntry<'blog'>[] }[];
+	tabs: {
+		id: string;
+		label: string;
+		posts: CollectionEntry<'blog'>[];
+		/** はじめに出す記事の数。超えた分は「もっと見る」に折りたたむ。省くとすべて出す */
+		limit?: number;
+	}[];
 }
 
 const tabs = Astro.props.tabs.filter((tab) => tab.posts.length > 0);
@@ -40,10 +46,20 @@ const tabs = Astro.props.tabs.filter((tab) => tab.posts.length > 0);
 			>
 				<h2 class="tab-panel-heading visually-hidden">{tab.label}</h2>
 				<div class="post-list">
-					{tab.posts.map((post) => (
+					{tab.posts.slice(0, tab.limit).map((post) => (
 						<PostCard post={post} />
 					))}
 				</div>
+				{tab.limit !== undefined && tab.posts.length > tab.limit && (
+					<details class="post-more">
+						<summary>もっと見る(残り {tab.posts.length - tab.limit} 件)</summary>
+						<div class="post-list">
+							{tab.posts.slice(tab.limit).map((post) => (
+								<PostCard post={post} />
+							))}
+						</div>
+					</details>
+				)}
 			</section>
 		))}
 		<noscript>

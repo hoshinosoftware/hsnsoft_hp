@@ -49,7 +49,7 @@ function post(
 	};
 }
 
-describe('getRecommendedPosts(バックナンバータブ)', () => {
+describe('getRecommendedPosts(ピックアップタブ)', () => {
 	it('recommended: true の記事だけを、新しい順に返す', () => {
 		const posts = [
 			post('old-pick', '2025-01-01', { recommended: true }),

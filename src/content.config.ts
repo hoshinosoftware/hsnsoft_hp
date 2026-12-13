@@ -69,7 +69,7 @@ const blog = defineCollection({
 				tags: z.array(z.string()).default([]),
 				/** 特集の記事。今は一覧に使っていない(特集を始めるときのために残している) */
 				featured: z.boolean().default(false),
-				/** 読んでほしいおすすめの記事。トップの「バックナンバー」タブに出す */
+				/** 読んでほしい記事(ピックアップ)。トップの「ピックアップ」タブに出す */
 				recommended: z.boolean().default(false),
 				/** true にすると本番のビルドに出さない(開発サーバーでは表示する) */
 				draft: z.boolean().default(false),
