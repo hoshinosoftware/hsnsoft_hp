@@ -83,6 +83,27 @@ test.describe('マガジンのトップ(表紙)', () => {
 		);
 	});
 
+	test('連載の棚は 8 件まで出し、残りは「ほかの連載を見る」に折りたたむ', async ({ page }) => {
+		await page.goto(MAGAZINE);
+		const visible = page.locator('.magazine-series > .series-shelf > li');
+		await expect(visible).toHaveCount(8);
+		for (const li of await visible.all()) await expect(li).toBeVisible();
+
+		const more = page.locator('.magazine-series > details.series-more');
+		await expect(more.locator('summary')).toHaveText('ほかの連載を見る(4 件)');
+		const hidden = more.locator('.series-shelf > li');
+		await expect(hidden).toHaveCount(4);
+		// 折りたたんでいるあいだは見えず、開くと見える
+		for (const li of await hidden.all()) await expect(li).toBeHidden();
+		await more.locator('summary').click();
+		for (const li of await hidden.all()) await expect(li).toBeVisible();
+	});
+
+	test('広い画面では、連載の棚を 4 列 × 2 段に並べる', async ({ page }) => {
+		await page.goto(MAGAZINE);
+		expect(await shelfGrid(page)).toEqual({ columns: 4, rows: 2 });
+	});
+
 	test('新着のリスト: 特集以外の記事を新しい順に、カバー画像、種類、タイトル、リード文、公開日つきで出す', async ({
 		page,
 	}) => {
@@ -202,11 +223,14 @@ test.describe('幅 375px の画面', () => {
 		});
 	}
 
-	test('特集、連載の棚、新着を 1 列で並べ、新着は左にサムネイル、右にタイトルを置く', async ({
-		page,
-	}) => {
+	test('新着を 1 列で並べ、左にサムネイル、右にタイトルを置く', async ({ page }) => {
 		await page.goto(MAGAZINE);
-		await expectListLayout(page, ['.series-shelf > li', '.magazine-latest .post-card']);
+		await expectListLayout(page, ['.magazine-latest .post-card']);
+	});
+
+	test('連載の棚は、2 列 × 4 段に並べる', async ({ page }) => {
+		await page.goto(MAGAZINE);
+		expect(await shelfGrid(page)).toEqual({ columns: 2, rows: 4 });
 	});
 });
 
@@ -243,4 +267,18 @@ async function expectListLayout(page: Page, selectors: string[]) {
 		// サムネイルとタイトルは同じ行の高さにある
 		expect(title.y).toBeLessThan(thumb.y + thumb.height);
 	}
+}
+
+/** 折りたたまずに出している連載の棚が、何列・何段に並んでいるか */
+async function shelfGrid(page: Page) {
+	const boxes = await page.locator('.magazine-series > .series-shelf > li').evaluateAll((els) =>
+		els.map((el) => {
+			const { left, top } = el.getBoundingClientRect();
+			return { left: Math.round(left), top: Math.round(top) };
+		}),
+	);
+	return {
+		columns: new Set(boxes.map((b) => b.left)).size,
+		rows: new Set(boxes.map((b) => b.top)).size,
+	};
 }

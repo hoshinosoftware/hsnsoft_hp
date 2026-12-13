@@ -4,15 +4,25 @@ import { getCollection } from 'astro:content';
 import FormattedDate from '../../components/FormattedDate.astro';
 import PostBadges from '../../components/PostBadges.astro';
 import PostCard from '../../components/PostCard.astro';
-import { POST_STATUS_LABELS, SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import SeriesShelf from '../../components/SeriesShelf.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
 import BlogList from '../../layouts/BlogList.astro';
-import { getPosts, getSeriesShelf, pickFeatured, postPath, seriesPath } from '../../utils/posts';
+import {
+	getPosts,
+	getSeriesShelf,
+	pickFeatured,
+	postPath,
+	SERIES_SHELF_LIMIT,
+} from '../../utils/posts';
 import { withBase } from '../../utils/url';
 
 // 雑誌の表紙のように、特集、連載の棚、新着のリストの順に並べる
 const posts = await getPosts();
 const featured = pickFeatured(posts);
 const shelf = getSeriesShelf(posts, await getCollection('series'));
+// 棚に出すのは新しい連載から SERIES_SHELF_LIMIT 件まで。残りは折りたたむ
+const shelfVisible = shelf.slice(0, SERIES_SHELF_LIMIT);
+const shelfRest = shelf.slice(SERIES_SHELF_LIMIT);
 // 特集に出した記事は、新着に重ねて出さない
 const latest = posts.filter((post) => post !== featured);
 ---
@@ -51,28 +61,13 @@ const latest = posts.filter((post) => post !== featured);
 					<h2 id="series-heading" class="section-label">
 						連載
 					</h2>
-					<ul class="series-shelf">
-						{shelf.map(({ series, count, latest: last }) => (
-							<li>
-								<a href={withBase(seriesPath(series.id))}>
-									<Image
-										class="series-cover"
-										src={series.data.cover}
-										alt={series.data.coverAlt}
-										widths={[320, 640]}
-										sizes="(min-width: 44rem) 13rem, 100vw"
-									/>
-									<span class="series-name">{series.data.name}</span>
-									<span class="series-meta">
-										<span class="series-count">全 {count} 回</span>
-										{last.data.status && (
-											<span class="series-status">{POST_STATUS_LABELS[last.data.status]}</span>
-										)}
-									</span>
-								</a>
-							</li>
-						))}
-					</ul>
+					<SeriesShelf items={shelfVisible} />
+					{shelfRest.length > 0 && (
+						<details class="series-more">
+							<summary>ほかの連載を見る({shelfRest.length} 件)</summary>
+							<SeriesShelf items={shelfRest} />
+						</details>
+					)}
 				</section>
 			)}
 

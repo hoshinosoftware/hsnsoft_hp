@@ -123,6 +123,9 @@ export function pickFeatured<T extends MagazinePostLike>(posts: readonly T[]): T
 	return newest.find((post) => post.data.featured) ?? newest[0];
 }
 
+/** 連載の棚に、折りたたまずに出す連載の最大の数(広い画面で 4 列 × 2 段) */
+export const SERIES_SHELF_LIMIT = 8;
+
 /** 連載の棚に並べる、連載 1 つ分の情報 */
 export type SeriesShelfItem<S, T> = {
 	series: S;

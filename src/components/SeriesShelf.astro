@@ -1,0 +1,37 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { POST_STATUS_LABELS } from '../consts';
+import { type SeriesShelfItem, seriesPath } from '../utils/posts';
+import { withBase } from '../utils/url';
+
+// 連載の棚。連載ごとに、カバー画像、連載名、記事数、最新の回の進み具合を並べる
+interface Props {
+	items: SeriesShelfItem<CollectionEntry<'series'>, CollectionEntry<'blog'>>[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="series-shelf">
+	{items.map(({ series, count, latest }) => (
+		<li>
+			<a href={withBase(seriesPath(series.id))}>
+				<Image
+					class="series-cover"
+					src={series.data.cover}
+					alt={series.data.coverAlt}
+					widths={[240, 480]}
+					sizes="(min-width: 40rem) 10rem, 50vw"
+				/>
+				<span class="series-name">{series.data.name}</span>
+				<span class="series-meta">
+					<span class="series-count">全 {count} 回</span>
+					{latest.data.status && (
+						<span class="series-status">{POST_STATUS_LABELS[latest.data.status]}</span>
+					)}
+				</span>
+			</a>
+		</li>
+	))}
+</ul>
