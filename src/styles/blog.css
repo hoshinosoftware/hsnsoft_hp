@@ -22,34 +22,12 @@ body.blog {
 	-webkit-font-smoothing: antialiased;
 }
 
-/* ヘッダー・フッター(ヘッダーの位置と幅は Header.astro で全ページ共通にしている) */
-body.blog > footer {
-	max-width: var(--blog-width);
-	margin: 0 auto;
-	padding: 1.5rem;
-}
-
+/* ヘッダー(位置と幅は Header.astro、フッターは Footer.astro で全ページ共通にしている) */
 body.blog > header a {
 	color: var(--blog-text);
 }
 
 body.blog > header a:hover {
-	color: var(--blog-accent);
-}
-
-body.blog > footer {
-	border-top: 1px solid var(--blog-border);
-	color: var(--blog-muted);
-	font-size: 0.8125rem;
-	text-align: center;
-}
-
-body.blog > footer a {
-	color: inherit;
-	text-underline-offset: 0.2em;
-}
-
-body.blog > footer a:hover {
 	color: var(--blog-accent);
 }
 

@@ -36,14 +36,23 @@ async function checkCommonLayout(page: Page, path: string) {
 		await expect(el).toHaveCSS('border-bottom-style', 'none');
 	}
 
-	// フッター: 連絡先のメールアドレスと © 2025 hsnsoft.io
+	// フッター: ロゴ(トップへのリンク)、サイトの説明、連絡先のメールアドレス、© 2025 hsnsoft.io
 	const footer = page.locator('body > footer');
-	await expect(footer.locator('p')).toHaveText([
-		'お仕事のご依頼・お問い合わせ:contact@hsnsoft.io',
-		'© 2025 hsnsoft.io',
-	]);
-	await expect(footer.locator('a')).toHaveCount(1);
-	await expect(footer.locator('a')).toHaveAttribute('href', 'mailto:contact@hsnsoft.io');
+	const logo = footer.locator('a[href="/"] img');
+	await expect(logo).toHaveAttribute('src', '/logo/hsnsoftio-logo.svg');
+	await expect(logo).toHaveAttribute('alt', SITE_NAME);
+	await logo.scrollIntoViewIfNeeded();
+	expect(await logo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(
+		true,
+	);
+	await expect(footer).toContainText(
+		'ホシノソフトウェアは、ものづくり記、製品レビュー、コラムを配信しているWEBメディアです。',
+	);
+	await expect(footer.locator('#contact')).toContainText('お仕事のご依頼・お問い合わせ');
+	expect(
+		await footer.locator('a').evaluateAll((els) => els.map((el) => el.getAttribute('href'))),
+	).toEqual(['/', 'mailto:contact@hsnsoft.io']);
+	await expect(footer.locator('.copyright')).toHaveText('© 2025 hsnsoft.io');
 
 	// OGP と Twitter Card
 	const ogImage = await meta(page, 'property', 'og:image');
@@ -100,4 +109,21 @@ test('ヘッダーのサイト名の位置が、トップとほかのページ�
 			y: top.y,
 		});
 	}
+});
+
+test.describe('幅 375px の画面のフッター', () => {
+	test.use({ viewport: { width: 375, height: 812 } });
+
+	test('ロゴの下に説明と連絡先を積み、横スクロールが出ない', async ({ page }) => {
+		await page.goto('/');
+		const footer = page.locator('body > footer');
+		const logo = (await footer.locator('a[href="/"]').boundingBox())!;
+		const contact = (await footer.locator('#contact').boundingBox())!;
+		expect(contact.y).toBeGreaterThan(logo.y + logo.height);
+		const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+			scrollWidth: document.documentElement.scrollWidth,
+			clientWidth: document.documentElement.clientWidth,
+		}));
+		expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+	});
 });
