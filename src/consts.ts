@@ -45,6 +45,3 @@ export const POST_STATUS_LABELS = {
 	'in-progress': '進行中',
 	done: '完成',
 } as const;
-
-/** 記事の末尾の「このメディアについて」に出す運営者 */
-export const PUBLISHER_NAME = 'ホシノソフトウェア';
