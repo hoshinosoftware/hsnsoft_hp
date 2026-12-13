@@ -1,0 +1,53 @@
+---
+import { latestPagePath, paginationItems } from '../utils/posts';
+import { withBase } from '../utils/url';
+
+// 新着のページ送り。「← 前へ」、ページ番号、「次へ →」を並べる(1 ページ目はトップ)
+interface Props {
+	current: number;
+	last: number;
+}
+
+const { current, last } = Astro.props;
+const href = (n: number) => withBase(latestPagePath(n));
+---
+
+{last > 1 && (
+	<nav class="pagination" aria-label="新着のページ">
+		{current > 1 ? (
+			<a class="pagination-prev" href={href(current - 1)} rel="prev">
+				← 前へ
+			</a>
+		) : (
+			<span class="pagination-prev" aria-hidden="true" />
+		)}
+		<ol class="pagination-pages">
+			{paginationItems(current, last).map((item) =>
+				item === '…' ? (
+					<li class="pagination-gap" aria-hidden="true">
+						…
+					</li>
+				) : item === current ? (
+					<li>
+						<span class="pagination-current" aria-current="page">
+							{item}
+						</span>
+					</li>
+				) : (
+					<li>
+						<a href={href(item)} aria-label={`${item} ページ目`}>
+							{item}
+						</a>
+					</li>
+				),
+			)}
+		</ol>
+		{current < last ? (
+			<a class="pagination-next" href={href(current + 1)} rel="next">
+				次へ →
+			</a>
+		) : (
+			<span class="pagination-next" aria-hidden="true" />
+		)}
+	</nav>
+)}

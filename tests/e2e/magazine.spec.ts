@@ -35,7 +35,7 @@ test.describe('トップ(マガジン)', () => {
 		expect(order).toEqual(['magazine-tabs', 'magazine-series']);
 	});
 
-	test('新着タブ: すべての記事を新しい順に、サムネイル、種類、タイトル、リード文、公開日つきで出す', async ({
+	test('新着タブ: 新しい順に 10 件を、サムネイル、種類、タイトル、リード文、公開日つきで出す', async ({
 		page,
 	}) => {
 		await openTab(page, '新着');
@@ -43,7 +43,7 @@ test.describe('トップ(マガジン)', () => {
 		await expect(latest).toBeVisible();
 		await expect(page.locator('#panel-pickup')).toBeHidden();
 		const latestHrefs = await hrefs(page, '#panel-latest .post-card a');
-		expect(latestHrefs).toHaveLength(36);
+		expect(latestHrefs).toHaveLength(10);
 		expect(latestHrefs.slice(0, 6)).toEqual([
 			'/magazine/series-part-3/',
 			'/magazine/sponsored-review/',
@@ -59,8 +59,6 @@ test.describe('トップ(マガジン)', () => {
 		await expect(card.getByRole('heading', { level: 3 })).toHaveText('提供品のテストレビュー');
 		await expect(card.locator('.post-card-lead')).toHaveText('提供を受けた品物のレビューです。');
 		await expect(card.locator('time')).toHaveAttribute('datetime', '2026-11-15T00:00:00.000Z');
-		// 11 件目からは「もっと見る」の中にあるので、開いてから、すべての記事を確かめる
-		await latest.locator('.post-more > summary').click();
 		for (const c of await latest.locator('.post-card').all()) {
 			await expect(c.locator('img')).toHaveCount(1);
 			await expect(c.locator('.badge').first()).toBeVisible();
@@ -70,28 +68,23 @@ test.describe('トップ(マガジン)', () => {
 		await expect(page.locator('.empty')).toHaveCount(0);
 	});
 
-	test('新着タブ: はじめは新しい 10 件だけを出し、残りは「もっと見る」で開く', async ({ page }) => {
+	test('新着タブ: 新しい 10 件の下に、2 ページ目への「もっと見る」を置く', async ({ page }) => {
 		await openTab(page, '新着');
-		const visible = page.locator('#panel-latest > .post-list > .post-card');
-		await expect(visible).toHaveCount(10);
-		for (const card of await visible.all()) await expect(card).toBeVisible();
-
-		const more = page.locator('#panel-latest > details.post-more');
-		await expect(more.locator('summary')).toHaveText('もっと見る(残り 26 件)');
-		const rest = more.locator('.post-card');
-		await expect(rest).toHaveCount(26);
-		await expect(rest.first()).toBeHidden();
-		await more.locator('summary').click();
-		await expect(rest.first()).toBeVisible();
-		await expect(rest.first().locator('a')).toHaveAttribute('href', '/magazine/lens-review-3/');
+		await expect(page.locator('#panel-latest > .post-list > .post-card')).toHaveCount(10);
+		const more = page.locator('#panel-latest .post-more a');
+		await expect(more).toHaveText('もっと見る →');
+		await expect(more).toHaveAttribute('href', '/magazine/page/2/');
 		// 連載の棚は、新着の 10 件のすぐ下にある(全部の記事の下ではない)
-		await more.locator('summary').click();
 		const moreBox = (await more.boundingBox())!;
 		const shelfBox = (await page.locator('.magazine-series').boundingBox())!;
 		expect(shelfBox.y - (moreBox.y + moreBox.height)).toBeLessThan(80);
+		// トップの HTML には、11 件目からの記事を入れない
+		await expect(page.locator('#panel-latest .post-card')).toHaveCount(10);
+		await more.click();
+		await expect(page).toHaveURL(/\/magazine\/page\/2\/$/);
 	});
 
-	test('ピックアップのタブは、件数を絞らない', async ({ page }) => {
+	test('ピックアップのタブには、「もっと見る」を置かない(件数を絞らない)', async ({ page }) => {
 		await openTab(page, 'ピックアップ');
 		await expect(page.locator('#panel-pickup .post-more')).toHaveCount(0);
 	});
@@ -383,15 +376,15 @@ test.describe('新着のリスト(広い画面)', () => {
 		await openTab(page, '新着');
 		await expectClampedToLines(page, '#panel-latest .post-card-title', 1);
 		await expectClampedToLines(page, '#panel-latest .post-card-lead', 1);
-		// 長いリード文の記事は 11 件目より後ろにあるので、「もっと見る」を開く
-		await page.locator('#panel-latest .post-more > summary').click();
-		// 長いタイトル(第 2 回)と、長いリード文(とても長い名前の連載の第 2 回)は、1 行に収まらず、切られている
-		for (const [postId, selector] of [
-			['series-part-2', '.post-card-title'],
-			['very-long-series-2', '.post-card-lead'],
+		// 長いタイトル(第 2 回、トップ)と、長いリード文(とても長い名前の連載の第 2 回、3 ページ目)は、
+		// 1 行に収まらず、切られている
+		for (const [path, postId, selector] of [
+			[MAGAZINE, 'series-part-2', '.post-card-title'],
+			['/magazine/page/3/', 'very-long-series-2', '.post-card-lead'],
 		]) {
+			if (path !== MAGAZINE) await page.goto(path);
 			const cut = await page
-				.locator(`#panel-latest .post-card:has(a[href="/magazine/${postId}/"]) ${selector}`)
+				.locator(`.post-list .post-card:has(a[href="/magazine/${postId}/"]) ${selector}`)
 				.evaluate((el) => el.scrollHeight > el.clientHeight + 1);
 			expect(cut, `${postId} ${selector}`).toBe(true);
 		}
@@ -473,3 +466,71 @@ async function openTab(page: Page, name: string) {
 	await page.getByRole('tab', { name }).click();
 	await expect(page.getByRole('tab', { name })).toHaveAttribute('aria-selected', 'true');
 }
+
+test.describe('新着のページ送り(2 ページ目から)', () => {
+	// テスト用の記事は 36 本なので、トップ(1〜10 件目)、2 ページ目(11〜20)、3 ページ目(21〜30)、4 ページ目(31〜36)
+	test('2 ページ目: 11〜20 件目を新しい順に出し、前へ(トップ)、番号、次へを置く', async ({
+		page,
+	}) => {
+		const response = await page.goto('/magazine/page/2/');
+		expect(response?.status()).toBe(200);
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText('2 ページ目');
+		await expect(page).toHaveTitle('新着の記事(2 ページ目) | ホシノソフトウェア');
+		await expect(page.locator('.tag-count')).toHaveText('36 件のうち 11〜20 件目');
+		const posts = await hrefs(page, '.post-list .post-card a');
+		expect(posts).toHaveLength(10);
+		expect(posts[0]).toBe('/magazine/lens-review-3/');
+
+		const nav = page.getByRole('navigation', { name: '新着のページ' });
+		await expect(nav.locator('a[rel="prev"]')).toHaveAttribute('href', '/');
+		await expect(nav.locator('a[rel="next"]')).toHaveAttribute('href', '/magazine/page/3/');
+		await expect(nav.locator('[aria-current="page"]')).toHaveText('2');
+		expect(await hrefs(page, '.pagination-pages a')).toEqual([
+			'/',
+			'/magazine/page/3/',
+			'/magazine/page/4/',
+		]);
+	});
+
+	test('最後のページ: 残りの記事だけを出し、次へを置かない', async ({ page }) => {
+		await page.goto('/magazine/page/4/');
+		await expect(page.locator('.tag-count')).toHaveText('36 件のうち 31〜36 件目');
+		const posts = await hrefs(page, '.post-list .post-card a');
+		expect(posts).toHaveLength(6);
+		expect(posts.at(-1)).toBe('/magazine/printed-parts-1/');
+		const nav = page.getByRole('navigation', { name: '新着のページ' });
+		await expect(nav.locator('a[rel="next"]')).toHaveCount(0);
+		await expect(nav.locator('a[rel="prev"]')).toHaveAttribute('href', '/magazine/page/3/');
+	});
+
+	test('トップと 2 ページ目からを合わせると、すべての記事が 1 回ずつ、新しい順に並ぶ', async ({
+		page,
+	}) => {
+		const all: string[] = [];
+		await page.goto(MAGAZINE);
+		all.push(...(await hrefs(page, '#panel-latest .post-card a')));
+		for (const n of [2, 3, 4]) {
+			await page.goto(`/magazine/page/${n}/`);
+			all.push(...(await hrefs(page, '.post-list .post-card a')));
+		}
+		expect(all).toHaveLength(36);
+		expect(new Set(all).size).toBe(36);
+	});
+
+	test('1 ページ目(トップと同じ)と、記事のない番号のページは作らない', async ({ request }) => {
+		for (const path of ['/magazine/page/1/', '/magazine/page/5/']) {
+			const response = await request.get(path);
+			expect(response.status(), path).toBe(404);
+		}
+	});
+
+	test('幅 375px の画面でも、横スクロールが出ない', async ({ page }) => {
+		await page.setViewportSize({ width: 375, height: 812 });
+		await page.goto('/magazine/page/2/');
+		const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+			scrollWidth: document.documentElement.scrollWidth,
+			clientWidth: document.documentElement.clientWidth,
+		}));
+		expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+	});
+});

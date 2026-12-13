@@ -121,7 +121,10 @@ export function getRecommendedPosts<T extends MagazinePostLike>(posts: readonly 
 	return sortByNewest(posts.filter((post) => post.data.recommended));
 }
 
-/** トップの「新着」タブに、折りたたまずに出す記事の数。残りは「もっと見る」で開く */
+/**
+ * 新着の 1 ページの記事の数。トップの「新着」タブが 1 ページ目で、
+ * 2 ページ目からは /magazine/page/<番号>/ に、同じ数ずつ出す
+ */
 export const LATEST_LIMIT = 10;
 
 /** 連載の棚に、折りたたまずに出す連載の最大の数(広い画面で 4 列 × 2 段) */
@@ -191,4 +194,28 @@ export function tagPath(tag: string): string {
 /** 連載の目次ページの URL(base は付けない) */
 export function seriesPath(seriesId: string): string {
 	return `${MAGAZINE_PATH}series/${seriesId}/`;
+}
+
+/**
+ * 新着のページの URL(base は付けない)。1 ページ目はトップ(/)、2 ページ目からは /magazine/page/<番号>/。
+ * Astro の paginate() が作る URL は末尾に / が付かないので、サイトのほかの URL とそろえるためにここで作る
+ */
+export function latestPagePath(pageNumber: number): string {
+	return pageNumber <= 1 ? '/' : `${MAGAZINE_PATH}page/${pageNumber}/`;
+}
+
+/**
+ * ページ送りに並べるページ番号。最初と最後のページ、今のページとその前後 1 ページを出し、
+ * 間が空くところは '…' にする。例: 今が 5 ページ目で全 9 ページなら [1, '…', 4, 5, 6, '…', 9]
+ */
+export function paginationItems(current: number, last: number): (number | '…')[] {
+	const pages = [...new Set([1, current - 1, current, current + 1, last])]
+		.filter((n) => n >= 1 && n <= last)
+		.sort((a, b) => a - b);
+	return pages.flatMap((n, i) => {
+		const prev = pages[i - 1];
+		if (prev === undefined || n - prev === 1) return [n];
+		// 1 つだけ飛ぶときは '…' にせず、その番号を出す
+		return n - prev === 2 ? [n - 1, n] : ['…', n];
+	});
 }

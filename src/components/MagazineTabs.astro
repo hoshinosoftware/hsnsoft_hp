@@ -10,8 +10,8 @@ interface Props {
 		id: string;
 		label: string;
 		posts: CollectionEntry<'blog'>[];
-		/** はじめに出す記事の数。超えた分は「もっと見る」に折りたたむ。省くとすべて出す */
-		limit?: number;
+		/** 欄の下に置く「もっと見る」のリンク(新着の 2 ページ目へ)。省くと置かない */
+		moreHref?: string;
 	}[];
 }
 
@@ -46,19 +46,14 @@ const tabs = Astro.props.tabs.filter((tab) => tab.posts.length > 0);
 			>
 				<h2 class="tab-panel-heading visually-hidden">{tab.label}</h2>
 				<div class="post-list">
-					{tab.posts.slice(0, tab.limit).map((post) => (
+					{tab.posts.map((post) => (
 						<PostCard post={post} />
 					))}
 				</div>
-				{tab.limit !== undefined && tab.posts.length > tab.limit && (
-					<details class="post-more">
-						<summary>もっと見る(残り {tab.posts.length - tab.limit} 件)</summary>
-						<div class="post-list">
-							{tab.posts.slice(tab.limit).map((post) => (
-								<PostCard post={post} />
-							))}
-						</div>
-					</details>
+				{tab.moreHref && (
+					<p class="post-more">
+						<a href={tab.moreHref}>もっと見る →</a>
+					</p>
 				)}
 			</section>
 		))}

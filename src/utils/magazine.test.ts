@@ -7,6 +7,8 @@ import {
 	getRecommendedPosts,
 	getSeriesShelf,
 	getTagPosts,
+	latestPagePath,
+	paginationItems,
 	seriesPath,
 	tagPath,
 } from './posts';
@@ -124,5 +126,28 @@ describe('URL', () => {
 
 	it('連載の URL は、連載の ID を使う', () => {
 		expect(seriesPath('off-grid')).toBe('/magazine/series/off-grid/');
+	});
+});
+
+describe('新着のページ送り', () => {
+	it('latestPagePath: 1 ページ目はトップ、2 ページ目からは /magazine/page/<番号>/', () => {
+		expect(latestPagePath(1)).toBe('/');
+		expect(latestPagePath(2)).toBe('/magazine/page/2/');
+		expect(latestPagePath(12)).toBe('/magazine/page/12/');
+	});
+
+	it('paginationItems: ページが少なければ、すべての番号を出す', () => {
+		expect(paginationItems(1, 1)).toEqual([1]);
+		expect(paginationItems(2, 4)).toEqual([1, 2, 3, 4]);
+	});
+
+	it('paginationItems: 最初と最後、今のページの前後を出し、間を「…」にする', () => {
+		expect(paginationItems(5, 9)).toEqual([1, '…', 4, 5, 6, '…', 9]);
+		expect(paginationItems(1, 9)).toEqual([1, 2, '…', 9]);
+		expect(paginationItems(9, 9)).toEqual([1, '…', 8, 9]);
+	});
+
+	it('paginationItems: 1 つだけ飛ぶところは「…」にせず、その番号を出す', () => {
+		expect(paginationItems(4, 9)).toEqual([1, 2, 3, 4, 5, '…', 9]);
 	});
 });

@@ -9,14 +9,21 @@ import {
 	getRecommendedPosts,
 	getSeriesShelf,
 	LATEST_LIMIT,
+	latestPagePath,
 	SERIES_SHELF_LIMIT,
 } from '../utils/posts';
+import { withBase } from '../utils/url';
 
 // サイトのトップ(マガジン)。先頭に記事のタブ(新着、ピックアップ)、その下に連載の棚を置く
 const posts = await getPosts();
 const tabs = [
-	// 新着は新しい LATEST_LIMIT 件だけを出し、残りは「もっと見る」に折りたたむ
-	{ id: 'latest', label: '新着', posts, limit: LATEST_LIMIT },
+	// 新着はトップを 1 ページ目とし、新しい LATEST_LIMIT 件を出す。続きは「もっと見る」から 2 ページ目へ
+	{
+		id: 'latest',
+		label: '新着',
+		posts: posts.slice(0, LATEST_LIMIT),
+		moreHref: posts.length > LATEST_LIMIT ? withBase(latestPagePath(2)) : undefined,
+	},
 	{ id: 'pickup', label: 'ピックアップ', posts: getRecommendedPosts(posts) },
 ];
 const shelf = getSeriesShelf(posts, await getCollection('series'));
