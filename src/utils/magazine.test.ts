@@ -4,7 +4,6 @@ vi.mock('astro:content', () => ({ getCollection: vi.fn() }));
 
 import {
 	getAllTags,
-	getFeaturedPosts,
 	getRecommendedPosts,
 	getSeriesShelf,
 	getTagPosts,
@@ -17,7 +16,6 @@ type TestPost = {
 	data: {
 		pubDate: Date;
 		draft: boolean;
-		featured: boolean;
 		recommended: boolean;
 		status?: string;
 		series?: { id: string };
@@ -30,7 +28,6 @@ function post(
 	id: string,
 	pubDate: string,
 	options: {
-		featured?: boolean;
 		recommended?: boolean;
 		status?: string;
 		series?: string;
@@ -43,7 +40,6 @@ function post(
 		data: {
 			pubDate: new Date(pubDate),
 			draft: false,
-			featured: options.featured ?? false,
 			recommended: options.recommended ?? false,
 			status: options.status,
 			series: options.series ? { id: options.series } : undefined,
@@ -52,26 +48,6 @@ function post(
 		},
 	};
 }
-
-describe('getFeaturedPosts(特集タブ)', () => {
-	it('featured: true の記事だけを、新しい順に返す(もっと新しい記事があっても)', () => {
-		const posts = [
-			post('newest', '2026-03-01'),
-			post('old-featured', '2026-01-01', { featured: true }),
-			post('new-featured', '2026-02-01', { featured: true }),
-		];
-		expect(getFeaturedPosts(posts).map((p) => p.id)).toEqual(['new-featured', 'old-featured']);
-	});
-
-	it('featured の記事がなければ、最新の記事 1 本を特集にする', () => {
-		const posts = [post('old', '2026-01-01'), post('new', '2026-02-01')];
-		expect(getFeaturedPosts(posts).map((p) => p.id)).toEqual(['new']);
-	});
-
-	it('記事が 0 件なら空(一覧は「まだ記事はありません」を出す)', () => {
-		expect(getFeaturedPosts([])).toEqual([]);
-	});
-});
 
 describe('getRecommendedPosts(バックナンバータブ)', () => {
 	it('recommended: true の記事だけを、新しい順に返す', () => {

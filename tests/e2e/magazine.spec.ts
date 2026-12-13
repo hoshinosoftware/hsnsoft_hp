@@ -1,9 +1,9 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // テスト用の記事(tests/fixtures/content/)でビルドしたサイトを使う(playwright.config.ts の article)。
-// 新しい順: series-part-3, sponsored-review, series-part-2, tag-only-column(featured), series-part-1, lonely-column(recommended)。
+// 新しい順: series-part-3, sponsored-review, series-part-2, tag-only-column, series-part-1, lonely-column(recommended)。
 // そのあとに、連載の棚を確かめるための連載 11 個の記事(2026-09-25 より前)が続く。
-// そのうち smart-home-wiring-3 は featured、home-server-1 と printed-parts-1 は recommended
+// そのうち home-server-1 と printed-parts-1 は recommended
 // マガジンはサイトのトップ(/)に置く
 const MAGAZINE = '/';
 const SERIES = '/magazine/series/fixture-series/';
@@ -17,35 +17,24 @@ async function hrefs(page: Page, selector: string) {
 }
 
 test.describe('トップ(マガジン)', () => {
-	test('先頭に「特集」「新着」「バックナンバー」のタブを置き、はじめは特集を開いておく', async ({
+	test('先頭に「新着」「バックナンバー」のタブを置き、はじめは新着を開いておく', async ({
 		page,
 	}) => {
 		await page.goto(MAGAZINE);
 		const tabs = page.getByRole('tablist', { name: '記事の一覧' }).getByRole('tab');
-		await expect(tabs).toHaveText(['特集', '新着', 'バックナンバー']);
+		// 特集は、今は使わないので、タブを出さない
+		await expect(tabs).toHaveText(['新着', 'バックナンバー']);
 		await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true');
 		await expect(page.getByRole('tabpanel')).toHaveCount(1);
-		await expect(page.locator('#panel-featured')).toBeVisible();
-		await expect(page.locator('#panel-latest')).toBeHidden();
+		await expect(page.locator('#panel-latest')).toBeVisible();
 		await expect(page.locator('#panel-backnumber')).toBeHidden();
+		await expect(page.locator('#panel-featured')).toHaveCount(0);
 
 		// タブは連載の棚より前にある
 		const order = await page
 			.locator('main .magazine-tabs, main .magazine-series')
 			.evaluateAll((els) => els.map((el) => el.className));
 		expect(order).toEqual(['magazine-tabs', 'magazine-series']);
-		// 特集の記事を、ほかの記事より大きく出さない
-		await expect(page.locator('.featured-thumb')).toHaveCount(0);
-	});
-
-	test('特集タブ: featured: true の記事を、新しい順に並べる(もっと新しい記事があっても)', async ({
-		page,
-	}) => {
-		await page.goto(MAGAZINE);
-		expect(await hrefs(page, '#panel-featured .post-card a')).toEqual([
-			'/magazine/tag-only-column/',
-			'/magazine/smart-home-wiring-3/',
-		]);
 	});
 
 	test('新着タブ: すべての記事を新しい順に、サムネイル、種類、タイトル、リード文、公開日つきで出す', async ({
@@ -54,7 +43,7 @@ test.describe('トップ(マガジン)', () => {
 		await openTab(page, '新着');
 		const latest = page.locator('#panel-latest');
 		await expect(latest).toBeVisible();
-		await expect(page.locator('#panel-featured')).toBeHidden();
+		await expect(page.locator('#panel-backnumber')).toBeHidden();
 		const latestHrefs = await hrefs(page, '#panel-latest .post-card a');
 		expect(latestHrefs).toHaveLength(36);
 		expect(latestHrefs.slice(0, 6)).toEqual([
@@ -94,19 +83,23 @@ test.describe('トップ(マガジン)', () => {
 	test('タブは ← → Home End のキーでも切り替えられる', async ({ page }) => {
 		await page.goto(MAGAZINE);
 		const tab = (name: string) => page.getByRole('tab', { name });
-		await tab('特集').focus();
+		await tab('新着').focus();
 		await page.keyboard.press('ArrowRight');
-		await expect(tab('新着')).toBeFocused();
+		await expect(tab('バックナンバー')).toBeFocused();
+		await expect(tab('バックナンバー')).toHaveAttribute('aria-selected', 'true');
+		await expect(page.locator('#panel-backnumber')).toBeVisible();
+		await expect(page.locator('#panel-latest')).toBeHidden();
+		// 選んでいないタブは Tab キーで止まらない
+		await expect(tab('新着')).toHaveAttribute('tabindex', '-1');
+		// 端からは反対の端に回る
+		await page.keyboard.press('ArrowRight');
 		await expect(tab('新着')).toHaveAttribute('aria-selected', 'true');
-		await expect(page.locator('#panel-latest')).toBeVisible();
 		await page.keyboard.press('End');
 		await expect(tab('バックナンバー')).toHaveAttribute('aria-selected', 'true');
 		await page.keyboard.press('Home');
-		await expect(tab('特集')).toHaveAttribute('aria-selected', 'true');
+		await expect(tab('新着')).toHaveAttribute('aria-selected', 'true');
 		await page.keyboard.press('ArrowLeft');
 		await expect(tab('バックナンバー')).toHaveAttribute('aria-selected', 'true');
-		// 選んでいないタブは Tab キーで止まらない
-		await expect(tab('特集')).toHaveAttribute('tabindex', '-1');
 	});
 
 	test('JavaScript が動かないときは、タブを隠し、すべての欄を見出しつきで並べる', async ({
@@ -117,7 +110,6 @@ test.describe('トップ(マガジン)', () => {
 		await page.goto(MAGAZINE);
 		await expect(page.getByRole('tablist')).toBeHidden();
 		for (const [id, label] of [
-			['featured', '特集'],
 			['latest', '新着'],
 			['backnumber', 'バックナンバー'],
 		]) {

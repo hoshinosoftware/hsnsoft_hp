@@ -111,20 +111,10 @@ export async function getPosts(includeDrafts: boolean = import.meta.env.DEV): Pr
 	return sortByNewest(all.filter((post) => isVisible(post, includeDrafts)));
 }
 
-/** 特集と連載の棚の計算に使う、記事の最低限の形 */
+/** バックナンバーと連載の棚の計算に使う、記事の最低限の形 */
 type MagazinePostLike = PostLike & {
-	data: { featured: boolean; recommended: boolean; status?: string };
+	data: { recommended: boolean; status?: string };
 };
-
-/**
- * 「特集」タブの記事を、新しい順に返す。featured: true の記事。
- * 1 本もなければ、最新の記事 1 本を特集にする。記事が 0 件なら空。
- */
-export function getFeaturedPosts<T extends MagazinePostLike>(posts: readonly T[]): T[] {
-	const newest = sortByNewest(posts);
-	const featured = newest.filter((post) => post.data.featured);
-	return featured.length > 0 ? featured : newest.slice(0, 1);
-}
 
 /** 「バックナンバー」タブの記事(recommended: true の記事)を、新しい順に返す */
 export function getRecommendedPosts<T extends MagazinePostLike>(posts: readonly T[]): T[] {

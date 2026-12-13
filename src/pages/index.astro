@@ -4,18 +4,11 @@ import MagazineTabs from '../components/MagazineTabs.astro';
 import SeriesShelf from '../components/SeriesShelf.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import BlogList from '../layouts/BlogList.astro';
-import {
-	getFeaturedPosts,
-	getPosts,
-	getRecommendedPosts,
-	getSeriesShelf,
-	SERIES_SHELF_LIMIT,
-} from '../utils/posts';
+import { getPosts, getRecommendedPosts, getSeriesShelf, SERIES_SHELF_LIMIT } from '../utils/posts';
 
-// サイトのトップ(マガジン)。先頭に記事のタブ(特集、新着、バックナンバー)、その下に連載の棚を置く
+// サイトのトップ(マガジン)。先頭に記事のタブ(新着、バックナンバー)、その下に連載の棚を置く
 const posts = await getPosts();
 const tabs = [
-	{ id: 'featured', label: '特集', posts: getFeaturedPosts(posts) },
 	{ id: 'latest', label: '新着', posts },
 	{ id: 'backnumber', label: 'バックナンバー', posts: getRecommendedPosts(posts) },
 ];

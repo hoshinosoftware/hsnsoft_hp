@@ -5,7 +5,6 @@ pubDate: 2026-08-05
 heroImage: ../../images/hero.jpg
 heroAlt: 連載「スマートホームの配線」第 3 回のカバー画像
 kind: build
-featured: true
 series: smart-home-wiring
 seriesOrder: 3
 status: in-progress
