@@ -8,7 +8,7 @@ import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
 import PostBadges from '../components/PostBadges.astro';
 import RelatedPosts from '../components/RelatedPosts.astro';
-import { postPath, seriesPath, tagPath } from '../utils/posts';
+import { getTagNames, postPath, seriesPath, tagName, tagPath } from '../utils/posts';
 import { withBase } from '../utils/url';
 import '../styles/blog.css';
 
@@ -22,6 +22,7 @@ interface Props {
 
 const { post, series, prev, next, related = [] } = Astro.props;
 const { title, description, pubDate, updatedDate, heroImage, heroAlt, tags, sponsored } = post.data;
+const tagNames = await getTagNames();
 
 // og:image も Astro の画像処理を通す(元の画像をそのまま出すと、EXIF が残るため)
 const ogImage = await getImage({
@@ -41,7 +42,11 @@ const ogImage = await getImage({
 			description={description}
 			type="article"
 			image={{ src: ogImage.src, width: 1200, height: 630, alt: heroAlt }}
-			article={{ publishedTime: pubDate, modifiedTime: updatedDate, tags }}
+			article={{
+				publishedTime: pubDate,
+				modifiedTime: updatedDate,
+				tags: tags.map((tag) => tagName(tagNames, tag)),
+			}}
 		/>
 		<Font cssVariable="--font-biz-udgothic" />
 	</head>
@@ -85,7 +90,7 @@ const ogImage = await getImage({
 						<ul class="post-tags" aria-label="タグ">
 							{tags.map((tag) => (
 								<li>
-									<a href={withBase(tagPath(tag))}>#{tag}</a>
+									<a href={withBase(tagPath(tag))}>#{tagName(tagNames, tag)}</a>
 								</li>
 							))}
 						</ul>

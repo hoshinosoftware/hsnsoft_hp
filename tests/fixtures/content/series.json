@@ -1,0 +1,98 @@
+[
+  {
+    "id": "balcony-garden",
+    "name": "ベランダ菜園の記録",
+    "description": "ベランダで野菜を育て、水やりを自動にします。",
+    "genre": "off-grid",
+    "cover": "./series/balcony-garden.jpg",
+    "coverAlt": "連載「ベランダ菜園の記録」のカバー画像"
+  },
+  {
+    "id": "bicycle-restore",
+    "name": "古い自転車のレストア",
+    "description": "譲り受けた古い自転車を、走れるように直します。",
+    "genre": "column",
+    "cover": "./series/bicycle-restore.jpg",
+    "coverAlt": "連載「古い自転車のレストア」のカバー画像"
+  },
+  {
+    "id": "coffee-tools",
+    "name": "コーヒー道具レビュー",
+    "description": "ミルやドリッパーを、毎朝使って比べます。",
+    "genre": "pr",
+    "cover": "./series/coffee-tools.jpg",
+    "coverAlt": "連載「コーヒー道具レビュー」のカバー画像"
+  },
+  {
+    "id": "fixture-series",
+    "name": "テスト連載",
+    "description": "E2E テスト用の連載です。",
+    "genre": "internet",
+    "cover": "./images/cover.jpg",
+    "coverAlt": "「テスト連載」と書かれたバナー画像"
+  },
+  {
+    "id": "handwired-keyboard",
+    "name": "自作キーボード沼",
+    "description": "配線から手で組む、キーボードづくりの連載です。",
+    "genre": "pc",
+    "cover": "./series/handwired-keyboard.jpg",
+    "coverAlt": "連載「自作キーボード沼」のカバー画像"
+  },
+  {
+    "id": "home-server",
+    "name": "自宅サーバーを組む",
+    "description": "古い部品で、静かな自宅サーバーを組みます。",
+    "genre": "pc",
+    "cover": "./series/home-server.jpg",
+    "coverAlt": "連載「自宅サーバーを組む」のカバー画像"
+  },
+  {
+    "id": "lens-review",
+    "name": "カメラレンズ比べ",
+    "description": "手持ちのレンズを、同じ条件で撮り比べます。",
+    "genre": "review",
+    "cover": "./series/lens-review.jpg",
+    "coverAlt": "連載「カメラレンズ比べ」のカバー画像"
+  },
+  {
+    "id": "off-grid-cabin",
+    "name": "小屋のオフグリッド化",
+    "description": "山の小屋に、太陽光で電気を引くまでの記録です。",
+    "genre": "off-grid",
+    "cover": "./series/off-grid-cabin.jpg",
+    "coverAlt": "連載「小屋のオフグリッド化」のカバー画像"
+  },
+  {
+    "id": "printed-parts",
+    "name": "3D プリンターで作る小物",
+    "description": "家の困りごとを、印刷した部品で片づけます。",
+    "genre": "pc",
+    "cover": "./series/printed-parts.jpg",
+    "coverAlt": "連載「3D プリンターで作る小物」のカバー画像"
+  },
+  {
+    "id": "smart-home-wiring",
+    "name": "スマートホームの配線",
+    "description": "照明とセンサーを、家じゅうでつなぎます。",
+    "genre": "network",
+    "cover": "./series/smart-home-wiring.jpg",
+    "coverAlt": "連載「スマートホームの配線」のカバー画像"
+  },
+  {
+    "id": "tool-essays",
+    "name": "ものづくりの道具論",
+    "description": "道具の選び方について考えたことを書きます。",
+    "genre": "column",
+    "cover": "./series/tool-essays.jpg",
+    "coverAlt": "連載「ものづくりの道具論」のカバー画像"
+  },
+  {
+    "id": "very-long-series",
+    "name": "とても長い名前の連載で、棚の中でどのように折り返されるかを確かめるための連載",
+    "description": "連載名の長さを確かめるための連載です。",
+    "genre": "column",
+    "cover": "./series/very-long-series.jpg",
+    "coverAlt": "連載「とても長い名前の連載で、棚の中でどのように折り返されるかを確かめるための連載」のカバー画像"
+  }
+]

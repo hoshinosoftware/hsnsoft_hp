@@ -7,8 +7,8 @@ import { expect, type Page, test } from '@playwright/test';
 // マガジンはサイトのトップ(/)に置く
 const MAGAZINE = '/';
 const SERIES = '/magazine/series/fixture-series/';
-const TAG_SOLAR = `/magazine/tags/${encodeURIComponent('ソーラー')}/`;
-const TAG_WIRING = `/magazine/tags/${encodeURIComponent('配線')}/`;
+const TAG_SOLAR = '/magazine/tags/solar/';
+const TAG_WIRING = '/magazine/tags/wiring/';
 /** 連載の一覧ページ */
 const SERIES_LIST = '/magazine/series/';
 /** 連載の並び順(いちばん新しく公開された回が新しい順) */
@@ -296,6 +296,22 @@ test.describe('タグの一覧', () => {
 		await tags.getByRole('link', { name: '#配線' }).click();
 		await expect(page.getByRole('heading', { level: 1 })).toHaveText('#配線');
 		expect(await hrefs(page, '.post-card a')).toEqual(['/magazine/series-part-2/']);
+	});
+
+	test('URL はタグの ID にし、ページのタイトルには tags.json の表示名を出す', async ({ page }) => {
+		await page.goto(TAG_SOLAR);
+		await expect(page).toHaveTitle(/^#ソーラー の記事 \|/);
+	});
+
+	test('記事の付いていないタグのページは作らない', async ({ request }) => {
+		const response = await request.get('/magazine/tags/unused/');
+		expect(response.status()).toBe(404);
+	});
+
+	test('RSS の category には、タグの表示名を出す', async ({ request }) => {
+		const xml = await (await request.get('/rss.xml')).text();
+		expect(xml).toContain('<category>ソーラー</category>');
+		expect(xml).not.toContain('<category>solar</category>');
 	});
 });
 

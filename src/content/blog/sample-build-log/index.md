@@ -10,8 +10,8 @@ series: sample-series
 seriesOrder: 1
 status: in-progress
 tags:
-  - サンプル
-  - 書き方
+  - sample
+  - how-to
 featured: false
 draft: true
 sponsored: false

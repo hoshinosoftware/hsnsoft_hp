@@ -5,12 +5,14 @@ vi.mock('astro:content', () => ({ getCollection }));
 
 import {
 	assertSeriesExist,
+	assertTagsExist,
 	getPosts,
 	getRelatedPosts,
 	getSeriesNeighbors,
 	getSeriesPosts,
 	isVisible,
 	sortByNewest,
+	tagName,
 } from './posts';
 
 type TestPost = {
@@ -150,9 +152,39 @@ describe('assertSeriesExist', () => {
 	});
 });
 
+describe('assertTagsExist', () => {
+	const tagIds = new Set(['solar', 'wiring']);
+
+	it('タグがすべて tags.json にあれば、何もしない', () => {
+		const posts = [post('a', '2026-01-01', { tags: ['solar', 'wiring'] }), post('b', '2026-01-01')];
+		expect(() => assertTagsExist(posts, tagIds)).not.toThrow();
+	});
+
+	it('tags.json にないタグを書いた記事があれば、記事とタグを挙げて失敗する', () => {
+		const posts = [
+			post('a', '2026-01-01', { tags: ['solar', 'ソーラー'] }),
+			post('b', '2026-01-01', { tags: ['typo'] }),
+		];
+		expect(() => assertTagsExist(posts, tagIds)).toThrow('a(tags: ソーラー), b(tags: typo)');
+	});
+});
+
+describe('tagName', () => {
+	const names = new Map([['solar', 'ソーラー']]);
+
+	it('タグの ID を、tags.json の表示名にする', () => {
+		expect(tagName(names, 'solar')).toBe('ソーラー');
+	});
+
+	it('表にない ID は、そのまま返す', () => {
+		expect(tagName(names, 'unknown')).toBe('unknown');
+	});
+});
+
 describe('getPosts', () => {
 	let blog: TestPost[];
 	let series: { id: string }[];
+	let tags: { id: string }[];
 
 	beforeEach(() => {
 		blog = [
@@ -161,8 +193,11 @@ describe('getPosts', () => {
 			post('new', '2026-02-01', { series: 'off-grid', seriesOrder: 1 }),
 		];
 		series = [{ id: 'off-grid' }];
+		tags = [{ id: 'solar' }];
 		getCollection.mockReset();
-		getCollection.mockImplementation(async (name: string) => (name === 'blog' ? blog : series));
+		getCollection.mockImplementation(
+			async (name: string) => ({ blog, series, tags })[name as 'blog' | 'series' | 'tags'],
+		);
 	});
 
 	it('本番では draft を除き、新しい順に返す', async () => {
@@ -181,6 +216,11 @@ describe('getPosts', () => {
 	it('存在しない連載を指す記事があれば失敗する(draft の記事でも)', async () => {
 		blog.push(post('typo', '2026-01-01', { draft: true, series: 'no-such', seriesOrder: 1 }));
 		await expect(getPosts(false)).rejects.toThrow('typo(series: no-such)');
+	});
+
+	it('tags.json にないタグを書いた記事があれば失敗する(draft の記事でも)', async () => {
+		blog.push(post('typo', '2026-01-01', { draft: true, tags: ['no-such'] }));
+		await expect(getPosts(false)).rejects.toThrow('typo(tags: no-such)');
 	});
 });
 

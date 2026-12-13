@@ -1,0 +1,5 @@
+[
+  { "id": "solar", "name": "ソーラー" },
+  { "id": "unused", "name": "記事のないタグ" },
+  { "id": "wiring", "name": "配線" }
+]

@@ -10,8 +10,8 @@ series: fixture-series
 seriesOrder: 2
 status: in-progress
 tags:
-  - ソーラー
-  - 配線
+  - solar
+  - wiring
 ---
 
 ## 長い URL

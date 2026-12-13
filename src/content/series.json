@@ -1,0 +1,10 @@
+[
+  {
+    "id": "sample-series",
+    "name": "サンプル連載",
+    "description": "連載の書き方の見本です。長く続くプロジェクトを、回ごとの記事にまとめます。",
+    "genre": "column",
+    "cover": "./series/sample-series.jpg",
+    "coverAlt": "「SAMPLE SERIES」と書かれた緑のグラデーションの画像"
+  }
+]
