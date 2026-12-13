@@ -16,7 +16,6 @@ const e2eFixtures = process.env.HSNSOFT_E2E_FIXTURES === '1';
 // 付けてビルドすると、すべてのページをメンテナンス画面にする(src/integrations/maintenance.ts)
 const maintenance = isMaintenanceMode(process.env[MAINTENANCE_ENV], pkg.config);
 
-// https://astro.build/config
 export default defineConfig({
 	site: 'https://hsnsoft.io',
 	// マガジンはサイトのトップ(/)に置いた。前の一覧の URL(/blog/、/magazine/)を開いた人を、トップへ移す
@@ -26,8 +25,6 @@ export default defineConfig({
 	},
 	// メンテナンス画面の E2E テスト用のビルドは、dist の下の別のフォルダに出す(tests/e2e/maintenance.spec.ts)
 	outDir: e2eFixtures ? (maintenance ? './dist/maintenance-e2e' : './dist-e2e') : './dist',
-	// imagePrivacy: 公開する画像から位置情報を取り除く(src/integrations/image-privacy.ts)
-	// maintenanceMode: メンテナンスモードのとき、すべての HTML をメンテナンス画面にする
 	integrations: [
 		mdx(),
 		// メンテナンス画面のページ(/maintenance/)は公開しないので、サイトマップに載せない

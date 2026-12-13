@@ -331,7 +331,6 @@ body.blog main {
 	}
 }
 
-/* このメディアについて */
 /* このメディアについて: 左にロゴ、右に連絡先 */
 .about-media {
 	display: flex;

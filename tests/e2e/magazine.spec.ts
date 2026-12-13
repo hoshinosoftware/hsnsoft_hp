@@ -4,12 +4,10 @@ import { expect, type Page, test } from '@playwright/test';
 // 新しい順: series-part-3, sponsored-review, series-part-2, tag-only-column, series-part-1, lonely-column(recommended)。
 // そのあとに、連載の棚を確かめるための連載 11 個の記事(2026-09-25 より前)が続く。
 // そのうち home-server-1 と printed-parts-1 は recommended
-// マガジンはサイトのトップ(/)に置く
 const MAGAZINE = '/';
 const SERIES = '/magazine/series/fixture-series/';
 const TAG_SOLAR = '/magazine/tags/solar/';
 const TAG_WIRING = '/magazine/tags/wiring/';
-/** 連載の一覧ページ */
 const SERIES_LIST = '/magazine/series/';
 /** 連載の並び順(いちばん新しく公開された回が新しい順) */
 const ALL_SERIES = [

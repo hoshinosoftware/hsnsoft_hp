@@ -155,11 +155,9 @@ export const SERIES_SHELF_LIMIT = 8;
 /** 連載の棚に並べる、連載 1 つ分の情報 */
 export type SeriesShelfItem<S, T> = {
 	series: S;
-	/** 表示する記事の数 */
 	count: number;
 	/** 最新の回(seriesOrder がいちばん大きい回) */
 	latest: T;
-	/** 第 1 回 */
 	first: T;
 };
 

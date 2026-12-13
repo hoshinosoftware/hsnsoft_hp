@@ -48,7 +48,6 @@ const ogImageURL = new URL(image.src, Astro.site);
 <title>{title}</title>
 <meta name="description" content={description} />
 
-<!-- OGP -->
 <meta property="og:type" content={type} />
 <meta property="og:site_name" content={SITE_TITLE} />
 <meta property="og:url" content={canonicalURL} />
@@ -71,7 +70,6 @@ const ogImageURL = new URL(image.src, Astro.site);
 	</>
 )}
 
-<!-- Twitter(X) -->
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
