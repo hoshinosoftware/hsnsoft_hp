@@ -2,7 +2,6 @@ import type { APIRoute } from 'astro';
 import { SITE_TITLE } from '../consts';
 import { withBase } from '../utils/url';
 
-/** Android のホーム画面などで使うアイコンを伝える Web App Manifest */
 export const GET: APIRoute = () => {
 	const manifest = {
 		name: SITE_TITLE,

@@ -5,18 +5,15 @@ import { withBase } from '../utils/url';
 interface Props {
 	title: string;
 	description: string;
-	/** og:image。省くとサイト既定の画像を使う。src はサイト内の絶対パス(base を含む) */
+	/** src はサイト内の絶対パス(base を含む) */
 	image?: { src: string; width: number; height: number; alt: string };
-	/** og:type。記事ページは article にする */
 	type?: 'website' | 'article';
-	/** 記事ページの article:* の情報。type が article のときに出す */
 	article?: { publishedTime: Date; modifiedTime?: Date; tags?: readonly string[] };
 }
 
 const { title, description, type = 'website', article } = Astro.props;
 const image = Astro.props.image ?? { ...DEFAULT_OG_IMAGE, src: withBase(DEFAULT_OG_IMAGE.path) };
 
-/** <link rel="icon"> で指定するファビコンの大きさ(public/favicon/favicon-{size}.png) */
 const FAVICON_SIZES = [16, 32, 48, 192] as const;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
@@ -25,7 +22,6 @@ const ogImageURL = new URL(image.src, Astro.site);
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<!-- ファビコン。ブラウザは表示する大きさに近い sizes のものを選ぶ -->
 {FAVICON_SIZES.map((size) => (
 	<link
 		rel="icon"

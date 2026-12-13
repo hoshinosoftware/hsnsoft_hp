@@ -12,8 +12,6 @@ import {
 } from '../../../utils/posts';
 import { withBase } from '../../../utils/url';
 
-// タグごとの一覧。URL はタグの ID(/magazine/tags/<ID>/)、画面には tags.json の表示名を出す。
-// 記事のないタグと、本番では draft の記事だけに付いたタグのページは作らない(getPosts が除く)
 export async function getStaticPaths() {
 	const posts = await getPosts();
 	const tagNames = await getTagNames();

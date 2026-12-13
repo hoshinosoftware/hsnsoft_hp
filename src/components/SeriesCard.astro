@@ -5,8 +5,6 @@ import { POST_STATUS_LABELS } from '../consts';
 import { type SeriesShelfItem, seriesPath } from '../utils/posts';
 import { withBase } from '../utils/url';
 
-// 連載の一覧ページに並べる、連載 1 つ分の行。記事のリスト(PostCard)と同じ形で、
-// 左にバナー画像、右に連載名、説明、記事数、最新の回の進み具合を置く
 interface Props {
 	item: SeriesShelfItem<CollectionEntry<'series'>, CollectionEntry<'blog'>>;
 }

@@ -8,7 +8,6 @@ import {
 } from '../consts';
 import { withBase } from '../utils/url';
 
-// 全ページ共通のフッター。ロゴ、サイトの説明、連絡先(お仕事のご依頼・お問い合わせ)、著作権表記を置く。
 // 色はロゴの文字(#565769)と帯(#214798)にそろえる
 ---
 
@@ -42,7 +41,6 @@ import { withBase } from '../utils/url';
 </footer>
 
 <style>
-	/* 画面の端まで帯を敷き、中身はヘッダーや本文と同じ幅にそろえる */
 	.site-footer {
 		margin-top: 2rem;
 		border-top: 1px solid #e5e7eb;
@@ -118,7 +116,6 @@ import { withBase } from '../utils/url';
 		letter-spacing: 0.05em;
 	}
 
-	/* 幅の狭い画面では、ロゴの下に説明と連絡先を積む */
 	@media (max-width: 30rem) {
 		.footer-inner {
 			grid-template-columns: minmax(0, 1fr);

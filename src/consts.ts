@@ -1,6 +1,4 @@
-/** サイト名(画面には出さず、<title>、OGP、RSS に使う) */
 export const SITE_TITLE = 'ホシノソフトウェア';
-/** サイトの説明。meta description と OGP に使う */
 export const SITE_DESCRIPTION =
 	'ホシノソフトウェアは、ものづくり記、製品レビュー、コラムを配信しているWEBメディアです。';
 
@@ -11,7 +9,6 @@ export const COPYRIGHT_YEAR = 2025;
 
 export const CONTACT_EMAIL = 'contact@hsnsoft.io';
 
-/** og:image の既定の画像(public/ からのパス) */
 export const DEFAULT_OG_IMAGE = {
 	path: '/ogp/hsnsoftio-ogp.png',
 	width: 1200,

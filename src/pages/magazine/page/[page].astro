@@ -7,7 +7,7 @@ import BlogList from '../../../layouts/BlogList.astro';
 import { getPosts, LATEST_LIMIT, latestPagePath, type Post } from '../../../utils/posts';
 import { withBase } from '../../../utils/url';
 
-// 新着の 2 ページ目から(/magazine/page/2/ …)。1 ページ目はトップ(/)の「新着」タブなので、ここでは作らない
+// 1 ページ目はトップ(/)の「新着」タブなので、ここでは 2 ページ目からだけを作る
 export const getStaticPaths = (async ({ paginate }) => {
 	const posts = await getPosts();
 	return paginate(posts, { pageSize: LATEST_LIMIT }).filter(

@@ -5,7 +5,6 @@ import { POST_STATUS_LABELS } from '../consts';
 import { type SeriesShelfItem, seriesPath } from '../utils/posts';
 import { withBase } from '../utils/url';
 
-// 連載の棚。連載ごとに、バナー画像、記事数、最新の回の進み具合を並べる。
 // 連載名はバナー画像に描いてあるので文字では出さず、リンクの名前は画像の代替テキストに任せる
 interface Props {
 	items: SeriesShelfItem<CollectionEntry<'series'>, CollectionEntry<'blog'>>[];

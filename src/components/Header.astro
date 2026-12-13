@@ -2,8 +2,7 @@
 import { SITE_TITLE } from '../consts';
 import { withBase } from '../utils/url';
 
-// 左上に小さなサイト名だけを置き、トップ(マガジン)へのリンクにする。
-// 区切り線などの帯は付けず、ページの中身から浮いて見えないようにする
+// 区切り線などの帯は、ページの中身から浮いて見えるので付けない
 ---
 
 <header>
@@ -15,7 +14,6 @@ import { withBase } from '../utils/url';
 </header>
 
 <style>
-	/* 位置と幅は全ページ共通 */
 	nav {
 		max-width: 44rem;
 		margin: 0 auto;

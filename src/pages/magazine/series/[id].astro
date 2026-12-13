@@ -14,8 +14,6 @@ import {
 } from '../../../utils/posts';
 import { withBase } from '../../../utils/url';
 
-// 連載の目次。再生リストのように、第 1 回から順に並べる。
-// 表示する記事が 1 本もない連載(本番で全回が draft など)のページは作らない
 export async function getStaticPaths() {
 	const posts = await getPosts();
 	const seriesList = await getCollection('series');

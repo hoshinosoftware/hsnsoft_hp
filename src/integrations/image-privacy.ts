@@ -4,7 +4,6 @@ import { fileURLToPath } from 'node:url';
 import type { AstroIntegration } from 'astro';
 import sharp from 'sharp';
 
-/** 位置情報(EXIF)を持ちうる画像の拡張子 */
 export const RASTER_IMAGE_EXTENSIONS = new Set([
 	'.jpg',
 	'.jpeg',
@@ -15,7 +14,6 @@ export const RASTER_IMAGE_EXTENSIONS = new Set([
 	'.tiff',
 ]);
 
-/** 画像への参照を探す、テキストのファイルの拡張子 */
 const TEXT_EXTENSIONS = new Set(['.html', '.xml', '.css', '.js', '.mjs', '.json', '.txt']);
 
 export async function listFiles(dir: string): Promise<string[]> {
@@ -28,17 +26,8 @@ export function isRasterImage(file: string): boolean {
 }
 
 /**
- * ビルドの後で、公開する画像から位置情報を取り除く。
- *
- * Astro は、記事の画像を変換するときは EXIF を消すが、変換に使わなかった元の画像
- * (draft の記事の画像、どのページでも使っていない画像)は、EXIF を残したまま
- * dist/_astro/ にコピーする。そこで次の 2 つを行う。
- *
- * 1. dist/_astro/ の画像のうち、どのページからも参照されていないものを消す
- *    (draft の記事の画像が公開されるのも防ぐ)
- * 2. 残った画像に EXIF などのメタデータがあれば、取り除いて書き直す
- *
- * 結果は tests/e2e/image-privacy.spec.ts で確かめる。
+ * Astro は、変換に使わなかった元の画像(draft の記事の画像など)を、EXIF を残したまま dist/_astro/ にコピーする。
+ * そのため、ビルドの後で、どのページからも参照されていない画像を消し、残った画像のメタデータを取り除く
  */
 export function imagePrivacy(): AstroIntegration {
 	return {

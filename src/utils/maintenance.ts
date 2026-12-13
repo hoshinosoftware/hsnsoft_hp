@@ -1,11 +1,6 @@
-/** メンテナンスモードを切り替える環境変数 */
 export const MAINTENANCE_ENV = 'HSNSOFT_MAINTENANCE';
 
-/**
- * メンテナンスモードでビルドするかどうか。
- * 環境変数 HSNSOFT_MAINTENANCE があればそれに従い(1 でオン、0 でオフ)、
- * なければ package.json の config.maintenance(true でオン)に従う
- */
+/** 環境変数(1 でオン、0 でオフ)は、package.json の config.maintenance より優先する */
 export function isMaintenanceMode(
 	envValue: string | undefined,
 	packageConfig: { maintenance?: unknown } | undefined,
