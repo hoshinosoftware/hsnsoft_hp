@@ -1,10 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 // サイトはルート (/) で公開する
-const pages = [
-	{ name: 'トップ', path: '/' },
-	{ name: 'ブログ一覧', path: '/blog/' },
-];
+const pages = [{ name: 'トップ', path: '/' }];
 
 for (const { name, path } of pages) {
 	test.describe(name, () => {
@@ -36,3 +33,16 @@ for (const { name, path } of pages) {
 		});
 	});
 }
+
+test.describe('メンテナンスモードでないとき', () => {
+	test('メンテナンス画面のページ(/maintenance/)は公開せず、サイトマップにも載せない', async ({
+		page,
+		request,
+	}) => {
+		expect((await request.get('/maintenance/')).status()).toBe(404);
+		const sitemap = await (await request.get('/sitemap-0.xml')).text();
+		expect(sitemap).not.toContain('/maintenance/');
+		await page.goto('/');
+		await expect(page.getByRole('heading', { name: 'Maintenance' })).toHaveCount(0);
+	});
+});

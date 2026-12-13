@@ -5,10 +5,14 @@ import { defineConfig, devices } from '@playwright/test';
 const PORT = 4331;
 /** テスト用の記事でビルドしたサイト(dist-e2e)を配信するポート */
 const FIXTURES_PORT = 4332;
+/** メンテナンスモードでビルドしたサイト(dist/maintenance-e2e)を配信するポート */
+const MAINTENANCE_PORT = 4333;
 const BASE_PATH = '/';
 
-/** 記事ページのテスト。本番の記事は増減するので、テスト用の記事(tests/fixtures/content/)で確かめる */
-const ARTICLE_SPEC = /article\.spec\.ts$/;
+/** 記事ページと一覧のテスト。本番の記事は増減するので、テスト用の記事(tests/fixtures/content/)で確かめる */
+const ARTICLE_SPEC = /(article|magazine)\.spec\.ts$/;
+/** メンテナンス画面のテスト。メンテナンスモードでビルドしたサイトで確かめる */
+const MAINTENANCE_SPEC = /maintenance\.spec\.ts$/;
 
 export default defineConfig({
 	testDir: './tests/e2e',
@@ -22,7 +26,7 @@ export default defineConfig({
 	projects: [
 		{
 			name: 'chromium',
-			testIgnore: ARTICLE_SPEC,
+			testIgnore: [ARTICLE_SPEC, MAINTENANCE_SPEC],
 			use: { ...devices['Desktop Chrome'], baseURL: `http://127.0.0.1:${PORT}${BASE_PATH}` },
 		},
 		{
@@ -31,6 +35,14 @@ export default defineConfig({
 			use: {
 				...devices['Desktop Chrome'],
 				baseURL: `http://127.0.0.1:${FIXTURES_PORT}${BASE_PATH}`,
+			},
+		},
+		{
+			name: 'maintenance',
+			testMatch: MAINTENANCE_SPEC,
+			use: {
+				...devices['Desktop Chrome'],
+				baseURL: `http://127.0.0.1:${MAINTENANCE_PORT}${BASE_PATH}`,
 			},
 		},
 	],
@@ -50,6 +62,14 @@ export default defineConfig({
 			env: { HSNSOFT_E2E_FIXTURES: '1' },
 			url: `http://127.0.0.1:${FIXTURES_PORT}${BASE_PATH}`,
 			// 古いビルドを配信し続けないように、毎回ビルドし直す
+			reuseExistingServer: false,
+			timeout: 180_000,
+		},
+		// テスト用の記事を、メンテナンスモードで dist/maintenance-e2e にビルドし、配信する(astro.config.mjs)
+		{
+			command: `pnpm astro build && pnpm preview --host 127.0.0.1 --port ${MAINTENANCE_PORT} --ignore-lock`,
+			env: { HSNSOFT_E2E_FIXTURES: '1', HSNSOFT_MAINTENANCE: '1' },
+			url: `http://127.0.0.1:${MAINTENANCE_PORT}${BASE_PATH}`,
 			reuseExistingServer: false,
 			timeout: 180_000,
 		},

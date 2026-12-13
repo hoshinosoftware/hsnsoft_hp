@@ -1,0 +1,152 @@
+---
+import { Font } from 'astro:assets';
+import { CONTACT_EMAIL, COPYRIGHT_HOLDER, COPYRIGHT_YEAR, SITE_TITLE } from '../consts';
+import { withBase } from '../utils/url';
+
+// メンテナンス画面。メンテナンスモードでビルドすると、すべてのページの HTML がこの画面になる
+// (src/integrations/maintenance.ts)。前の Coming Soon のページ(dd00caa)の見た目を元にしている。
+// すべての URL で同じ HTML を使うので、canonical や og:url は置かない
+const title = `メンテナンス中 | ${SITE_TITLE}`;
+const description = `${SITE_TITLE}は、ただいまメンテナンス中です。`;
+---
+
+<!doctype html>
+<html lang="ja">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<link rel="icon" type="image/png" sizes="32x32" href={withBase('/favicon/favicon-32.png')} />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<Font cssVariable="--font-biz-udgothic" preload />
+	</head>
+	<body class="maintenance">
+		<p class="site-name">{SITE_TITLE}</p>
+		<main>
+			<h1 lang="en">Maintenance</h1>
+			<div class="leads">
+				<p class="lead">
+					ただいま、サイトの<strong>メンテナンス</strong>
+					を行っています。しばらくしてから、もう一度お越しください。
+				</p>
+				<p class="lead" lang="en">
+					We are currently performing <strong>maintenance</strong>. Please check back soon.
+				</p>
+			</div>
+			<p class="contact">
+				<span class="contact-label">お仕事のご依頼・お問い合わせ</span>
+				<a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+			</p>
+		</main>
+		<footer>
+			<small>
+				© {COPYRIGHT_YEAR} {COPYRIGHT_HOLDER}
+			</small>
+		</footer>
+	</body>
+</html>
+
+<style>
+	:global(body.maintenance) {
+		display: flex;
+		flex-direction: column;
+		min-height: 100vh;
+		min-height: 100dvh;
+		margin: 0;
+		color: #fff;
+		font-family: var(--font-biz-udgothic);
+		background: linear-gradient(135deg, #1e1b4b, #4c1d95, #9d174d, #0e7490);
+		background-size: 400% 400%;
+		animation: gradient-shift 18s ease infinite;
+	}
+
+	.site-name {
+		margin: 0;
+		padding: 1.5rem;
+		color: rgb(255 255 255 / 85%);
+		font-size: 0.875rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+	}
+
+	main {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 2rem;
+		align-items: center;
+		justify-content: center;
+		padding: 2rem 1.5rem;
+	}
+
+	h1 {
+		margin: 0;
+		font-size: clamp(2.25rem, 9vw, 5.5rem);
+		font-weight: 400;
+		letter-spacing: 0.12em;
+		text-align: center;
+		text-shadow: 0 0 40px rgb(255 255 255 / 35%);
+		overflow-wrap: anywhere;
+	}
+
+	.leads {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+
+	.lead {
+		max-width: 40rem;
+		margin: 0;
+		color: rgb(255 255 255 / 85%);
+		font-size: clamp(0.9375rem, 2.2vw, 1.125rem);
+		line-height: 2;
+		text-align: center;
+		/* 日本語は文節で折り返し、行の長さをそろえる */
+		word-break: auto-phrase;
+		text-wrap: balance;
+	}
+
+	.contact {
+		margin: 0;
+		line-height: 1.8;
+		color: rgb(255 255 255 / 75%);
+		font-size: 0.875rem;
+		text-align: center;
+	}
+
+	.contact-label {
+		display: block;
+	}
+
+	.contact a {
+		color: #fff;
+		text-underline-offset: 0.2em;
+	}
+
+	footer {
+		padding: 1.5rem;
+		color: rgb(255 255 255 / 70%);
+		font-size: 0.75rem;
+		letter-spacing: 0.05em;
+		text-align: center;
+	}
+
+	@keyframes gradient-shift {
+		0% {
+			background-position: 0% 50%;
+		}
+		50% {
+			background-position: 100% 50%;
+		}
+		100% {
+			background-position: 0% 50%;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		:global(body.maintenance) {
+			animation: none;
+		}
+	}
+</style>

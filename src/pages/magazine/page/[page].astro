@@ -1,0 +1,46 @@
+---
+import type { GetStaticPaths, Page } from 'astro';
+import Pagination from '../../../components/Pagination.astro';
+import PostCard from '../../../components/PostCard.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../../../consts';
+import BlogList from '../../../layouts/BlogList.astro';
+import { getPosts, LATEST_LIMIT, latestPagePath, type Post } from '../../../utils/posts';
+import { withBase } from '../../../utils/url';
+
+// 新着の 2 ページ目から(/magazine/page/2/ …)。1 ページ目はトップ(/)の「新着」タブなので、ここでは作らない
+export const getStaticPaths = (async ({ paginate }) => {
+	const posts = await getPosts();
+	return paginate(posts, { pageSize: LATEST_LIMIT }).filter(
+		({ props }) => props.page.currentPage > 1,
+	);
+}) satisfies GetStaticPaths;
+
+interface Props {
+	page: Page<Post>;
+}
+
+const { page } = Astro.props;
+const title = `新着の記事(${page.currentPage} ページ目)`;
+---
+
+<BlogList title={`${title} | ${SITE_TITLE}`} description={SITE_DESCRIPTION}>
+	<!-- 何ページ目かはページ送りで分かるので、見出しは読み上げ用にだけ置き、画面には出さない -->
+	<h1 class="visually-hidden">{title}</h1>
+	<p class="section-label" aria-hidden="true">
+		新着
+	</p>
+	<div class="post-list">
+		{page.data.map((post) => (
+			<PostCard post={post} headingLevel={2} />
+		))}
+	</div>
+	<Pagination
+		current={page.currentPage}
+		last={page.lastPage}
+		pathFor={latestPagePath}
+		label="新着のページ"
+	/>
+	<p class="back-link">
+		<a href={withBase('/')}>← トップへ</a>
+	</p>
+</BlogList>

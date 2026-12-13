@@ -8,6 +8,7 @@ import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
 import PostBadges from '../components/PostBadges.astro';
 import RelatedPosts from '../components/RelatedPosts.astro';
+import { postPath, seriesPath, tagPath } from '../utils/posts';
 import { withBase } from '../utils/url';
 import '../styles/blog.css';
 
@@ -61,7 +62,9 @@ const ogImage = await getImage({
 					/>
 					{series && (
 						<p class="post-series">
-							連載「{series.data.name}」第 {post.data.seriesOrder} 回
+							<a href={withBase(seriesPath(series.id))}>
+								連載「{series.data.name}」第 {post.data.seriesOrder} 回
+							</a>
 						</p>
 					)}
 					<PostBadges {...post.data} />
@@ -81,7 +84,9 @@ const ogImage = await getImage({
 					{tags.length > 0 && (
 						<ul class="post-tags" aria-label="タグ">
 							{tags.map((tag) => (
-								<li>#{tag}</li>
+								<li>
+									<a href={withBase(tagPath(tag))}>#{tag}</a>
+								</li>
 							))}
 						</ul>
 					)}
@@ -93,13 +98,13 @@ const ogImage = await getImage({
 			{series && (prev || next) && (
 				<nav class="series-nav" aria-label={`連載「${series.data.name}」`}>
 					{prev && (
-						<a class="series-prev" href={withBase(`/blog/${prev.id}/`)} rel="prev">
+						<a class="series-prev" href={withBase(postPath(prev.id))} rel="prev">
 							<span class="series-nav-label">← 前の回</span>
 							{prev.data.title}
 						</a>
 					)}
 					{next && (
-						<a class="series-next" href={withBase(`/blog/${next.id}/`)} rel="next">
+						<a class="series-next" href={withBase(postPath(next.id))} rel="next">
 							<span class="series-nav-label">次の回 →</span>
 							{next.data.title}
 						</a>
@@ -109,7 +114,7 @@ const ogImage = await getImage({
 			<AboutMedia />
 			<RelatedPosts posts={related} />
 			<p class="back-link">
-				<a href={withBase('/blog/')}>← ブログ一覧へ</a>
+				<a href={withBase('/')}>← トップへ</a>
 			</p>
 		</main>
 		<Footer />

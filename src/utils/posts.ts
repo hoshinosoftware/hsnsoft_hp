@@ -110,3 +110,128 @@ export async function getPosts(includeDrafts: boolean = import.meta.env.DEV): Pr
 	assertSeriesExist(all, new Set(series.map((s) => s.id)));
 	return sortByNewest(all.filter((post) => isVisible(post, includeDrafts)));
 }
+
+/** ピックアップと連載の棚の計算に使う、記事の最低限の形 */
+type MagazinePostLike = PostLike & {
+	data: { recommended: boolean; status?: string };
+};
+
+/** 「ピックアップ」タブの記事(recommended: true の記事)を、新しい順に返す */
+export function getRecommendedPosts<T extends MagazinePostLike>(posts: readonly T[]): T[] {
+	return sortByNewest(posts.filter((post) => post.data.recommended));
+}
+
+/**
+ * 新着の 1 ページの記事の数。トップの「新着」タブが 1 ページ目で、
+ * 2 ページ目からは /magazine/page/<番号>/ に、同じ数ずつ出す
+ */
+export const LATEST_LIMIT = 10;
+
+/** トップの連載の棚に出す連載の最大の数(広い画面で 4 列 × 2 段)。超えるときは、連載の一覧ページへのリンクを置く */
+export const SERIES_SHELF_LIMIT = 8;
+
+/** 連載の棚に並べる、連載 1 つ分の情報 */
+export type SeriesShelfItem<S, T> = {
+	series: S;
+	/** 表示する記事の数 */
+	count: number;
+	/** 最新の回(seriesOrder がいちばん大きい回) */
+	latest: T;
+	/** 第 1 回 */
+	first: T;
+};
+
+/**
+ * 連載の棚を作る。表示する記事が 1 本もない連載は出さない。
+ * 並び順は、いちばん新しく公開された回が新しい連載から。
+ */
+export function getSeriesShelf<S extends { id: string }, T extends MagazinePostLike>(
+	posts: readonly T[],
+	seriesList: readonly S[],
+): SeriesShelfItem<S, T>[] {
+	return seriesList
+		.flatMap((series) => {
+			const list = getSeriesPosts(posts, series.id);
+			if (list.length === 0) return [];
+			const newestPubDate = Math.max(...list.map((p) => p.data.pubDate.valueOf()));
+			return [
+				{
+					series,
+					count: list.length,
+					latest: list[list.length - 1],
+					first: list[0],
+					newestPubDate,
+				},
+			];
+		})
+		.sort((a, b) => b.newestPubDate - a.newestPubDate || a.series.id.localeCompare(b.series.id))
+		.map(({ series, count, latest, first }) => ({ series, count, latest, first }));
+}
+
+/** 記事に付いているタグを、重複なしで、名前の順に返す */
+export function getAllTags(posts: readonly RelatedPostLike[]): string[] {
+	return [...new Set(posts.flatMap((post) => post.data.tags))].sort((a, b) => a.localeCompare(b));
+}
+
+/** タグの付いた記事を、新しい順に返す */
+export function getTagPosts<T extends RelatedPostLike>(posts: readonly T[], tag: string): T[] {
+	return sortByNewest(posts.filter((post) => post.data.tags.includes(tag)));
+}
+
+/** 記事、連載の目次、タグの一覧の URL の土台(base は付けない)。マガジンのトップはサイトのトップ(/)に置く */
+export const MAGAZINE_PATH = '/magazine/';
+
+/** 記事のページの URL(base は付けない) */
+export function postPath(postId: string): string {
+	return `${MAGAZINE_PATH}${postId}/`;
+}
+
+/** タグの一覧ページの URL(base は付けない) */
+export function tagPath(tag: string): string {
+	return `${MAGAZINE_PATH}tags/${encodeURIComponent(tag)}/`;
+}
+
+/** 連載の目次ページの URL(base は付けない) */
+export function seriesPath(seriesId: string): string {
+	return `${MAGAZINE_PATH}series/${seriesId}/`;
+}
+
+/**
+ * 新着のページの URL(base は付けない)。1 ページ目はトップ(/)、2 ページ目からは /magazine/page/<番号>/。
+ * Astro の paginate() が作る URL は末尾に / が付かないので、サイトのほかの URL とそろえるためにここで作る
+ */
+export function latestPagePath(pageNumber: number): string {
+	return pageNumber <= 1 ? '/' : `${MAGAZINE_PATH}page/${pageNumber}/`;
+}
+
+/**
+ * ページ送りに並べるページ番号。最初と最後のページ、今のページとその前後 1 ページを出し、
+ * 間が空くところは '…' にする。例: 今が 5 ページ目で全 9 ページなら [1, '…', 4, 5, 6, '…', 9]
+ */
+export function paginationItems(current: number, last: number): (number | '…')[] {
+	const pages = [...new Set([1, current - 1, current, current + 1, last])]
+		.filter((n) => n >= 1 && n <= last)
+		.sort((a, b) => a - b);
+	return pages.flatMap((n, i) => {
+		const prev = pages[i - 1];
+		if (prev === undefined || n - prev === 1) return [n];
+		// 1 つだけ飛ぶときは '…' にせず、その番号を出す
+		return n - prev === 2 ? [n - 1, n] : ['…', n];
+	});
+}
+
+/** 連載の一覧ページの URL(base は付けない) */
+export const SERIES_LIST_PATH = `${MAGAZINE_PATH}series/`;
+
+/**
+ * 連載をジャンルごとに分ける。ジャンルは genres の順に並べ、連載のないジャンルは除く。
+ * 同じジャンルの中は、items の順(getSeriesShelf の順: 新しく公開された回がある連載から)のまま
+ */
+export function groupSeriesByGenre<I extends { series: { data: { genre: string } } }>(
+	items: I[],
+	genres: readonly I['series']['data']['genre'][],
+): { genre: I['series']['data']['genre']; items: I[] }[] {
+	return genres
+		.map((genre) => ({ genre, items: items.filter((item) => item.series.data.genre === genre) }))
+		.filter((group) => group.items.length > 0);
+}

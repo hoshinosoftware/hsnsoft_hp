@@ -28,12 +28,20 @@ export const POST_KIND_LABELS = {
 	column: 'コラム',
 } as const;
 
+/** 連載のジャンルの表示名(並び順は src/content.config.ts の SERIES_GENRES) */
+export const SERIES_GENRE_LABELS = {
+	internet: 'インターネット',
+	pc: 'PC',
+	network: 'ネットワーク',
+	'off-grid': 'オフグリッド',
+	column: 'コラム',
+	pr: 'PR',
+	review: 'レビュー',
+} as const;
+
 /** 制作記の進み具合の表示名 */
 export const POST_STATUS_LABELS = {
 	planning: '計画中',
 	'in-progress': '進行中',
 	done: '完成',
 } as const;
-
-/** 記事の末尾の「このメディアについて」に出す運営者 */
-export const PUBLISHER_NAME = 'ホシノソフトウェア';

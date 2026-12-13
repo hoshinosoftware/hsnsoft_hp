@@ -1,7 +1,7 @@
 import rss from '@astrojs/rss';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import { withBase } from '../utils/url';
-import { getPosts } from '../utils/posts';
+import { getPosts, postPath } from '../utils/posts';
 
 export async function GET(context) {
 	const posts = await getPosts();
@@ -14,7 +14,7 @@ export async function GET(context) {
 			description: post.data.description,
 			pubDate: post.data.pubDate,
 			categories: post.data.tags,
-			link: withBase(`/blog/${post.id}/`),
+			link: withBase(postPath(post.id)),
 		})),
 	});
 }

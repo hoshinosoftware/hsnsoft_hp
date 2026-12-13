@@ -1,15 +1,133 @@
 ---
-import { COPYRIGHT_HOLDER, COPYRIGHT_YEAR } from '../consts';
+import {
+	CONTACT_EMAIL,
+	COPYRIGHT_HOLDER,
+	COPYRIGHT_YEAR,
+	SITE_DESCRIPTION,
+	SITE_TITLE,
+} from '../consts';
+import { withBase } from '../utils/url';
+
+// 全ページ共通のフッター。ロゴ、サイトの説明、連絡先(お仕事のご依頼・お問い合わせ)、著作権表記を置く。
+// 色はロゴの文字(#565769)と帯(#214798)にそろえる
 ---
 
-<footer>
+<footer class="site-footer">
+	<div class="footer-inner">
+		<a class="footer-logo" href={withBase('/')}>
+			<img
+				src={withBase('/logo/hsnsoftio-logo.svg')}
+				alt={SITE_TITLE}
+				width="612"
+				height="492"
+				loading="lazy"
+				decoding="async"
+			/>
+		</a>
+		<div class="footer-info">
+			<p class="footer-about">{SITE_DESCRIPTION}</p>
+			<div id="contact" class="footer-contact">
+				<p class="footer-contact-label">お仕事のご依頼・お問い合わせ</p>
+				<a class="footer-contact-mail" href={`mailto:${CONTACT_EMAIL}`}>
+					{CONTACT_EMAIL}
+				</a>
+			</div>
+		</div>
+	</div>
 	<p class="copyright">
-		&copy; {COPYRIGHT_YEAR} {COPYRIGHT_HOLDER}
+		<small>
+			&copy; {COPYRIGHT_YEAR} {COPYRIGHT_HOLDER}
+		</small>
 	</p>
 </footer>
 
 <style>
+	/* 画面の端まで帯を敷き、中身はヘッダーや本文と同じ幅にそろえる */
+	.site-footer {
+		margin-top: 2rem;
+		border-top: 1px solid #e5e7eb;
+		background: #f4f4f7;
+		color: #565769;
+		font-size: 0.8125rem;
+		line-height: 1.7;
+	}
+
+	.footer-inner {
+		display: grid;
+		grid-template-columns: 5.5rem minmax(0, 1fr);
+		gap: 1.5rem;
+		align-items: center;
+		max-width: 44rem;
+		margin: 0 auto;
+		padding: 2rem 1.5rem 1.5rem;
+		box-sizing: border-box;
+	}
+
+	.footer-logo {
+		display: block;
+	}
+
+	.footer-logo img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
 	p {
 		margin: 0;
+	}
+
+	.footer-about {
+		color: #6b7280;
+	}
+
+	.footer-contact {
+		margin-top: 0.75rem;
+	}
+
+	.footer-contact-label {
+		color: #565769;
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.05em;
+	}
+
+	.footer-contact-mail {
+		color: #214798;
+		font-size: 0.9375rem;
+		font-weight: 700;
+		letter-spacing: 0.02em;
+		text-decoration: none;
+		overflow-wrap: anywhere;
+	}
+
+	.footer-contact-mail:hover,
+	.footer-contact-mail:focus-visible {
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	.copyright {
+		max-width: 44rem;
+		margin: 0 auto;
+		padding: 0.75rem 1.5rem 1.25rem;
+		box-sizing: border-box;
+		border-top: 1px solid #e5e7eb;
+		color: #8b8d9b;
+		font-size: 0.75rem;
+		letter-spacing: 0.05em;
+	}
+
+	/* 幅の狭い画面では、ロゴの下に説明と連絡先を積む */
+	@media (max-width: 30rem) {
+		.footer-inner {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 1rem;
+			justify-items: start;
+		}
+
+		.footer-logo {
+			width: 4.5rem;
+		}
 	}
 </style>

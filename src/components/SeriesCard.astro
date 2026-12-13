@@ -1,0 +1,37 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { POST_STATUS_LABELS } from '../consts';
+import { type SeriesShelfItem, seriesPath } from '../utils/posts';
+import { withBase } from '../utils/url';
+
+// 連載の一覧ページに並べる、連載 1 つ分の行。記事のリスト(PostCard)と同じ形で、
+// 左にバナー画像、右に連載名、説明、記事数、最新の回の進み具合を置く
+interface Props {
+	item: SeriesShelfItem<CollectionEntry<'series'>, CollectionEntry<'blog'>>;
+}
+
+const { series, count, latest } = Astro.props.item;
+---
+
+<article class="post-card series-card">
+	<a href={withBase(seriesPath(series.id))}>
+		<Image
+			class="post-card-thumb"
+			src={series.data.cover}
+			alt={series.data.coverAlt}
+			widths={[240, 480]}
+			sizes="(min-width: 44rem) 10rem, 22vw"
+		/>
+		<div class="post-card-body">
+			<h3 class="post-card-title">{series.data.name}</h3>
+			<p class="post-card-lead">{series.data.description}</p>
+			<p class="series-meta">
+				<span class="series-count">全 {count} 回</span>
+				{latest.data.status && (
+					<span class="series-status">{POST_STATUS_LABELS[latest.data.status]}</span>
+				)}
+			</p>
+		</div>
+	</a>
+</article>

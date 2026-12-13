@@ -7,6 +7,9 @@
   "engines": {
     "node": ">=22.23.4"
   },
+  "config": {
+    "maintenance": false
+  },
   "scripts": {
     "dev": "astro dev --host 0.0.0.0",
     "build": "astro build && node scripts/security-txt.mjs",

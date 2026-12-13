@@ -1,13 +1,13 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // テスト用の記事(tests/fixtures/content/)でビルドしたサイトを使う(playwright.config.ts の article)
-const SERIES_1 = '/blog/series-part-1/';
-const SERIES_2 = '/blog/series-part-2/';
-const SERIES_3 = '/blog/series-part-3/';
-const SPONSORED = '/blog/sponsored-review/';
-const LONELY = '/blog/lonely-column/';
+const SERIES_1 = '/magazine/series-part-1/';
+const SERIES_2 = '/magazine/series-part-2/';
+const SERIES_3 = '/magazine/series-part-3/';
+const SPONSORED = '/magazine/sponsored-review/';
+const LONELY = '/magazine/lonely-column/';
 
-const ALL_POSTS = [SERIES_1, SERIES_2, SERIES_3, SPONSORED, '/blog/tag-only-column/', LONELY];
+const ALL_POSTS = [SERIES_1, SERIES_2, SERIES_3, SPONSORED, '/magazine/tag-only-column/', LONELY];
 
 async function meta(page: Page, property: string) {
 	return page.locator(`meta[property="${property}"]`).getAttribute('content');
@@ -136,18 +136,33 @@ test.describe('PR の表示', () => {
 });
 
 test.describe('このメディアについて', () => {
-	test('本文のあとに、運営者とトップの連絡先へのリンクを置く', async ({ page }) => {
+	test('本文のあとに、ロゴと連絡先だけを置く', async ({ page }) => {
 		await page.goto(SERIES_1);
 		const about = page.getByRole('complementary', { name: 'このメディアについて' });
 		await expect(about).toBeVisible();
-		await expect(about).toContainText('運営');
-		await expect(about).toContainText('ホシノソフトウェア');
-		await expect(about.locator('p')).toHaveText(
-			'ホシノソフトウェアは、ものづくり記、製品レビュー、コラムを配信しているWEBメディアです。',
-		);
+		// 見出しは読み上げ用にだけ置き、紹介文や運営者は出さない
+		const heading = about.getByRole('heading', { level: 2 });
+		await expect(heading).toHaveClass(/visually-hidden/);
+		await expect(about.locator('p')).toHaveText(['お仕事のご依頼・お問い合わせ']);
+		await expect(about).not.toContainText('運営');
+		await expect(about).not.toContainText('WEBメディアです');
+		const logo = about.locator('img.about-media-logo');
+		await expect(logo).toHaveAttribute('src', '/logo/hsnsoftio-logo.svg');
+		await expect(logo).toHaveAttribute('alt', 'ホシノソフトウェア');
+		expect(
+			await logo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0),
+		).toBe(true);
 
+		// 連絡先は、トップのページではなく、メールアドレスに直接つなぐ
 		const link = about.getByRole('link');
-		await expect(link).toHaveAttribute('href', '/#contact');
+		await expect(link).toHaveAttribute('href', 'mailto:contact@hsnsoft.io');
+		await expect(link).toHaveText('contact@hsnsoft.io');
+		await expect(about).toContainText('お仕事のご依頼・お問い合わせ');
+
+		// ロゴは、連絡先の左にある
+		const logoBox = (await logo.boundingBox())!;
+		const contactBox = (await about.locator('.about-media-contact').boundingBox())!;
+		expect(logoBox.x + logoBox.width).toBeLessThanOrEqual(contactBox.x);
 
 		// 本文より後ろにある
 		const isAfterProse = await page.evaluate(() => {
@@ -162,11 +177,9 @@ test.describe('このメディアについて', () => {
 		expect(isAfterProse).toBe(true);
 	});
 
-	test('連絡先のリンクを開くと、トップの連絡先に移る', async ({ page }) => {
+	test('記事のページのフッターにも、連絡先のメールアドレスがある', async ({ page }) => {
 		await page.goto(SERIES_1);
-		await page.locator('.about-media a').click();
-		await expect(page).toHaveURL(/\/#contact$/);
-		await expect(page.locator('#contact a[href^="mailto:"]')).toBeInViewport();
+		await expect(page.locator('body > footer a[href="mailto:contact@hsnsoft.io"]')).toBeVisible();
 	});
 
 	test('筆者の名前を出さない', async ({ page }) => {
@@ -230,7 +243,7 @@ test.describe('OGP', () => {
 	});
 
 	test('記事でないページには、article の情報を出さない', async ({ page }) => {
-		await page.goto('/blog/');
+		await page.goto('/');
 		expect(await meta(page, 'og:type')).toBe('website');
 		await expect(page.locator('meta[property^="article:"]')).toHaveCount(0);
 	});

@@ -1,0 +1,40 @@
+---
+import PostCard from '../../../components/PostCard.astro';
+import { SITE_TITLE } from '../../../consts';
+import BlogList from '../../../layouts/BlogList.astro';
+import { getAllTags, getPosts, getTagPosts, type Post } from '../../../utils/posts';
+import { withBase } from '../../../utils/url';
+
+// タグごとの一覧。本番では draft の記事だけに付いたタグのページは作らない(getPosts が除く)
+export async function getStaticPaths() {
+	const posts = await getPosts();
+	return getAllTags(posts).map((tag) => ({
+		params: { tag },
+		props: { tag, posts: getTagPosts(posts, tag) },
+	}));
+}
+
+interface Props {
+	tag: string;
+	posts: Post[];
+}
+
+const { tag, posts } = Astro.props;
+---
+
+<BlogList
+	title={`#${tag} の記事 | ${SITE_TITLE}`}
+	description={`タグ「${tag}」の付いた記事の一覧です。`}
+>
+	<p class="section-label">タグ</p>
+	<h1 class="blog-title">#{tag}</h1>
+	<p class="tag-count">{posts.length} 件の記事</p>
+	<div class="post-list">
+		{posts.map((post) => (
+			<PostCard post={post} headingLevel={2} />
+		))}
+	</div>
+	<p class="back-link">
+		<a href={withBase('/')}>← トップへ</a>
+	</p>
+</BlogList>
