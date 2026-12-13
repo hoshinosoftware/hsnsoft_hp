@@ -35,7 +35,7 @@ test.describe('マガジンのトップ(表紙)', () => {
 		expect(featuredWidth).toBeGreaterThan(cardWidth);
 	});
 
-	test('連載の棚: カバー画像、連載名、記事数、最新の回の進み具合を出し、目次へリンクする', async ({
+	test('連載の棚: バナー画像、記事数、最新の回の進み具合を出し(連載名は文字で出さない)、目次へリンクする', async ({
 		page,
 	}) => {
 		await page.goto(MAGAZINE);
@@ -44,8 +44,12 @@ test.describe('マガジンのトップ(表紙)', () => {
 		await expect(items).toHaveCount(12);
 		const item = items.first();
 		await expect(item.locator('a')).toHaveAttribute('href', SERIES);
-		await expect(item.locator('img')).toHaveAttribute('alt', 'テスト用の連載のカバー画像');
-		await expect(item.locator('.series-name')).toHaveText('テスト連載');
+		await expect(item.locator('img')).toHaveAttribute('alt', '「テスト連載」と書かれたバナー画像');
+		// 連載名は文字では出さず、バナー画像の代替テキストがリンクの名前になる
+		await expect(item.locator('.series-name')).toHaveCount(0);
+		await expect(
+			shelf.getByRole('link', { name: '「テスト連載」と書かれたバナー画像' }),
+		).toHaveAttribute('href', SERIES);
 		await expect(item.locator('.series-count')).toHaveText('全 3 回');
 		// 最新の回(第 3 回)の status は done
 		await expect(item.locator('.series-status')).toHaveText('完成');
@@ -58,7 +62,7 @@ test.describe('マガジンのトップ(表紙)', () => {
 		await expect(byHref('lens-review').locator('.series-status')).toHaveCount(0);
 		for (const li of await items.all()) {
 			await expect(li.locator('img')).toHaveCount(1);
-			await expect(li.locator('.series-name')).not.toBeEmpty();
+			await expect(li.locator('img')).toHaveAttribute('alt', /連載/);
 			await expect(li.locator('.series-count')).toHaveText(/^全 \d+ 回$/);
 		}
 	});
@@ -167,7 +171,7 @@ test.describe('連載の目次', () => {
 		await expect(page.locator('.series-description')).toHaveText('E2E テスト用の連載です。');
 		await expect(page.locator('.series-header img')).toHaveAttribute(
 			'alt',
-			'テスト用の連載のカバー画像',
+			'「テスト連載」と書かれたバナー画像',
 		);
 		const toc = page.getByRole('list', { name: '目次' });
 		expect(await hrefs(page, '.series-toc a')).toEqual([

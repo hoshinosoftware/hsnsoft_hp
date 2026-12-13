@@ -544,20 +544,11 @@ body.blog main {
 	list-style: none;
 }
 
-.series-name {
-	display: block;
-	margin-top: 0.375rem;
-	font-size: 0.875rem;
-	font-weight: 700;
-	line-height: 1.5;
-	transition: color 0.15s;
-}
-
 .series-meta {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.25rem 0.5rem;
-	margin-top: 0.125rem;
+	margin-top: 0.375rem;
 	color: var(--blog-muted);
 	font-size: 0.75rem;
 	line-height: 1.6;
@@ -568,6 +559,18 @@ body.blog main {
 	border: 1px solid var(--blog-border);
 	border-radius: 4px;
 	font-size: 0.75rem;
+}
+
+/* 連載名はバナーに描いてあるので、選んだことはバナーの枠で示す */
+.series-cover {
+	transition: outline-color 0.15s;
+	outline: 2px solid transparent;
+	outline-offset: 2px;
+}
+
+.series-shelf a:hover .series-cover,
+.series-shelf a:focus-visible .series-cover {
+	outline-color: var(--blog-accent);
 }
 
 @media (min-width: 40rem) {
@@ -645,8 +648,6 @@ body.blog main {
 
 .magazine-featured a:hover .featured-title,
 .magazine-featured a:focus-visible .featured-title,
-.series-shelf a:hover .series-name,
-.series-shelf a:focus-visible .series-name,
 .post-card a:hover .post-card-title,
 .post-card a:focus-visible .post-card-title,
 .series-toc a:hover .series-toc-title,
@@ -753,7 +754,6 @@ body.blog main {
 
 .featured-title,
 .featured-lead,
-.series-name,
 .post-card-title,
 .post-card-lead,
 .series-toc-title,

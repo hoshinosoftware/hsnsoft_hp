@@ -28,10 +28,16 @@ const series = defineCollection({
 			name: z.string(),
 			/** 連載の説明 */
 			description: z.string(),
-			/** カバー画像(index.md からの相対パス) */
+			/**
+			 * バナー画像(index.md からの相対パス)。連載の棚と目次の先頭に出す。
+			 * 16:9 で用意する(棚では 16:9 に切り抜いて表示する)
+			 */
 			cover: image(),
-			/** カバー画像の代替テキスト */
-			coverAlt: z.string(),
+			/**
+			 * バナー画像の代替テキスト。連載の棚では連載名を文字で出さないので、
+			 * バナーに描いた連載名を必ず含める
+			 */
+			coverAlt: z.string().min(1),
 		}),
 });
 
