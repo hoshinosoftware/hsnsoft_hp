@@ -1,7 +1,8 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // テスト用の記事(tests/fixtures/content/)でビルドしたサイトを使う(playwright.config.ts の article)。
-// 新しい順: series-part-3, sponsored-review, series-part-2, tag-only-column(featured), series-part-1, lonely-column
+// 新しい順: series-part-3, sponsored-review, series-part-2, tag-only-column(featured), series-part-1, lonely-column。
+// そのあとに、連載の棚を確かめるための連載 11 個の記事(2026-09-25 より前)が続く
 const MAGAZINE = '/magazine/';
 const SERIES = '/magazine/series/fixture-series/';
 const TAG_SOLAR = `/magazine/tags/${encodeURIComponent('ソーラー')}/`;
@@ -40,7 +41,7 @@ test.describe('マガジンのトップ(表紙)', () => {
 		await page.goto(MAGAZINE);
 		const shelf = page.getByRole('region', { name: '連載' });
 		const items = shelf.locator('li');
-		await expect(items).toHaveCount(1);
+		await expect(items).toHaveCount(12);
 		const item = items.first();
 		await expect(item.locator('a')).toHaveAttribute('href', SERIES);
 		await expect(item.locator('img')).toHaveAttribute('alt', 'テスト用の連載のカバー画像');
@@ -48,6 +49,38 @@ test.describe('マガジンのトップ(表紙)', () => {
 		await expect(item.locator('.series-count')).toHaveText('全 3 回');
 		// 最新の回(第 3 回)の status は done
 		await expect(item.locator('.series-status')).toHaveText('完成');
+
+		// 進み具合は、最新の回の status。レビューの連載のように status がなければ出さない
+		const byHref = (id: string) => shelf.locator(`li:has(a[href="/magazine/series/${id}/"])`);
+		await expect(byHref('balcony-garden').locator('.series-status')).toHaveText('計画中');
+		await expect(byHref('off-grid-cabin').locator('.series-count')).toHaveText('全 5 回');
+		await expect(byHref('off-grid-cabin').locator('.series-status')).toHaveText('進行中');
+		await expect(byHref('lens-review').locator('.series-status')).toHaveCount(0);
+		for (const li of await items.all()) {
+			await expect(li.locator('img')).toHaveCount(1);
+			await expect(li.locator('.series-name')).not.toBeEmpty();
+			await expect(li.locator('.series-count')).toHaveText(/^全 \d+ 回$/);
+		}
+	});
+
+	test('連載の棚は、いちばん新しく公開された回が新しい連載から並べる', async ({ page }) => {
+		await page.goto(MAGAZINE);
+		expect(await hrefs(page, '.series-shelf a')).toEqual(
+			[
+				'fixture-series', // 2026-11-20
+				'bicycle-restore', // 2026-09-25
+				'off-grid-cabin', // 2026-09-20
+				'handwired-keyboard', // 2026-09-10
+				'balcony-garden', // 2026-09-01
+				'lens-review', // 2026-08-25
+				'smart-home-wiring', // 2026-08-05
+				'tool-essays', // 2026-07-15
+				'coffee-tools', // 2026-03-20
+				'very-long-series', // 2026-02-15
+				'home-server', // 2026-01-15
+				'printed-parts', // 2025-09-15
+			].map((id) => `/magazine/series/${id}/`),
+		);
 	});
 
 	test('新着のリスト: 特集以外の記事を新しい順に、カバー画像、種類、タイトル、リード文、公開日つきで出す', async ({
@@ -55,7 +88,10 @@ test.describe('マガジンのトップ(表紙)', () => {
 	}) => {
 		await page.goto(MAGAZINE);
 		const latest = page.getByRole('region', { name: '新着' });
-		expect(await hrefs(page, '.magazine-latest .post-card a')).toEqual([
+		const latestHrefs = await hrefs(page, '.magazine-latest .post-card a');
+		// テスト用の記事 36 本のうち、特集の 1 本を除く
+		expect(latestHrefs).toHaveLength(35);
+		expect(latestHrefs.slice(0, 5)).toEqual([
 			'/magazine/series-part-3/',
 			'/magazine/sponsored-review/',
 			'/magazine/series-part-2/',
