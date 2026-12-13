@@ -19,6 +19,21 @@ hoshinosoftware のブログ兼ポートフォリオサイトです。[Astro](ht
 2. ボット(Claude Code)が `feat/番号-名前` のブランチで作業し、`pnpm verify` を通してから、`Closes #番号` を書いた PR を作る
 3. 人間が PR をレビューしてマージする
 
+## メンテナンスモード
+
+サイトを止めて作業するときは、メンテナンスモードでビルドします。トップ、記事、連載、タグ、404 など、すべてのページがメンテナンス画面になります(RSS や robots.txt など、HTML でないファイルはそのまま残ります)。
+
+- 本番: `package.json` の `config.maintenance` を `true` にして main に入れると、次のデプロイからメンテナンス画面になります。戻すときは `false` にします
+- 手元: `HSNSOFT_MAINTENANCE=1 pnpm build` でメンテナンスモード、`HSNSOFT_MAINTENANCE=0` で通常のビルドになります(環境変数は `package.json` より優先します)
+
+```json
+"config": {
+  "maintenance": true
+}
+```
+
+メンテナンス画面は `src/pages/maintenance.astro` です。通常のビルドでは公開しません。
+
 ## 記事の書き方
 
 記事は `src/content/blog/`、連載は `src/content/series/` に置きます。見本として、下書きの記事 `src/content/blog/sample-build-log/` と連載 `src/content/series/sample-series/` があります。
