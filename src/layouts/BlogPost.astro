@@ -8,6 +8,7 @@ import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
 import PostBadges from '../components/PostBadges.astro';
 import RelatedPosts from '../components/RelatedPosts.astro';
+import { seriesPath, tagPath } from '../utils/posts';
 import { withBase } from '../utils/url';
 import '../styles/blog.css';
 
@@ -61,7 +62,9 @@ const ogImage = await getImage({
 					/>
 					{series && (
 						<p class="post-series">
-							連載「{series.data.name}」第 {post.data.seriesOrder} 回
+							<a href={withBase(seriesPath(series.id))}>
+								連載「{series.data.name}」第 {post.data.seriesOrder} 回
+							</a>
 						</p>
 					)}
 					<PostBadges {...post.data} />
@@ -81,7 +84,9 @@ const ogImage = await getImage({
 					{tags.length > 0 && (
 						<ul class="post-tags" aria-label="タグ">
 							{tags.map((tag) => (
-								<li>#{tag}</li>
+								<li>
+									<a href={withBase(tagPath(tag))}>#{tag}</a>
+								</li>
 							))}
 						</ul>
 					)}

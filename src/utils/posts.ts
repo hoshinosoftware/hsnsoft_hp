@@ -110,3 +110,73 @@ export async function getPosts(includeDrafts: boolean = import.meta.env.DEV): Pr
 	assertSeriesExist(all, new Set(series.map((s) => s.id)));
 	return sortByNewest(all.filter((post) => isVisible(post, includeDrafts)));
 }
+
+/** 特集と連載の棚の計算に使う、記事の最低限の形 */
+type MagazinePostLike = PostLike & { data: { featured: boolean; status?: string } };
+
+/**
+ * 一覧の先頭に大きく出す特集の記事を返す。
+ * featured: true の記事のうち最新のもの。なければ最新の記事。記事がなければ undefined。
+ */
+export function pickFeatured<T extends MagazinePostLike>(posts: readonly T[]): T | undefined {
+	const newest = sortByNewest(posts);
+	return newest.find((post) => post.data.featured) ?? newest[0];
+}
+
+/** 連載の棚に並べる、連載 1 つ分の情報 */
+export type SeriesShelfItem<S, T> = {
+	series: S;
+	/** 表示する記事の数 */
+	count: number;
+	/** 最新の回(seriesOrder がいちばん大きい回) */
+	latest: T;
+	/** 第 1 回 */
+	first: T;
+};
+
+/**
+ * 連載の棚を作る。表示する記事が 1 本もない連載は出さない。
+ * 並び順は、いちばん新しく公開された回が新しい連載から。
+ */
+export function getSeriesShelf<S extends { id: string }, T extends MagazinePostLike>(
+	posts: readonly T[],
+	seriesList: readonly S[],
+): SeriesShelfItem<S, T>[] {
+	return seriesList
+		.flatMap((series) => {
+			const list = getSeriesPosts(posts, series.id);
+			if (list.length === 0) return [];
+			const newestPubDate = Math.max(...list.map((p) => p.data.pubDate.valueOf()));
+			return [
+				{
+					series,
+					count: list.length,
+					latest: list[list.length - 1],
+					first: list[0],
+					newestPubDate,
+				},
+			];
+		})
+		.sort((a, b) => b.newestPubDate - a.newestPubDate || a.series.id.localeCompare(b.series.id))
+		.map(({ series, count, latest, first }) => ({ series, count, latest, first }));
+}
+
+/** 記事に付いているタグを、重複なしで、名前の順に返す */
+export function getAllTags(posts: readonly RelatedPostLike[]): string[] {
+	return [...new Set(posts.flatMap((post) => post.data.tags))].sort((a, b) => a.localeCompare(b));
+}
+
+/** タグの付いた記事を、新しい順に返す */
+export function getTagPosts<T extends RelatedPostLike>(posts: readonly T[], tag: string): T[] {
+	return sortByNewest(posts.filter((post) => post.data.tags.includes(tag)));
+}
+
+/** タグの一覧ページの URL(base は付けない) */
+export function tagPath(tag: string): string {
+	return `/blog/tags/${encodeURIComponent(tag)}/`;
+}
+
+/** 連載の目次ページの URL(base は付けない) */
+export function seriesPath(seriesId: string): string {
+	return `/blog/series/${seriesId}/`;
+}

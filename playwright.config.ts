@@ -7,8 +7,8 @@ const PORT = 4331;
 const FIXTURES_PORT = 4332;
 const BASE_PATH = '/';
 
-/** 記事ページのテスト。本番の記事は増減するので、テスト用の記事(tests/fixtures/content/)で確かめる */
-const ARTICLE_SPEC = /article\.spec\.ts$/;
+/** 記事ページと一覧のテスト。本番の記事は増減するので、テスト用の記事(tests/fixtures/content/)で確かめる */
+const ARTICLE_SPEC = /(article|magazine)\.spec\.ts$/;
 
 export default defineConfig({
 	testDir: './tests/e2e',

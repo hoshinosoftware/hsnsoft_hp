@@ -1,0 +1,72 @@
+---
+import { Image } from 'astro:assets';
+import { type CollectionEntry, getCollection } from 'astro:content';
+import FormattedDate from '../../../components/FormattedDate.astro';
+import PostBadges from '../../../components/PostBadges.astro';
+import { SITE_TITLE } from '../../../consts';
+import BlogList from '../../../layouts/BlogList.astro';
+import { getPosts, getSeriesPosts, type Post } from '../../../utils/posts';
+import { withBase } from '../../../utils/url';
+
+// 連載の目次。再生リストのように、第 1 回から順に並べる。
+// 表示する記事が 1 本もない連載(本番で全回が draft など)のページは作らない
+export async function getStaticPaths() {
+	const posts = await getPosts();
+	const seriesList = await getCollection('series');
+	return seriesList.flatMap((series) => {
+		const list = getSeriesPosts(posts, series.id);
+		return list.length === 0 ? [] : [{ params: { id: series.id }, props: { series, posts: list } }];
+	});
+}
+
+interface Props {
+	series: CollectionEntry<'series'>;
+	posts: Post[];
+}
+
+const { series, posts } = Astro.props;
+const { name, description, cover, coverAlt } = series.data;
+---
+
+<BlogList title={`連載「${name}」 | ${SITE_TITLE}`} description={description}>
+	<header class="series-header">
+		<Image
+			class="series-header-cover"
+			src={cover}
+			alt={coverAlt}
+			widths={[704, 1408]}
+			sizes="(min-width: 44rem) 41rem, 100vw"
+			loading="eager"
+		/>
+		<p class="section-label">連載</p>
+		<h1 class="blog-title">{name}</h1>
+		<p class="series-description">{description}</p>
+		<p class="series-count">全 {posts.length} 回</p>
+	</header>
+	<ol class="series-toc" aria-label="目次">
+		{posts.map((post) => (
+			<li>
+				<a href={withBase(`/blog/${post.id}/`)}>
+					<span class="series-toc-number">第 {post.data.seriesOrder} 回</span>
+					<Image
+						class="series-toc-thumb"
+						src={post.data.heroImage}
+						alt=""
+						widths={[240, 480]}
+						sizes="(min-width: 40rem) 10rem, 6rem"
+					/>
+					<span class="series-toc-body">
+						<span class="series-toc-title">{post.data.title}</span>
+						<span class="post-meta">
+							<FormattedDate date={post.data.pubDate} />
+							<PostBadges {...post.data} />
+						</span>
+					</span>
+				</a>
+			</li>
+		))}
+	</ol>
+	<p class="back-link">
+		<a href={withBase('/blog/')}>← ブログ一覧へ</a>
+	</p>
+</BlogList>

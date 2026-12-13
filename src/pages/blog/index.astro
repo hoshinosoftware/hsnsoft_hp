@@ -1,65 +1,93 @@
 ---
-import { Font, Image } from 'astro:assets';
+import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
-import BaseHead from '../../components/BaseHead.astro';
-import Footer from '../../components/Footer.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
-import Header from '../../components/Header.astro';
 import PostBadges from '../../components/PostBadges.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
-import { getPosts } from '../../utils/posts';
+import PostCard from '../../components/PostCard.astro';
+import { POST_STATUS_LABELS, SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import BlogList from '../../layouts/BlogList.astro';
+import { getPosts, getSeriesShelf, pickFeatured, seriesPath } from '../../utils/posts';
 import { withBase } from '../../utils/url';
-import '../../styles/blog.css';
 
+// 雑誌の表紙のように、特集、連載の棚、新着のグリッドの順に並べる
 const posts = await getPosts();
-const seriesNames = new Map(
-	(await getCollection('series')).map((series) => [series.id, series.data.name]),
-);
+const featured = pickFeatured(posts);
+const shelf = getSeriesShelf(posts, await getCollection('series'));
+// 特集に出した記事は、新着に重ねて出さない
+const latest = posts.filter((post) => post !== featured);
 ---
 
-<!doctype html>
-<html lang="ja">
-	<head>
-		<BaseHead title={`ブログ | ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
-		<Font cssVariable="--font-biz-udgothic" />
-	</head>
-	<body class="blog">
-		<Header />
-		<main>
-			<h1 class="blog-title">ブログ</h1>
-			{posts.length === 0 ? (
-				<p class="empty">まだ記事はありません。</p>
-			) : (
-				<ul class="post-list">
-					{posts.map((post) => (
-						<li>
-							<a href={withBase(`/blog/${post.id}/`)}>
-								<Image
-									class="post-thumb"
-									src={post.data.heroImage}
-									alt={post.data.heroAlt}
-									widths={[240, 480]}
-									sizes="(min-width: 40rem) 10rem, 6rem"
-								/>
-								<span class="post-body">
-									<span class="post-meta">
-										<FormattedDate date={post.data.pubDate} />
-										<PostBadges {...post.data} />
+<BlogList title={`ブログ | ${SITE_TITLE}`} description={SITE_DESCRIPTION}>
+	<h1 class="blog-title">ブログ</h1>
+	{!featured ? (
+		<p class="empty">まだ記事はありません。</p>
+	) : (
+		<>
+			<section class="magazine-featured" aria-labelledby="featured-heading">
+				<h2 id="featured-heading" class="section-label">
+					特集
+				</h2>
+				<a href={withBase(`/blog/${featured.id}/`)}>
+					<Image
+						class="featured-thumb"
+						src={featured.data.heroImage}
+						alt={featured.data.heroAlt}
+						widths={[704, 1408]}
+						sizes="(min-width: 44rem) 41rem, 100vw"
+						loading="eager"
+						fetchpriority="high"
+					/>
+					<PostBadges {...featured.data} />
+					<h3 class="featured-title">{featured.data.title}</h3>
+					<p class="featured-lead">{featured.data.description}</p>
+					<p class="featured-date">
+						<FormattedDate date={featured.data.pubDate} />
+					</p>
+				</a>
+			</section>
+
+			{shelf.length > 0 && (
+				<section class="magazine-series" aria-labelledby="series-heading">
+					<h2 id="series-heading" class="section-label">
+						連載
+					</h2>
+					<ul class="series-shelf">
+						{shelf.map(({ series, count, latest: last }) => (
+							<li>
+								<a href={withBase(seriesPath(series.id))}>
+									<Image
+										class="series-cover"
+										src={series.data.cover}
+										alt={series.data.coverAlt}
+										widths={[320, 640]}
+										sizes="(min-width: 44rem) 13rem, 100vw"
+									/>
+									<span class="series-name">{series.data.name}</span>
+									<span class="series-meta">
+										<span class="series-count">全 {count} 回</span>
+										{last.data.status && (
+											<span class="series-status">{POST_STATUS_LABELS[last.data.status]}</span>
+										)}
 									</span>
-									<span class="post-title">{post.data.title}</span>
-									{post.data.series && (
-										<span class="post-series">
-											連載「{seriesNames.get(post.data.series.id)}」第{post.data.seriesOrder}回
-										</span>
-									)}
-									<span class="post-description">{post.data.description}</span>
-								</span>
-							</a>
-						</li>
-					))}
-				</ul>
+								</a>
+							</li>
+						))}
+					</ul>
+				</section>
 			)}
-		</main>
-		<Footer />
-	</body>
-</html>
+
+			{latest.length > 0 && (
+				<section class="magazine-latest" aria-labelledby="latest-heading">
+					<h2 id="latest-heading" class="section-label">
+						新着
+					</h2>
+					<div class="post-grid">
+						{latest.map((post) => (
+							<PostCard post={post} />
+						))}
+					</div>
+				</section>
+			)}
+		</>
+	)}
+</BlogList>
