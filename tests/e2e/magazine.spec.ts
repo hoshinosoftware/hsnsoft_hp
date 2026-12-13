@@ -153,6 +153,16 @@ test.describe('マガジンのトップ(表紙)', () => {
 		await expect(page).toHaveURL(/\/magazine\/$/);
 	});
 
+	test('画像の角は、ごく小さな丸み(2px)にする', async ({ page }) => {
+		await page.goto(MAGAZINE);
+		for (const selector of ['.featured-thumb', '.series-cover', '.post-card-thumb']) {
+			await expect(page.locator(selector).first(), selector).toHaveCSS('border-radius', '2px');
+		}
+		await page.goto(SERIES);
+		await expect(page.locator('.series-header-cover')).toHaveCSS('border-radius', '2px');
+		await expect(page.locator('.series-toc-thumb').first()).toHaveCSS('border-radius', '2px');
+	});
+
 	test('サイト内リンクが 404 にならない', async ({ page, request }) => {
 		for (const path of [MAGAZINE, SERIES, TAG_SOLAR]) {
 			await page.goto(path);
@@ -236,6 +246,28 @@ test.describe('幅 375px の画面', () => {
 		await page.goto(MAGAZINE);
 		expect(await shelfGrid(page)).toEqual({ columns: 2, rows: 4 });
 	});
+
+	test('新着のタイトルとリード文は 2 行までにし、はみ出す分は「…」で切る', async ({ page }) => {
+		await page.goto(MAGAZINE);
+		await expectClampedToTwoLines(page, '.magazine-latest .post-card-title');
+		await expectClampedToTwoLines(page, '.magazine-latest .post-card-lead');
+		// 長いタイトルとリード文の第 2 回は、幅の狭い画面では 2 行に収まらず、切られている
+		const longCard = page.locator('.post-card:has(a[href="/magazine/series-part-2/"])');
+		for (const selector of ['.post-card-title', '.post-card-lead']) {
+			const cut = await longCard
+				.locator(selector)
+				.evaluate((el) => el.scrollHeight > el.clientHeight + 1);
+			expect(cut, selector).toBe(true);
+		}
+	});
+
+	test('連載の目次とタグの一覧のタイトルも 2 行までにする', async ({ page }) => {
+		await page.goto(SERIES);
+		await expectClampedToTwoLines(page, '.series-toc-title');
+		await page.goto(TAG_SOLAR);
+		await expectClampedToTwoLines(page, '.post-card-title');
+		await expectClampedToTwoLines(page, '.post-card-lead');
+	});
 });
 
 test.describe('新着のリスト(広い画面)', () => {
@@ -285,4 +317,23 @@ async function shelfGrid(page: Page) {
 		columns: new Set(boxes.map((b) => b.left)).size,
 		rows: new Set(boxes.map((b) => b.top)).size,
 	};
+}
+
+/** どの要素も 2 行以内に収まり、2 行で切る指定(line-clamp)が効いていることを確かめる */
+async function expectClampedToTwoLines(page: Page, selector: string) {
+	const items = await page.locator(selector).evaluateAll((els) =>
+		els.map((el) => {
+			const style = getComputedStyle(el);
+			return {
+				height: el.getBoundingClientRect().height,
+				lineHeight: parseFloat(style.lineHeight),
+				clamp: style.webkitLineClamp,
+			};
+		}),
+	);
+	expect(items.length, selector).toBeGreaterThan(0);
+	for (const { height, lineHeight, clamp } of items) {
+		expect(clamp, selector).toBe('2');
+		expect(height, selector).toBeLessThanOrEqual(lineHeight * 2 + 1);
+	}
 }

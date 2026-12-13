@@ -10,6 +10,8 @@ body.blog {
 	--blog-accent: #5b21b6;
 	--blog-code-bg: #f3f4f6;
 	--blog-width: 44rem;
+	/* 画像の角。角が尖っていないと分かるくらいの、ごく小さな丸み */
+	--blog-image-radius: 2px;
 
 	margin: 0;
 	background: #fcfcfd;
@@ -153,7 +155,7 @@ body.blog main {
 .prose img {
 	max-width: 100%;
 	height: auto;
-	border-radius: 8px;
+	border-radius: var(--blog-image-radius);
 }
 
 .prose hr {
@@ -258,7 +260,7 @@ body.blog main {
 	width: 100%;
 	height: auto;
 	margin-bottom: 1.5rem;
-	border-radius: 8px;
+	border-radius: var(--blog-image-radius);
 }
 
 .post-tags {
@@ -407,7 +409,7 @@ body.blog main {
 	height: auto;
 	aspect-ratio: 16 / 9;
 	object-fit: cover;
-	border-radius: 6px;
+	border-radius: var(--blog-image-radius);
 }
 
 .related-meta {
@@ -509,7 +511,7 @@ body.blog main {
 	height: auto;
 	aspect-ratio: 16 / 9;
 	object-fit: cover;
-	border-radius: 8px;
+	border-radius: var(--blog-image-radius);
 }
 
 .featured-title {
@@ -624,10 +626,6 @@ body.blog main {
 	}
 }
 
-.post-card-thumb {
-	border-radius: 6px;
-}
-
 .post-card-body {
 	min-width: 0;
 }
@@ -731,7 +729,7 @@ body.blog main {
 	height: auto;
 	aspect-ratio: 16 / 9;
 	object-fit: cover;
-	border-radius: 6px;
+	border-radius: var(--blog-image-radius);
 }
 
 .series-toc-body {
@@ -759,4 +757,15 @@ body.blog main {
 .series-toc-title,
 .blog-title {
 	overflow-wrap: anywhere;
+}
+
+/* リスト(新着、タグの一覧、連載の目次)のタイトルとリード文は 2 行まで。はみ出す分は「…」にする */
+.post-card-title,
+.post-card-lead,
+.series-toc-title {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
 }
