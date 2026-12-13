@@ -24,10 +24,10 @@ const title = `新着の記事(${page.currentPage} ページ目)`;
 ---
 
 <BlogList title={`${title} | ${SITE_TITLE}`} description={SITE_DESCRIPTION}>
-	<p class="section-label">新着</p>
-	<h1 class="blog-title">{page.currentPage} ページ目</h1>
-	<p class="tag-count">
-		{page.total} 件のうち {page.start + 1}〜{page.end + 1} 件目
+	<!-- 何ページ目かはページ送りで分かるので、見出しは読み上げ用にだけ置き、画面には出さない -->
+	<h1 class="visually-hidden">{title}</h1>
+	<p class="section-label" aria-hidden="true">
+		新着
 	</p>
 	<div class="post-list">
 		{page.data.map((post) => (

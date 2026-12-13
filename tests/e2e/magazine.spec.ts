@@ -474,9 +474,15 @@ test.describe('新着のページ送り(2 ページ目から)', () => {
 	}) => {
 		const response = await page.goto('/magazine/page/2/');
 		expect(response?.status()).toBe(200);
-		await expect(page.getByRole('heading', { level: 1 })).toHaveText('2 ページ目');
+		// 何ページ目かはページ送りで分かるので、見出しは画面に出さず(読み上げ用だけ)、件数も出さない
+		const h1 = page.getByRole('heading', { level: 1 });
+		await expect(h1).toHaveText('新着の記事(2 ページ目)');
+		const h1Box = (await h1.boundingBox())!;
+		expect(h1Box.width * h1Box.height).toBeLessThanOrEqual(1);
+		const shown = (await page.locator('main > :not(.visually-hidden)').allTextContents()).join('');
+		expect(shown).not.toContain('ページ目');
+		expect(shown).not.toContain('件目');
 		await expect(page).toHaveTitle('新着の記事(2 ページ目) | ホシノソフトウェア');
-		await expect(page.locator('.tag-count')).toHaveText('36 件のうち 11〜20 件目');
 		const posts = await hrefs(page, '.post-list .post-card a');
 		expect(posts).toHaveLength(10);
 		expect(posts[0]).toBe('/magazine/lens-review-3/');
@@ -494,7 +500,6 @@ test.describe('新着のページ送り(2 ページ目から)', () => {
 
 	test('最後のページ: 残りの記事だけを出し、次へを置かない', async ({ page }) => {
 		await page.goto('/magazine/page/4/');
-		await expect(page.locator('.tag-count')).toHaveText('36 件のうち 31〜36 件目');
 		const posts = await hrefs(page, '.post-list .post-card a');
 		expect(posts).toHaveLength(6);
 		expect(posts.at(-1)).toBe('/magazine/printed-parts-1/');
