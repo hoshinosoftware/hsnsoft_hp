@@ -108,14 +108,18 @@ const headingId = `toc-heading-${variant}`;
 		line-height: 1.6;
 	}
 
+	/* 本文より小さく詰めて、長い目次でもひと目で多くの見出しが見えるようにする */
 	.toc-list {
 		margin: 0;
 		padding: 0;
+		font-size: 0.75rem;
+		line-height: 1.5;
+		letter-spacing: -0.02em;
 		list-style: none;
 	}
 
 	.toc-list li + li {
-		margin-top: 0.375rem;
+		margin-top: 0.25rem;
 	}
 
 	.toc-depth-3 {
