@@ -21,6 +21,8 @@ const MAINTENANCE_SPEC = /maintenance\.spec\.ts$/;
 
 export default defineConfig({
 	testDir: './tests/e2e',
+	// テスト用の記事のビルドで上書きされた .astro/ を、本番の記事で作り直す(開発サーバーと共有しているため)
+	globalTeardown: './tests/e2e/global-teardown.ts',
 	fullyParallel: true,
 	forbidOnly: !!process.env.CI,
 	retries: process.env.CI ? 2 : 0,
