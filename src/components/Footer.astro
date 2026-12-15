@@ -157,7 +157,13 @@ const links = [
 	.copyright-mark {
 		font-size: 1.8em;
 		line-height: 1;
-		vertical-align: -0.1em;
+	}
+
+	/* 大きくした © と、後ろの文字の縦の中心をそろえる */
+	.copyright small {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3em;
 	}
 
 	.copyright {
