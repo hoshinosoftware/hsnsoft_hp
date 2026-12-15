@@ -51,9 +51,10 @@ async function checkCommonLayout(page: Page, path: string) {
 	await expect(footer.locator('#contact')).toContainText('お仕事のご依頼・お問い合わせ');
 	expect(
 		await footer.locator('a').evaluateAll((els) => els.map((el) => el.getAttribute('href'))),
-	).toEqual(['/', 'mailto:contact@hsnsoft.io', '/', '/security/', '/privacy/']);
+	).toEqual(['/', 'mailto:contact@hsnsoft.io', '/', '/', '/security/', '/privacy/']);
 	await expect(footer.locator('.footer-links a')).toHaveText([
 		SITE_NAME,
+		'マガジン',
 		'セキュリティ',
 		'プライバシーポリシー',
 	]);
