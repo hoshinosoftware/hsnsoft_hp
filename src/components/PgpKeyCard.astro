@@ -9,7 +9,10 @@ import {
 	PGP_KEY_STATUS_LABELS,
 	type PgpKey,
 	type PgpKeyStatus,
+	userIdImagePath,
+	userIdName,
 } from '../utils/pgp';
+import { findPublicFile, pngSize } from '../utils/public-files';
 import { withBase } from '../utils/url';
 
 interface Props {
@@ -23,6 +26,15 @@ interface Props {
 
 const { pgpKey: key, status, headingLevel = 3, as: Tag = 'div' } = Astro.props;
 const Heading = `h${headingLevel}` as const;
+
+const userIdImage = findPublicFile(userIdImagePath(key.id));
+if (!userIdImage) {
+	throw new Error(
+		`${key.id}年の鍵のユーザー ID の画像がありません。node scripts/pgp-user-id-image.mjs ${key.id} で作ってください`,
+	);
+}
+// 画像は 2 倍の大きさで描いてあるので、半分の大きさで表示する
+const { width, height } = pngSize(userIdImage);
 ---
 
 <Tag class="pgp-key" data-year={key.id} data-status={status}>
@@ -44,7 +56,14 @@ const Heading = `h${headingLevel}` as const;
 			<code class="pgp-key-fingerprint">{formatFingerprint(key.data.fingerprint)}</code>
 		</dd>
 		<dt>ユーザー ID</dt>
-		<dd class="pgp-key-user-id">{key.data.userId}</dd>
+		<dd class="pgp-key-user-id">
+			<img
+				src={withBase(userIdImagePath(key.id))}
+				alt={`${userIdName(key.data.userId)}(メールアドレスを含むユーザー ID の画像)`}
+				width={width / 2}
+				height={height / 2}
+			/>
+		</dd>
 		<dt>公開鍵</dt>
 		<dd>
 			<a class="pgp-key-download" href={withBase(keyPath(key.id))} download>
@@ -110,6 +129,12 @@ const Heading = `h${headingLevel}` as const;
 
 	dd {
 		margin: 0;
+	}
+
+	.pgp-key-user-id img {
+		display: block;
+		max-width: 100%;
+		height: auto;
 	}
 
 	/* 空白 2 つの区切りを残し、狭い画面では空白の所で折り返す */

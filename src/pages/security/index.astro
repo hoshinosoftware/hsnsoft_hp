@@ -7,6 +7,13 @@ import { withBase } from '../../utils/url';
 
 // 過去の鍵はここに並べず、公開鍵の一覧のページに置く
 const currentKey = findCurrentKey(await getPgpKeys(), today());
+
+const policy = [
+	'鍵は 1 年ごとに新しい鍵へ切り替えます。有効期限は、その年の 12 月 31 日です。',
+	'新しい鍵は、前の鍵の期限が切れる前に作り、keys.openpgp.org にも登録します。',
+	'期限が切れた鍵も、過去に配布したファイルを検証できるように、公開鍵の一覧と keys.openpgp.org に残します。',
+	'署名を検証したときに表示されるフィンガープリントと一致する鍵を、公開鍵の一覧から選んでください。',
+];
 ---
 
 <BlogList
@@ -24,20 +31,14 @@ const currentKey = findCurrentKey(await getPgpKeys(), today());
 		</p>
 
 		<h2>鍵の運用方針</h2>
-		<ul class="security-policy">
-			<li>鍵は 1 年ごとに新しい鍵へ切り替えます。有効期限は、その年の 12 月 31 日です。</li>
-			<li>
-				新しい鍵は、前の鍵の期限が切れる前に作り、
-				<a href="https://keys.openpgp.org/">keys.openpgp.org</a>にも登録します。
-			</li>
-			<li>
-				期限が切れた鍵も、過去に配布したファイルを検証できるように、公開鍵の一覧と keys.openpgp.org
-				に残します。
-			</li>
-			<li>
-				署名を検証したときに表示されるフィンガープリントと一致する鍵を、公開鍵の一覧から選んでください。
-			</li>
-		</ul>
+		<p class="security-policy">
+			{policy.map((line, index) => (
+				<>
+					{index > 0 && <br />}
+					{line}
+				</>
+			))}
+		</p>
 	</div>
 </BlogList>
 

@@ -48,7 +48,17 @@ test.describe('セキュリティのページ', () => {
 		);
 		await expect(key.locator('.pgp-key-id')).toHaveText(fingerprint.slice(-16));
 		await expect(key.locator('.pgp-key-type')).toContainText('(署名用)');
-		await expect(key.locator('.pgp-key-user-id')).toHaveText(/^.+ <[^@\s]+@[^@\s]+>$/);
+		// ユーザー ID は、メールアドレスを集められにくいように画像で出し、HTML には書かない
+		const userId = key.locator('.pgp-key-user-id img');
+		await expect(userId).toHaveAttribute('src', `/pgp/hsnsoft_${year}_uid.png`);
+		await expect(userId).toHaveAttribute('alt', /^.+\(メールアドレスを含むユーザー ID の画像\)$/);
+		expect(
+			await userId.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0),
+		).toBe(true);
+		for (const path of ['/security/', '/security/pgp/']) {
+			const html = await (await page.request.get(path)).text();
+			expect(html, path).not.toContain('devops@');
+		}
 		await expect(key.locator('dd').last()).toHaveText(`hsnsoft_${year}_pgp.asc (keys.openpgp.org)`);
 
 		const list = page.locator('main a', { hasText: '公開鍵の一覧' });

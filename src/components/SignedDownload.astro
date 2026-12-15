@@ -1,7 +1,4 @@
 ---
-import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { FIXTURES_PUBLIC_DIR } from '../integrations/fixtures-public';
 import {
 	findKey,
 	formatDate,
@@ -14,6 +11,7 @@ import {
 	programPath,
 	today,
 } from '../utils/pgp';
+import { findPublicFile } from '../utils/public-files';
 import { withBase } from '../utils/url';
 import PgpVerifySteps from './PgpVerifySteps.astro';
 
@@ -30,12 +28,8 @@ const key = findKey(await getPgpKeys(), keyYear);
 const expired = keyStatus(key, today()) === 'expired';
 
 // ファイル名の書き間違いに、公開した後ではなくビルドの時点で気づけるようにする
-const publicDirs = [
-	'public',
-	...(process.env.HSNSOFT_E2E_FIXTURES === '1' ? [FIXTURES_PUBLIC_DIR] : []),
-];
 for (const name of [file, `${file}.asc`]) {
-	if (!publicDirs.some((dir) => existsSync(resolve(dir, 'program', program, name)))) {
+	if (!findPublicFile(`/program/${program}/${name}`)) {
 		throw new Error(`配布するファイルが見つかりません: public/program/${program}/${name}`);
 	}
 }

@@ -33,6 +33,16 @@ export function programPath(program: string, file: string): string {
 	return `/program/${encodeURIComponent(program)}/${encodeURIComponent(file)}`;
 }
 
+/** ユーザー ID の画像(scripts/pgp-user-id-image.mjs で作る) */
+export function userIdImagePath(year: string): string {
+	return `/pgp/hsnsoft_${year}_uid.png`;
+}
+
+/** 「名前 <メールアドレス>」の名前 */
+export function userIdName(userId: string): string {
+	return userId.replace(/\s*<[^>]*>\s*$/, '');
+}
+
 export function keyserverUrl(fingerprint: string): string {
 	return `https://keys.openpgp.org/search?q=${fingerprint}`;
 }

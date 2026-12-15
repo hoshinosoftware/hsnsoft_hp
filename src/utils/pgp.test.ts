@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
@@ -14,6 +14,8 @@ import {
 	programPath,
 	sortKeysNewest,
 	today,
+	userIdImagePath,
+	userIdName,
 } from './pgp';
 
 const key = (id: string, expires = `${id}-12-31`) => ({
@@ -35,9 +37,17 @@ describe('keyId', () => {
 	});
 });
 
+describe('userIdName', () => {
+	it('メールアドレスを除いた名前を返す', () => {
+		expect(userIdName('Hoshinosoftware <devops@hsnsoft.io>')).toBe('Hoshinosoftware');
+		expect(userIdName('Name only')).toBe('Name only');
+	});
+});
+
 describe('パスと URL', () => {
 	it('base を付けないパスを返す', () => {
 		expect(keyPath('2026')).toBe('/pgp/hsnsoft_2026_pgp.asc');
+		expect(userIdImagePath('2026')).toBe('/pgp/hsnsoft_2026_uid.png');
 		expect(programPath('a b', 'c.zip')).toBe('/program/a%20b/c.zip');
 	});
 
@@ -219,7 +229,7 @@ describe('public/pgp/ の公開鍵と src/content/pgp-keys.json', () => {
 	}[] = JSON.parse(readFileSync(resolve(root, 'src/content/pgp-keys.json'), 'utf8'));
 
 	it.each(keys.map((k) => [k.id, k] as const))(
-		'%s 年の鍵のフィンガープリント、有効期限、鍵タイプ、ユーザー ID が一致する',
+		'%s 年の鍵のフィンガープリント、有効期限、鍵タイプ、ユーザー ID が一致し、ユーザー ID の画像がある',
 		(id, k) => {
 			const armored = readFileSync(resolve(root, `public${keyPath(id)}`), 'utf8');
 			expect(armored.split(/\r?\n/)[0]).toBe('-----BEGIN PGP PUBLIC KEY BLOCK-----');
@@ -232,6 +242,9 @@ describe('public/pgp/ の公開鍵と src/content/pgp-keys.json', () => {
 			expect(today(new Date(expiresAt!.getTime() - 1000), undefined)).toBe(k.expires);
 			expect(keyType).toBe(k.keyType);
 			expect(userIds).toContain(k.userId);
+			expect(existsSync(resolve(root, `public${userIdImagePath(id)}`)), 'ユーザー ID の画像').toBe(
+				true,
+			);
 		},
 	);
 });
