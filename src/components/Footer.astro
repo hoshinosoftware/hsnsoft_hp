@@ -6,7 +6,18 @@ import {
 	SITE_DESCRIPTION,
 	SITE_TITLE,
 } from '../consts';
+import {
+	findCurrentKey,
+	formatFingerprint,
+	getPgpKeys,
+	keyPath,
+	PGP_PAGE_PATH,
+	today,
+} from '../utils/pgp';
 import { withBase } from '../utils/url';
+
+// 過去の鍵はここに並べず、鍵の一覧のページに置く
+const currentKey = findCurrentKey(await getPgpKeys(), today());
 
 // 色はロゴの文字(#565769)と帯(#214798)にそろえる
 ---
@@ -30,6 +41,21 @@ import { withBase } from '../utils/url';
 				<a class="footer-contact-mail" href={`mailto:${CONTACT_EMAIL}`}>
 					{CONTACT_EMAIL}
 				</a>
+			</div>
+			<div class="footer-pgp">
+				<p class="footer-contact-label">配布ファイルの署名(OpenPGP)</p>
+				<p>
+					<a class="footer-pgp-key" href={withBase(keyPath(currentKey.id))}>
+						{currentKey.id}年の公開鍵
+					</a>
+					<span aria-hidden="true">/</span>
+					<a class="footer-pgp-list" href={withBase(PGP_PAGE_PATH)}>
+						鍵の一覧
+					</a>
+				</p>
+				<p class="footer-pgp-fingerprint">
+					<code>{formatFingerprint(currentKey.data.fingerprint)}</code>
+				</p>
 			</div>
 		</div>
 	</div>
@@ -103,6 +129,20 @@ import { withBase } from '../utils/url';
 	.footer-contact-mail:focus-visible {
 		text-decoration: underline;
 		text-underline-offset: 0.2em;
+	}
+
+	.footer-pgp {
+		margin-top: 0.75rem;
+	}
+
+	.footer-pgp a {
+		color: #214798;
+	}
+
+	.footer-pgp-fingerprint code {
+		font-size: 0.75rem;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
 	}
 
 	.copyright {

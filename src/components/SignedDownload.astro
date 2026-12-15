@@ -1,0 +1,153 @@
+---
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import {
+	findKey,
+	formatDate,
+	formatFingerprint,
+	getPgpKeys,
+	keyPath,
+	keyserverUrl,
+	keyStatus,
+	PGP_PAGE_PATH,
+	programPath,
+	today,
+} from '../utils/pgp';
+import { withBase } from '../utils/url';
+import PgpVerifySteps from './PgpVerifySteps.astro';
+
+interface Props {
+	/** public/program/ の下のフォルダ名(記事名) */
+	program: string;
+	/** zip のファイル名。署名は同じフォルダの <file>.asc に置く */
+	file: string;
+	keyYear: number | string;
+}
+
+const { program, file, keyYear } = Astro.props;
+const key = findKey(await getPgpKeys(), keyYear);
+const expired = keyStatus(key, today()) === 'expired';
+
+// ファイル名の書き間違いに、公開した後ではなくビルドの時点で気づけるようにする
+for (const name of [file, `${file}.asc`]) {
+	const path = resolve('public', 'program', program, name);
+	if (!existsSync(path)) {
+		throw new Error(`配布するファイルが見つかりません: public/program/${program}/${name}`);
+	}
+}
+
+const zipHref = withBase(programPath(program, file));
+const signatureHref = withBase(programPath(program, `${file}.asc`));
+---
+
+<section class="signed-download" aria-label={`${file} のダウンロード`}>
+	<p class="signed-download-lead">
+		この zip には OpenPGP の分離署名が付いています。署名を検証すると、zip
+		が改ざんされていないことを確かめられます。
+	</p>
+	<ul class="signed-download-files">
+		<li>
+			<a class="signed-download-zip" href={zipHref} download>
+				{file}
+			</a>
+		</li>
+		<li>
+			<a class="signed-download-signature" href={signatureHref} download>
+				{file}.asc
+			</a>
+			(署名)
+		</li>
+	</ul>
+	<dl class="signed-download-key">
+		<dt>署名した鍵</dt>
+		<dd>
+			<a class="signed-download-key-link" href={withBase(keyPath(key.id))} download>
+				{key.id}年の公開鍵
+			</a>
+			(
+			<a class="signed-download-keyserver" href={keyserverUrl(key.data.fingerprint)}>
+				keys.openpgp.org で確かめる
+			</a>
+			)
+		</dd>
+		<dt>フィンガープリント</dt>
+		<dd>
+			<code class="signed-download-fingerprint">{formatFingerprint(key.data.fingerprint)}</code>
+		</dd>
+		<dt>有効期限</dt>
+		<dd>{formatDate(key.data.expires)}</dd>
+	</dl>
+	{expired && (
+		<p class="signed-download-expired">
+			この鍵は有効期限を過ぎていますが、署名は期限内に作成したものです。検証したときに期限切れの注意が表示されても、署名が正しいと表示されれば有効です。
+		</p>
+	)}
+	<details class="signed-download-steps">
+		<summary>署名の検証のしかた</summary>
+		<PgpVerifySteps headingLevel={4} />
+	</details>
+	<p class="signed-download-keys">
+		<a href={withBase(PGP_PAGE_PATH)}>すべての公開鍵の一覧</a>
+	</p>
+</section>
+
+<style>
+	.signed-download {
+		margin: 2rem 0;
+		padding: 1rem 1.25rem;
+		border: 1px solid var(--blog-border);
+		border-radius: 4px;
+		background: #fff;
+		font-size: 0.9375rem;
+	}
+
+	.signed-download p {
+		margin: 0.5em 0;
+	}
+
+	.signed-download-files {
+		margin: 0.5em 0;
+		padding-left: 1.25em;
+	}
+
+	.signed-download-key {
+		display: grid;
+		grid-template-columns: max-content minmax(0, 1fr);
+		gap: 0.25em 1em;
+		margin: 0.75em 0;
+	}
+
+	.signed-download-key dt {
+		color: var(--blog-muted);
+	}
+
+	.signed-download-key dd {
+		margin: 0;
+	}
+
+	/* 空白 2 つの区切りを残し、狭い画面では空白の所で折り返す */
+	.signed-download-fingerprint {
+		white-space: pre-wrap;
+	}
+
+	.signed-download-expired {
+		padding: 0.5em 0.75em;
+		border-left: 3px solid #b45309;
+		background: #fffbeb;
+	}
+
+	.signed-download-steps summary {
+		cursor: pointer;
+		font-weight: 700;
+	}
+
+	@media (max-width: 30rem) {
+		.signed-download-key {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.signed-download-key dd {
+			margin-bottom: 0.5em;
+		}
+	}
+</style>

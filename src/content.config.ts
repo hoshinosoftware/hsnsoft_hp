@@ -86,4 +86,35 @@ const blog = defineCollection({
 			}),
 });
 
-export const collections = { blog, series, tags };
+/**
+ * 署名に使う OpenPGP 鍵(1 年に 1 つ)。ID は鍵の年で、公開鍵は public/pgp/<年>.asc に置く。
+ * 期限が切れた鍵も、過去の zip を検証するために消さない
+ */
+const pgpKeys = defineCollection({
+	loader: file(`${CONTENT_ROOT}/pgp-keys.json`),
+	schema: z
+		.object({
+			id: z.string().regex(/^\d{4}$/, 'ID は鍵の年(4 桁)にしてください(例: 2027)'),
+			fingerprint: z
+				.string()
+				.regex(
+					/^[0-9A-F]{40}$/,
+					'フィンガープリントは空白なしの 40 桁の大文字の 16 進数で書いてください',
+				),
+			/** 日本時間のこの日の終わりまで有効 */
+			expires: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, '有効期限は YYYY-MM-DD で書いてください'),
+			/** 切り替え告知(public/pgp/transition-<年>.txt)を置いたら true にする */
+			transition: z.boolean().default(false),
+		})
+		.superRefine((data, ctx) => {
+			if (!data.expires.startsWith(`${data.id}-`)) {
+				ctx.addIssue({
+					code: 'custom',
+					path: ['expires'],
+					message: '有効期限は、その鍵の年の中の日付にしてください(現行の鍵を年で決めるため)',
+				});
+			}
+		}),
+});
+
+export const collections = { blog, series, tags, pgpKeys };

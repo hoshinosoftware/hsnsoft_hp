@@ -51,7 +51,12 @@ async function checkCommonLayout(page: Page, path: string) {
 	await expect(footer.locator('#contact')).toContainText('お仕事のご依頼・お問い合わせ');
 	expect(
 		await footer.locator('a').evaluateAll((els) => els.map((el) => el.getAttribute('href'))),
-	).toEqual(['/', 'mailto:contact@hsnsoft.io']);
+	).toEqual([
+		'/',
+		'mailto:contact@hsnsoft.io',
+		expect.stringMatching(/^\/pgp\/\d{4}\.asc$/),
+		'/pgp/',
+	]);
 	await expect(footer.locator('.copyright')).toHaveText('© 2025 hsnsoft.io');
 
 	// OGP と Twitter Card

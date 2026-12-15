@@ -1,0 +1,192 @@
+---
+import PgpVerifySteps from '../../components/PgpVerifySteps.astro';
+import { SITE_TITLE } from '../../consts';
+import BlogList from '../../layouts/BlogList.astro';
+import {
+	formatDate,
+	formatFingerprint,
+	getPgpKeys,
+	keyPath,
+	keyserverUrl,
+	keyStatus,
+	PGP_KEY_STATUS_LABELS,
+	today,
+	transitionPath,
+} from '../../utils/pgp';
+import { withBase } from '../../utils/url';
+
+const date = today();
+const keys = (await getPgpKeys()).map((key) => ({ key, status: keyStatus(key, date) }));
+const transitions = keys.filter(({ key }) => key.data.transition);
+---
+
+<BlogList
+	title={`OpenPGP 公開鍵 | ${SITE_TITLE}`}
+	description="ホシノソフトウェアが配布するファイルの署名を検証するための、OpenPGP 公開鍵の一覧です。"
+>
+	<div class="pgp-page">
+		<h1 class="blog-title">OpenPGP 公開鍵</h1>
+		<p>
+			記事で配布する zip には、OpenPGP の分離署名を付けています。署名を検証すると、zip
+			が改ざんされていないことを確かめられます。
+		</p>
+
+		<h2>署名の方式</h2>
+		<dl class="pgp-spec">
+			<dt>規格</dt>
+			<dd>OpenPGP</dd>
+			<dt>署名の形式</dt>
+			<dd>
+				分離署名(ASCII armor 形式、拡張子 <code>.asc</code>。zip と同じ場所に置いています)
+			</dd>
+			<dt>署名アルゴリズム</dt>
+			<dd>EdDSA</dd>
+			<dt>ハッシュアルゴリズム</dt>
+			<dd>SHA-512</dd>
+		</dl>
+
+		<h2>鍵の一覧</h2>
+		<p>
+			鍵は 1 年ごとに新しい鍵へ切り替えます。期限が切れた鍵も、過去に配布した zip
+			を検証できるように残しています。
+			<strong>
+				署名を検証したときに表示されるフィンガープリントと一致する鍵を使ってください。
+			</strong>
+		</p>
+		<ul class="pgp-keys">
+			{keys.map(({ key, status }) => (
+				<li class="pgp-key" data-year={key.id} data-status={status}>
+					<h3>
+						{key.id}年の鍵
+						<span class={`pgp-key-status pgp-key-status-${status}`}>
+							{PGP_KEY_STATUS_LABELS[status]}
+						</span>
+					</h3>
+					<dl>
+						<dt>フィンガープリント</dt>
+						<dd>
+							<code class="pgp-key-fingerprint">{formatFingerprint(key.data.fingerprint)}</code>
+						</dd>
+						<dt>有効期限</dt>
+						<dd>{formatDate(key.data.expires)}</dd>
+						<dt>公開鍵</dt>
+						<dd>
+							<a class="pgp-key-download" href={withBase(keyPath(key.id))} download>
+								{key.id}.asc
+							</a>
+							(
+							<a class="pgp-key-keyserver" href={keyserverUrl(key.data.fingerprint)}>
+								keys.openpgp.org で確かめる
+							</a>
+							)
+						</dd>
+					</dl>
+				</li>
+			))}
+		</ul>
+
+		<h2>鍵の切り替えの告知</h2>
+		{transitions.length === 0 ? (
+			<p class="pgp-transitions-empty">まだ鍵を切り替えたことはありません。</p>
+		) : (
+			<>
+				<p>新しい鍵に切り替えるときは、古い鍵と新しい鍵の両方で署名した告知を出します。</p>
+				<ul class="pgp-transitions">
+					{transitions.map(({ key }) => (
+						<li>
+							<a href={withBase(transitionPath(key.id))}>{key.id}年の鍵への切り替えの告知</a>
+						</li>
+					))}
+				</ul>
+			</>
+		)}
+
+		<h2>検証のしかた</h2>
+		<PgpVerifySteps />
+	</div>
+</BlogList>
+
+<style>
+	.pgp-page h2 {
+		margin-top: 2.5rem;
+		font-size: 1.25rem;
+	}
+
+	.pgp-spec,
+	.pgp-key dl {
+		display: grid;
+		grid-template-columns: max-content minmax(0, 1fr);
+		gap: 0.25em 1em;
+		margin: 0;
+	}
+
+	.pgp-spec dt,
+	.pgp-key dt {
+		color: var(--blog-muted);
+	}
+
+	.pgp-spec dd,
+	.pgp-key dd {
+		margin: 0;
+	}
+
+	.pgp-keys {
+		margin: 1rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.pgp-key {
+		margin-bottom: 1rem;
+		padding: 1rem 1.25rem;
+		border: 1px solid var(--blog-border);
+		border-radius: 4px;
+		background: #fff;
+	}
+
+	.pgp-key h3 {
+		margin: 0 0 0.5rem;
+		font-size: 1.0625rem;
+	}
+
+	.pgp-key-status {
+		margin-left: 0.5em;
+		padding: 0.1em 0.6em;
+		border-radius: 999px;
+		font-size: 0.75rem;
+		font-weight: 700;
+		vertical-align: middle;
+	}
+
+	.pgp-key-status-current {
+		background: #dcfce7;
+		color: #166534;
+	}
+
+	.pgp-key-status-expired {
+		background: #f3f4f6;
+		color: #4b5563;
+	}
+
+	.pgp-key-status-upcoming {
+		background: #dbeafe;
+		color: #1e40af;
+	}
+
+	/* 空白 2 つの区切りを残し、狭い画面では空白の所で折り返す */
+	.pgp-key-fingerprint {
+		white-space: pre-wrap;
+	}
+
+	@media (max-width: 30rem) {
+		.pgp-spec,
+		.pgp-key dl {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.pgp-spec dd,
+		.pgp-key dd {
+			margin-bottom: 0.5em;
+		}
+	}
+</style>

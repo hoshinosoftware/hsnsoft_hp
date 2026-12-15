@@ -1,0 +1,18 @@
+---
+# 署名付きの zip の配布(Issue #64)を確かめる記事。draft: true なので、本番のビルドには出ない(開発サーバーでは表示する)
+title: 署名付きの zip の配布のテスト
+description: OpenPGP の分離署名を付けた zip を配布する記事の見本です。
+pubDate: 2026-12-14
+heroImage: ../sample-build-log/hero.jpg
+heroAlt: 「SAMPLE ARTICLE」と書かれた紫から水色のグラデーションの画像
+kind: column
+draft: true
+---
+
+import SignedDownload from '../../../components/SignedDownload.astro';
+
+## ダウンロード
+
+2026 年の鍵で署名した、テスト用の zip です。
+
+<SignedDownload program="pgp_test_use2026pgpkey" file="pgp_test_use2026pgpkey.zip" keyYear={2026} />
