@@ -52,7 +52,7 @@ const links = [
 	</nav>
 	<p class="copyright">
 		<small>
-			&copy; {COPYRIGHT_YEAR} {COPYRIGHT_HOLDER}
+			<span class="copyright-mark">&copy;</span> {COPYRIGHT_YEAR} {COPYRIGHT_HOLDER}
 		</small>
 	</p>
 </footer>
@@ -132,6 +132,7 @@ const links = [
 	.footer-links ul {
 		display: flex;
 		flex-wrap: wrap;
+		justify-content: center;
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -154,6 +155,13 @@ const links = [
 		color: #214798;
 		text-decoration: underline;
 		text-underline-offset: 0.2em;
+	}
+
+	/* 本文の字体では © が小さく見えるので、記号だけ大きくする */
+	.copyright-mark {
+		font-size: 1.4em;
+		line-height: 1;
+		vertical-align: -0.1em;
 	}
 
 	.copyright {
