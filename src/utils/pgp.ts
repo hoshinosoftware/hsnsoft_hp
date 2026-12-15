@@ -21,12 +21,12 @@ export const PGP_PAGE_PATH = '/security/pgp/';
 
 export const BUILD_DATE_ENV = 'HSNSOFT_BUILD_DATE';
 
-export function keyPath(year: string): string {
-	return `/pgp/${year}.asc`;
+export function keyFileName(year: string): string {
+	return `hsnsoft_${year}_pgp.asc`;
 }
 
-export function transitionPath(year: string): string {
-	return `/pgp/transition-${year}.txt`;
+export function keyPath(year: string): string {
+	return `/pgp/${keyFileName(year)}`;
 }
 
 export function programPath(program: string, file: string): string {

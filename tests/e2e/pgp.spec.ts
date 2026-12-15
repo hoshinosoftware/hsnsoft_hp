@@ -16,46 +16,59 @@ test.describe('セキュリティのページ', () => {
 		const response = await page.goto('/security/');
 		expect(response?.status()).toBe(200);
 		await expect(page.locator('h1')).toHaveText('セキュリティ');
+		await expect(page.locator('main')).toContainText(
+			'このホームページで配布するファイルには、OpenPGPの分離署名を設けています。',
+		);
 
 		const key = page.locator('.pgp-key');
 		await expect(key).toHaveCount(1);
 		await expect(key).toHaveAttribute('data-status', 'current');
 		await expect(key.locator('.pgp-key-status')).toHaveText('現行');
 		const year = await key.getAttribute('data-year');
-		await expect(key.locator('a.pgp-key-download')).toHaveAttribute('href', `/pgp/${year}.asc`);
+		await expect(key.locator('a.pgp-key-download')).toHaveAttribute(
+			'href',
+			`/pgp/hsnsoft_${year}_pgp.asc`,
+		);
 		await expect(key.locator('.pgp-key-fingerprint')).toHaveText(
 			/^([0-9A-F]{4} ){4}[0-9A-F]{4} {2}([0-9A-F]{4} ){4}[0-9A-F]{4}$/,
 		);
 		await expect(key).toContainText(`${year}/12/31`);
+		await expect(key.locator('dd').last()).toHaveText(`hsnsoft_${year}_pgp.asc (keys.openpgp.org)`);
 
 		const list = page.locator('main a', { hasText: '公開鍵の一覧' });
 		await expect(list).toHaveAttribute('href', '/security/pgp/');
-		// 一覧へのリンクは、鍵の下に置く
+		// 一覧へのリンクは、鍵の下に右寄せで置く
 		const keyBox = (await key.boundingBox())!;
 		const listBox = (await list.boundingBox())!;
 		expect(listBox.y).toBeGreaterThan(keyBox.y + keyBox.height - 1);
+		expect(listBox.x + listBox.width).toBeCloseTo(keyBox.x + keyBox.width, 0);
 	});
 });
 
 test.describe('公開鍵の一覧のページ', () => {
-	test('署名の方式、鍵、検証のしかたを出す', async ({ page }) => {
+	test('鍵のボックスだけを、新しい年から並べる', async ({ page }) => {
 		const { year, fingerprint } = await currentKey(page);
 
 		const response = await page.goto('/security/pgp/');
 		expect(response?.status()).toBe(200);
 		await expect(page.locator('h1')).toHaveText('公開鍵の一覧');
-		const spec = page.locator('.pgp-spec');
-		for (const text of ['OpenPGP', '分離署名', 'EdDSA', 'SHA-512']) {
-			await expect(spec).toContainText(text);
-		}
-		await expect(page.locator('main')).toContainText(
-			'署名を検証したときに表示されるフィンガープリントと一致する鍵を使ってください',
-		);
+		// 見出しと鍵のボックスのほかは置かない
+		expect(
+			await page.locator('main > *').evaluateAll((els) => els.map((el) => el.tagName)),
+		).toEqual(['H1', 'UL']);
+		expect(
+			await page
+				.locator('main > ul > *')
+				.evaluateAll((els) => els.map((el) => el.className.split(' ')[0])),
+		).toEqual(Array(await page.locator('.pgp-key').count()).fill('pgp-key'));
 
 		const current = page.locator(`.pgp-key[data-year="${year}"]`);
 		await expect(current).toHaveAttribute('data-status', 'current');
 		await expect(current.locator('.pgp-key-fingerprint')).toHaveText(fingerprint);
-		await expect(current.locator('a.pgp-key-download')).toHaveAttribute('href', `/pgp/${year}.asc`);
+		await expect(current.locator('a.pgp-key-download')).toHaveAttribute(
+			'href',
+			`/pgp/hsnsoft_${year}_pgp.asc`,
+		);
 		await expect(current.locator('a.pgp-key-keyserver')).toHaveAttribute(
 			'href',
 			`https://keys.openpgp.org/search?q=${fingerprint.replaceAll(' ', '')}`,
@@ -65,8 +78,6 @@ test.describe('公開鍵の一覧のページ', () => {
 			.locator('.pgp-key')
 			.evaluateAll((els) => els.map((el) => el.getAttribute('data-year') ?? ''));
 		expect(years).toEqual([...years].sort().reverse());
-
-		await expect(page.locator('.pgp-verify-steps ol')).toHaveCount(2);
 	});
 
 	test('すべての年の公開鍵をダウンロードできる', async ({ page, request }) => {
@@ -81,15 +92,6 @@ test.describe('公開鍵の一覧のページ', () => {
 			const body = await response.text();
 			expect(body.split(/\r?\n/)[0], href).toBe('-----BEGIN PGP PUBLIC KEY BLOCK-----');
 			expect(body, href).not.toContain('PRIVATE KEY');
-		}
-	});
-
-	test('特定のツールを前提にした説明をしない(ツール名は例として挙げるだけ)', async ({ page }) => {
-		await page.goto('/security/pgp/');
-		const text = (await page.locator('main').textContent()) ?? '';
-		expect(text).toContain('例: GnuPG 2.1 以降、Kleopatra、GPG Suite');
-		for (const tool of ['GnuPG', 'Kleopatra', 'GPG Suite', 'gpg ']) {
-			expect(text.split(tool).length - 1, tool).toBeLessThanOrEqual(1);
 		}
 	});
 });

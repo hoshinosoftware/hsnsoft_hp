@@ -17,7 +17,7 @@ test.describe('署名付きの zip(記事用のコンポーネント)', () => {
 		await expect(box.locator('a.signed-download-signature')).toHaveAttribute('href', `${ZIP}.asc`);
 		await expect(box.locator('a.signed-download-key-link')).toHaveAttribute(
 			'href',
-			'/pgp/2026.asc',
+			'/pgp/hsnsoft_2026_pgp.asc',
 		);
 		await expect(box.locator('a.signed-download-keyserver')).toHaveAttribute(
 			'href',
@@ -59,6 +59,11 @@ test.describe('署名付きの zip(記事用のコンポーネント)', () => {
 		await expect(details.locator('ol')).toHaveCount(2);
 		await expect(details.locator('ol').first()).toBeVisible();
 		await expect(details).toContainText('例: GnuPG 2.1 以降、Kleopatra、GPG Suite');
+		// 特定のツールを前提にせず、ツール名は例として 1 回だけ挙げる
+		const text = (await details.textContent()) ?? '';
+		for (const tool of ['GnuPG', 'Kleopatra', 'GPG Suite', 'gpg ']) {
+			expect(text.split(tool).length - 1, tool).toBeLessThanOrEqual(1);
+		}
 	});
 
 	test('期限が切れた鍵の年を指定すると、期限内の署名である旨の注記を出す', async ({ page }) => {
@@ -66,7 +71,7 @@ test.describe('署名付きの zip(記事用のコンポーネント)', () => {
 		const box = page.locator('.signed-download').nth(1);
 		await expect(box.locator('a.signed-download-key-link')).toHaveAttribute(
 			'href',
-			'/pgp/2025.asc',
+			'/pgp/hsnsoft_2025_pgp.asc',
 		);
 		await expect(box.locator('.signed-download-expired')).toContainText(
 			'署名は期限内に作成したものです',
@@ -78,7 +83,7 @@ test.describe('署名付きの zip(記事用のコンポーネント)', () => {
 });
 
 test.describe('鍵の一覧のページ(期限切れと次期の鍵があるとき)', () => {
-	test('新しい順に並べ、状態を出し、切り替えの告知へリンクする', async ({ page }) => {
+	test('新しい順に並べ、状態を出す', async ({ page }) => {
 		await page.goto('/security/pgp/');
 		const keys = page.locator('.pgp-key');
 		expect(
@@ -91,10 +96,6 @@ test.describe('鍵の一覧のページ(期限切れと次期の鍵があると�
 			['2025', 'expired'],
 		]);
 		await expect(keys.locator('.pgp-key-status')).toHaveText(['次期', '現行', '期限切れ']);
-		await expect(page.locator('.pgp-transitions a')).toHaveAttribute(
-			'href',
-			'/pgp/transition-2027.txt',
-		);
 	});
 
 	test('鍵を取り込まずに検証して表示されたフィンガープリントで、鍵を見つけられる', async ({
@@ -114,7 +115,7 @@ test.describe('鍵の一覧のページ(期限切れと次期の鍵があると�
 		expect(found?.[0]).toBe('2026');
 		await expect(page.locator('.pgp-key[data-year="2026"] a.pgp-key-download')).toHaveAttribute(
 			'href',
-			'/pgp/2026.asc',
+			'/pgp/hsnsoft_2026_pgp.asc',
 		);
 	});
 
@@ -125,6 +126,9 @@ test.describe('鍵の一覧のページ(期限切れと次期の鍵があると�
 		const key = page.locator('.pgp-key');
 		await expect(key).toHaveCount(1);
 		await expect(key).toHaveAttribute('data-year', '2026');
-		await expect(key.locator('a.pgp-key-download')).toHaveAttribute('href', '/pgp/2026.asc');
+		await expect(key.locator('a.pgp-key-download')).toHaveAttribute(
+			'href',
+			'/pgp/hsnsoft_2026_pgp.asc',
+		);
 	});
 });

@@ -13,7 +13,6 @@ import {
 	programPath,
 	sortKeysNewest,
 	today,
-	transitionPath,
 } from './pgp';
 
 const key = (id: string, expires = `${id}-12-31`) => ({
@@ -31,8 +30,7 @@ describe('formatFingerprint', () => {
 
 describe('パスと URL', () => {
 	it('base を付けないパスを返す', () => {
-		expect(keyPath('2026')).toBe('/pgp/2026.asc');
-		expect(transitionPath('2027')).toBe('/pgp/transition-2027.txt');
+		expect(keyPath('2026')).toBe('/pgp/hsnsoft_2026_pgp.asc');
 		expect(programPath('a b', 'c.zip')).toBe('/program/a%20b/c.zip');
 	});
 

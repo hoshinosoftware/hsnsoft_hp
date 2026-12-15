@@ -17,7 +17,7 @@ const currentKey = findCurrentKey(await getPgpKeys(), today());
 		<h1 class="blog-title">セキュリティ</h1>
 
 		<h2>OpenPGP 公開鍵</h2>
-		<p>記事で配布する zip には、OpenPGP の分離署名を付けています。現行の公開鍵は次のとおりです。</p>
+		<p>このホームページで配布するファイルには、OpenPGPの分離署名を設けています。</p>
 		<PgpKeyCard pgpKey={currentKey} status="current" />
 		<p class="security-pgp-list">
 			<a href={withBase(PGP_PAGE_PATH)}>公開鍵の一覧</a>
@@ -29,5 +29,9 @@ const currentKey = findCurrentKey(await getPgpKeys(), today());
 	.security-page h2 {
 		margin-top: 2.5rem;
 		font-size: 1.25rem;
+	}
+
+	.security-pgp-list {
+		text-align: right;
 	}
 </style>

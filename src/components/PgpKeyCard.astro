@@ -2,6 +2,7 @@
 import {
 	formatDate,
 	formatFingerprint,
+	keyFileName,
 	keyPath,
 	keyserverUrl,
 	PGP_KEY_STATUS_LABELS,
@@ -38,13 +39,13 @@ const Heading = `h${headingLevel}` as const;
 		<dt>公開鍵</dt>
 		<dd>
 			<a class="pgp-key-download" href={withBase(keyPath(key.id))} download>
-				{key.id}.asc
+				{keyFileName(key.id)}
 			</a>
-			(
+			{' ('}
 			<a class="pgp-key-keyserver" href={keyserverUrl(key.data.fingerprint)}>
-				keys.openpgp.org で確かめる
+				keys.openpgp.org
 			</a>
-			)
+			{')'}
 		</dd>
 	</dl>
 </Tag>

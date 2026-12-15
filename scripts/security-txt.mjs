@@ -32,7 +32,7 @@ const expires = new Date(
 const content = [
 	'Contact: https://github.com/hoshinosoftware/hsnsoft_hp/security/advisories/new',
 	`Expires: ${expires}`,
-	`Encryption: ${SITE}/pgp/${currentKey.id}.asc`,
+	`Encryption: ${SITE}/pgp/hsnsoft_${currentKey.id}_pgp.asc`,
 	`# OpenPGP keys of all years: ${SITE}/security/pgp/`,
 	'Preferred-Languages: ja, en',
 	`Canonical: ${SITE}/.well-known/security.txt`,

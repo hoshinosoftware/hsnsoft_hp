@@ -20,11 +20,11 @@ test.describe('security.txt', () => {
 
 		// Encryption は現行の公開鍵で、Expires はその鍵の期限(日本時間のその日の終わり)より後にしない
 		const encryption = body.match(/^Encryption: (\S+)$/m)?.[1];
-		expect(encryption).toMatch(/^https:\/\/hsnsoft\.io\/pgp\/\d{4}\.asc$/);
+		expect(encryption).toMatch(/^https:\/\/hsnsoft\.io\/pgp\/hsnsoft_\d{4}_pgp\.asc$/);
 		const keyFile = new URL(encryption!).pathname;
 		expect((await request.get(keyFile)).status()).toBe(200);
 		const keyPage = await (await request.get('/security/pgp/')).text();
-		const year = keyFile.match(/(\d{4})\.asc$/)![1];
+		const year = keyFile.match(/hsnsoft_(\d{4})_pgp\.asc$/)![1];
 		const keyExpires = keyPage.match(
 			new RegExp(`data-year="${year}" data-status="current"[\\s\\S]*?(\\d{4})/(\\d{2})/(\\d{2})`),
 		);

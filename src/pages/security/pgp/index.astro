@@ -1,114 +1,29 @@
 ---
 import PgpKeyCard from '../../../components/PgpKeyCard.astro';
-import PgpVerifySteps from '../../../components/PgpVerifySteps.astro';
-import { SECURITY_PAGE_PATH, SITE_TITLE } from '../../../consts';
+import { SITE_TITLE } from '../../../consts';
 import BlogList from '../../../layouts/BlogList.astro';
-import { getPgpKeys, keyStatus, today, transitionPath } from '../../../utils/pgp';
-import { withBase } from '../../../utils/url';
+import { getPgpKeys, keyStatus, today } from '../../../utils/pgp';
 
 const date = today();
 const keys = (await getPgpKeys()).map((key) => ({ key, status: keyStatus(key, date) }));
-const transitions = keys.filter(({ key }) => key.data.transition);
 ---
 
 <BlogList
 	title={`公開鍵の一覧 | ${SITE_TITLE}`}
 	description="ホシノソフトウェアが配布するファイルの署名を検証するための、OpenPGP 公開鍵の一覧です。"
 >
-	<div class="pgp-page">
-		<h1 class="blog-title">公開鍵の一覧</h1>
-		<p>
-			記事で配布する zip には、OpenPGP の分離署名を付けています。署名を検証すると、zip
-			が改ざんされていないことを確かめられます。
-		</p>
-
-		<h2>署名の方式</h2>
-		<dl class="pgp-spec">
-			<dt>規格</dt>
-			<dd>OpenPGP</dd>
-			<dt>署名の形式</dt>
-			<dd>
-				分離署名(ASCII armor 形式、拡張子 <code>.asc</code>。zip と同じ場所に置いています)
-			</dd>
-			<dt>署名アルゴリズム</dt>
-			<dd>EdDSA</dd>
-			<dt>ハッシュアルゴリズム</dt>
-			<dd>SHA-512</dd>
-		</dl>
-
-		<h2>鍵</h2>
-		<p>
-			鍵は 1 年ごとに新しい鍵へ切り替えます。期限が切れた鍵も、過去に配布した zip
-			を検証できるように残しています。
-			<strong>
-				署名を検証したときに表示されるフィンガープリントと一致する鍵を使ってください。
-			</strong>
-		</p>
-		<ul class="pgp-keys">
-			{keys.map(({ key, status }) => (
-				<PgpKeyCard pgpKey={key} status={status} as="li" />
-			))}
-		</ul>
-
-		<h2>鍵の切り替えの告知</h2>
-		{transitions.length === 0 ? (
-			<p class="pgp-transitions-empty">まだ鍵を切り替えたことはありません。</p>
-		) : (
-			<>
-				<p>新しい鍵に切り替えるときは、古い鍵と新しい鍵の両方で署名した告知を出します。</p>
-				<ul class="pgp-transitions">
-					{transitions.map(({ key }) => (
-						<li>
-							<a href={withBase(transitionPath(key.id))}>{key.id}年の鍵への切り替えの告知</a>
-						</li>
-					))}
-				</ul>
-			</>
-		)}
-
-		<h2>検証のしかた</h2>
-		<PgpVerifySteps />
-
-		<p class="back-link">
-			<a href={withBase(SECURITY_PAGE_PATH)}>← セキュリティ</a>
-		</p>
-	</div>
+	<h1 class="blog-title">公開鍵の一覧</h1>
+	<ul class="pgp-keys">
+		{keys.map(({ key, status }) => (
+			<PgpKeyCard pgpKey={key} status={status} as="li" />
+		))}
+	</ul>
 </BlogList>
 
 <style>
-	.pgp-page h2 {
-		margin-top: 2.5rem;
-		font-size: 1.25rem;
-	}
-
-	.pgp-spec {
-		display: grid;
-		grid-template-columns: max-content minmax(0, 1fr);
-		gap: 0.25em 1em;
-		margin: 0;
-	}
-
-	.pgp-spec dt {
-		color: var(--blog-muted);
-	}
-
-	.pgp-spec dd {
-		margin: 0;
-	}
-
 	.pgp-keys {
 		margin: 1rem 0 0;
 		padding: 0;
 		list-style: none;
-	}
-
-	@media (max-width: 30rem) {
-		.pgp-spec {
-			grid-template-columns: minmax(0, 1fr);
-		}
-
-		.pgp-spec dd {
-			margin-bottom: 0.5em;
-		}
 	}
 </style>
