@@ -85,14 +85,12 @@ test.describe('鍵の一覧のページ', () => {
 	});
 });
 
-test.describe('配布するファイル', () => {
-	test('テスト用の zip と署名を配信する', async ({ request }) => {
+test.describe('テスト用の配布ファイル', () => {
+	test('テスト用の zip と署名(tests/fixtures/public/)は、本番に出さない', async ({ request }) => {
 		const dir = '/program/pgp_test_use2026pgpkey/';
-		const zip = await request.get(`${dir}pgp_test_use2026pgpkey.zip`);
-		expect(zip.status()).toBe(200);
-		expect((await zip.body()).subarray(0, 2).toString()).toBe('PK');
-		const signature = await request.get(`${dir}pgp_test_use2026pgpkey.zip.asc`);
-		expect(signature.status()).toBe(200);
-		expect((await signature.text()).split(/\r?\n/)[0]).toBe('-----BEGIN PGP SIGNATURE-----');
+		for (const name of ['pgp_test_use2026pgpkey.zip', 'pgp_test_use2026pgpkey.zip.asc']) {
+			const response = await request.get(`${dir}${name}`);
+			expect(response.status(), name).toBe(404);
+		}
 	});
 });
