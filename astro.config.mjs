@@ -4,6 +4,7 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig, fontProviders } from 'astro/config';
 import pkg from './package.json' with { type: 'json' };
+import { fixturesPublic } from './src/integrations/fixtures-public';
 import { imagePrivacy } from './src/integrations/image-privacy';
 import { maintenanceMode, MAINTENANCE_PAGE_DIR } from './src/integrations/maintenance';
 import { isMaintenanceMode, MAINTENANCE_ENV } from './src/utils/maintenance';
@@ -30,6 +31,7 @@ export default defineConfig({
 		// メンテナンス画面のページ(/maintenance/)は公開しないので、サイトマップに載せない
 		sitemap({ filter: (page) => !page.endsWith(`/${MAINTENANCE_PAGE_DIR}/`) }),
 		imagePrivacy(),
+		fixturesPublic(e2eFixtures),
 		maintenanceMode(maintenance),
 	],
 	// Google Fonts をビルド時にダウンロードして自サイトから配信する(外部への接続なし)

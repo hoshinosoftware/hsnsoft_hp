@@ -86,4 +86,37 @@ const blog = defineCollection({
 			}),
 });
 
-export const collections = { blog, series, tags };
+/**
+ * 署名に使う OpenPGP 鍵(1 年に 1 つ)。ID は鍵の年で、公開鍵は public/pgp/hsnsoft_<年>_pgp.asc に置く。
+ * 期限が切れた鍵も、過去の zip を検証するために消さない
+ */
+const pgpKeys = defineCollection({
+	loader: file(`${CONTENT_ROOT}/pgp-keys.json`),
+	schema: z
+		.object({
+			id: z.string().regex(/^\d{4}$/, 'ID は鍵の年(4 桁)にしてください(例: 2027)'),
+			fingerprint: z
+				.string()
+				.regex(
+					/^[0-9A-F]{40}$/,
+					'フィンガープリントは空白なしの 40 桁の大文字の 16 進数で書いてください',
+				),
+			/** 主鍵と副鍵のアルゴリズム(例: EdDSA Ed25519(署名用)、ECDH Curve25519(暗号用の副鍵)) */
+			keyType: z.string().min(1),
+			/** 鍵に入っているユーザー ID(名前 <メールアドレス>) */
+			userId: z.string().min(1),
+			/** 日本時間のこの日の終わりまで有効 */
+			expires: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, '有効期限は YYYY-MM-DD で書いてください'),
+		})
+		.superRefine((data, ctx) => {
+			if (!data.expires.startsWith(`${data.id}-`)) {
+				ctx.addIssue({
+					code: 'custom',
+					path: ['expires'],
+					message: '有効期限は、その鍵の年の中の日付にしてください(現行の鍵を年で決めるため)',
+				});
+			}
+		}),
+});
+
+export const collections = { blog, series, tags, pgpKeys };

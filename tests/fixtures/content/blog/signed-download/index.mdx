@@ -1,0 +1,20 @@
+---
+title: 署名付きの zip の記事
+description: OpenPGP の分離署名を付けた zip を配布する記事です。
+pubDate: 2025-12-01
+heroImage: ../../images/hero.jpg
+heroAlt: 署名付きの zip の記事のカバー画像
+kind: column
+---
+
+import SignedDownload from '../../../../../src/components/SignedDownload.astro';
+
+## 現行の鍵で署名した zip
+
+<SignedDownload program="pgp_test_use2026pgpkey" file="pgp_test_use2026pgpkey.zip" keyYear={2026} />
+
+## 期限が切れた鍵で署名した zip
+
+{/* 2025 年の鍵は、期限切れの注記を確かめるためのテスト用の鍵(tests/fixtures/content/pgp-keys.json)で、公開鍵のファイルはない */}
+
+<SignedDownload program="pgp_test_use2026pgpkey" file="pgp_test_use2026pgpkey.zip" keyYear={2025} />

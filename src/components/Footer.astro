@@ -3,10 +3,18 @@ import {
 	CONTACT_EMAIL,
 	COPYRIGHT_HOLDER,
 	COPYRIGHT_YEAR,
+	PRIVACY_PAGE_PATH,
+	SECURITY_PAGE_PATH,
 	SITE_DESCRIPTION,
 	SITE_TITLE,
 } from '../consts';
 import { withBase } from '../utils/url';
+
+const links = [
+	{ href: '/', label: SITE_TITLE },
+	{ href: SECURITY_PAGE_PATH, label: 'セキュリティ' },
+	{ href: PRIVACY_PAGE_PATH, label: 'プライバシーポリシー' },
+];
 
 // 色はロゴの文字(#565769)と帯(#214798)にそろえる
 ---
@@ -33,9 +41,18 @@ import { withBase } from '../utils/url';
 			</div>
 		</div>
 	</div>
+	<nav class="footer-links" aria-label="サイトの情報">
+		<ul>
+			{links.map(({ href, label }) => (
+				<li>
+					<a href={withBase(href)}>{label}</a>
+				</li>
+			))}
+		</ul>
+	</nav>
 	<p class="copyright">
 		<small>
-			&copy; {COPYRIGHT_YEAR} {COPYRIGHT_HOLDER}
+			<span class="copyright-mark">&copy;</span> {COPYRIGHT_YEAR} {COPYRIGHT_HOLDER}
 		</small>
 	</p>
 </footer>
@@ -105,6 +122,54 @@ import { withBase } from '../utils/url';
 		text-underline-offset: 0.2em;
 	}
 
+	.footer-links {
+		max-width: 44rem;
+		margin: 0 auto;
+		padding: 0 1.5rem 1rem;
+		box-sizing: border-box;
+	}
+
+	.footer-links ul {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	/* 区切りの「｜」は読み上げないように、文字ではなく疑似要素で出す */
+	.footer-links li + li::before {
+		content: '｜' / '';
+		margin: 0 0.5em;
+		color: #8b8d9b;
+	}
+
+	.footer-links a {
+		color: #565769;
+		text-decoration: none;
+	}
+
+	.footer-links a:hover,
+	.footer-links a:focus-visible {
+		color: #214798;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	/* 本文の字体では © が小さく見えるので、記号だけ大きくする */
+	.copyright-mark {
+		font-size: 1.8em;
+		line-height: 1;
+	}
+
+	/* 大きくした © と、後ろの文字の縦の中心をそろえる */
+	.copyright small {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3em;
+	}
+
 	.copyright {
 		max-width: 44rem;
 		margin: 0 auto;
@@ -114,6 +179,7 @@ import { withBase } from '../utils/url';
 		color: #8b8d9b;
 		font-size: 0.75rem;
 		letter-spacing: 0.05em;
+		text-align: center;
 	}
 
 	@media (max-width: 30rem) {

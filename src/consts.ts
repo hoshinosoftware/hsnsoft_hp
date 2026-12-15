@@ -27,3 +27,8 @@ export const POST_STATUS_LABELS = {
 	'in-progress': '進行中',
 	done: '完成',
 } as const;
+
+/** 以下の URL には base を付けない(リンクにするときは withBase() を通す) */
+export const SECURITY_PAGE_PATH = '/security/';
+
+export const PRIVACY_PAGE_PATH = '/privacy/';

@@ -483,7 +483,7 @@ async function openTab(page: Page, name: string) {
 }
 
 test.describe('新着のページ送り(2 ページ目から)', () => {
-	// テスト用の記事は 36 本なので、トップ(1〜10 件目)、2 ページ目(11〜20)、3 ページ目(21〜30)、4 ページ目(31〜36)
+	// テスト用の記事は 37 本なので、トップ(1〜10 件目)、2 ページ目(11〜20)、3 ページ目(21〜30)、4 ページ目(31〜37)
 	test('2 ページ目: 11〜20 件目を新しい順に出し、前へ(トップ)、番号、次へを置く', async ({
 		page,
 	}) => {
@@ -516,7 +516,7 @@ test.describe('新着のページ送り(2 ページ目から)', () => {
 	test('最後のページ: 残りの記事だけを出し、次へを置かない', async ({ page }) => {
 		await page.goto('/magazine/page/4/');
 		const posts = await hrefs(page, '.post-list .post-card a');
-		expect(posts).toHaveLength(6);
+		expect(posts).toHaveLength(7);
 		expect(posts.at(-1)).toBe('/magazine/printed-parts-1/');
 		const nav = page.getByRole('navigation', { name: '新着のページ' });
 		await expect(nav.locator('a[rel="next"]')).toHaveCount(0);
@@ -533,8 +533,8 @@ test.describe('新着のページ送り(2 ページ目から)', () => {
 			await page.goto(`/magazine/page/${n}/`);
 			all.push(...(await hrefs(page, '.post-list .post-card a')));
 		}
-		expect(all).toHaveLength(36);
-		expect(new Set(all).size).toBe(36);
+		expect(all).toHaveLength(37);
+		expect(new Set(all).size).toBe(37);
 	});
 
 	test('1 ページ目(トップと同じ)と、記事のない番号のページは作らない', async ({ request }) => {

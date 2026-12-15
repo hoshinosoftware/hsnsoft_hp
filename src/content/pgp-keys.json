@@ -1,0 +1,9 @@
+[
+  {
+    "id": "2026",
+    "fingerprint": "410B672DB543B7E8529B5550948A0D7D9A8BB4BF",
+    "expires": "2026-12-31",
+    "keyType": "EdDSA Ed25519(署名用)、ECDH Curve25519(暗号用の副鍵)",
+    "userId": "Hoshinosoftware <devops@hsnsoft.io>"
+  }
+]

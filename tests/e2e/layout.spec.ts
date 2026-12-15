@@ -51,7 +51,12 @@ async function checkCommonLayout(page: Page, path: string) {
 	await expect(footer.locator('#contact')).toContainText('お仕事のご依頼・お問い合わせ');
 	expect(
 		await footer.locator('a').evaluateAll((els) => els.map((el) => el.getAttribute('href'))),
-	).toEqual(['/', 'mailto:contact@hsnsoft.io']);
+	).toEqual(['/', 'mailto:contact@hsnsoft.io', '/', '/security/', '/privacy/']);
+	await expect(footer.locator('.footer-links a')).toHaveText([
+		SITE_NAME,
+		'セキュリティ',
+		'プライバシーポリシー',
+	]);
 	await expect(footer.locator('.copyright')).toHaveText('© 2025 hsnsoft.io');
 
 	// OGP と Twitter Card
@@ -117,7 +122,7 @@ test.describe('幅 375px の画面のフッター', () => {
 	test('ロゴの下に説明と連絡先を積み、横スクロールが出ない', async ({ page }) => {
 		await page.goto('/');
 		const footer = page.locator('body > footer');
-		const logo = (await footer.locator('a[href="/"]').boundingBox())!;
+		const logo = (await footer.locator('a.footer-logo').boundingBox())!;
 		const contact = (await footer.locator('#contact').boundingBox())!;
 		expect(contact.y).toBeGreaterThan(logo.y + logo.height);
 		const { scrollWidth, clientWidth } = await page.evaluate(() => ({

@@ -1,0 +1,63 @@
+---
+import { PGP_PAGE_PATH } from '../utils/pgp';
+import { withBase } from '../utils/url';
+
+interface Props {
+	/** 見出しのレベル。置く場所の見出しの階層に合わせる */
+	headingLevel?: 3 | 4;
+}
+
+const { headingLevel = 3 } = Astro.props;
+const Heading = `h${headingLevel}` as const;
+---
+
+<div class="pgp-verify-steps">
+	<p>
+		OpenPGP に対応したツール(例: GnuPG 2.1 以降、Kleopatra、GPG Suite)で検証します。EdDSA
+		の署名を扱えるツールであれば、どれでもかまいません。
+	</p>
+
+	<Heading>記事から zip をダウンロードした場合</Heading>
+	<ol>
+		<li>記事に表示されている年の公開鍵をダウンロードし、ツールに取り込みます。</li>
+		<li>
+			取り込んだ鍵のフィンガープリントが、このサイトの表示と keys.openpgp.org
+			の登録の両方と一致するかを確かめます。
+		</li>
+		<li>
+			zip と、その署名(<code>.zip.asc</code>)を指定して、分離署名を検証します。
+		</li>
+		<li>
+			署名が正しいと表示されれば、zip
+			は改ざんされていません。ツールによっては、鍵の期限切れの注意や、鍵を信頼済みにしていないという警告もあわせて表示されます。手順
+			2 でフィンガープリントを確かめていれば、そのまま使えます。
+		</li>
+	</ol>
+
+	<Heading>記事がなく、zip と署名(.zip.asc)だけを持っている場合</Heading>
+	<ol>
+		<li>
+			鍵を取り込まずに <code>.zip.asc</code>{' '}
+			を検証し、表示された「署名した鍵のフィンガープリント」を控えます(鍵がないので、検証はここで止まります)。
+		</li>
+		<li>
+			そのフィンガープリントと一致する鍵を、<a href={withBase(PGP_PAGE_PATH)}>公開鍵の一覧</a>か
+			keys.openpgp.org から取得します。
+		</li>
+		<li>
+			鍵を取り込み、もう一度検証します。署名が正しいと表示されれば、zip は改ざんされていません。
+		</li>
+	</ol>
+</div>
+
+<style>
+	.pgp-verify-steps :is(h3, h4) {
+		margin: 1.25em 0 0.25em;
+		font-size: 1rem;
+	}
+
+	.pgp-verify-steps ol {
+		margin: 0;
+		padding-left: 1.5em;
+	}
+</style>

@@ -1,0 +1,54 @@
+---
+import PgpKeyCard from '../../components/PgpKeyCard.astro';
+import { SITE_TITLE } from '../../consts';
+import BlogList from '../../layouts/BlogList.astro';
+import { findCurrentKey, getPgpKeys, PGP_PAGE_PATH, today } from '../../utils/pgp';
+import { withBase } from '../../utils/url';
+
+// 過去の鍵はここに並べず、公開鍵の一覧のページに置く
+const currentKey = findCurrentKey(await getPgpKeys(), today());
+
+const policy = [
+	'鍵は 1 年ごとに新しい鍵へ切り替えます。有効期限は、その年の 12 月 31 日です。',
+	'新しい鍵は、前の鍵の期限が切れる前に作り、keys.openpgp.org にも登録します。',
+	'期限が切れた鍵も、過去に配布したファイルを検証できるように、公開鍵の一覧と keys.openpgp.org に残します。',
+	'署名を検証したときに表示されるフィンガープリントと一致する鍵を、公開鍵の一覧から選んでください。',
+];
+---
+
+<BlogList
+	title={`セキュリティ | ${SITE_TITLE}`}
+	description="ホシノソフトウェアが配布するファイルの署名に使っている、現行の OpenPGP 公開鍵です。"
+>
+	<div class="security-page">
+		<h1 class="blog-title">セキュリティ</h1>
+
+		<h2>OpenPGP 公開鍵</h2>
+		<p>このホームページで配布するファイルには、OpenPGPの分離署名を設けています。</p>
+		<PgpKeyCard pgpKey={currentKey} status="current" />
+		<p class="security-pgp-list">
+			<a href={withBase(PGP_PAGE_PATH)}>公開鍵の一覧</a>
+		</p>
+
+		<h2>鍵の運用方針</h2>
+		<p class="security-policy">
+			{policy.map((line, index) => (
+				<>
+					{index > 0 && <br />}
+					{line}
+				</>
+			))}
+		</p>
+	</div>
+</BlogList>
+
+<style>
+	.security-page h2 {
+		margin-top: 2.5rem;
+		font-size: 1.25rem;
+	}
+
+	.security-pgp-list {
+		text-align: right;
+	}
+</style>
