@@ -38,7 +38,6 @@ export function userIdImagePath(year: string): string {
 	return `/pgp/hsnsoft_${year}_uid.png`;
 }
 
-/** 「名前 <メールアドレス>」の名前 */
 export function userIdName(userId: string): string {
 	return userId.replace(/\s*<[^>]*>\s*$/, '');
 }

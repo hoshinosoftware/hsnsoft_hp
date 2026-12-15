@@ -11,7 +11,6 @@ export function findPublicFile(path: string): string | undefined {
 	return dirs.map((dir) => resolve(dir, `.${path}`)).find((file) => existsSync(file));
 }
 
-/** PNG の大きさ(ピクセル)。ヘッダーの IHDR から読む */
 export function pngSize(file: string): { width: number; height: number } {
 	const bytes = readFileSync(file);
 	if (bytes.toString('latin1', 12, 16) !== 'IHDR') throw new Error(`PNG ではありません: ${file}`);
