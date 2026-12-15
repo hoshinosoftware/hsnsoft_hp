@@ -7,6 +7,7 @@ import {
 	findKey,
 	formatDate,
 	formatFingerprint,
+	keyId,
 	keyPath,
 	keyserverUrl,
 	keyStatus,
@@ -25,6 +26,12 @@ describe('formatFingerprint', () => {
 		expect(formatFingerprint('410B672DB543B7E8529B5550948A0D7D9A8BB4BF')).toBe(
 			'410B 672D B543 B7E8 529B  5550 948A 0D7D 9A8B B4BF',
 		);
+	});
+});
+
+describe('keyId', () => {
+	it('フィンガープリントの末尾 16 桁を返す', () => {
+		expect(keyId('410B672DB543B7E8529B5550948A0D7D9A8BB4BF')).toBe('948A0D7D9A8BB4BF');
 	});
 });
 
@@ -108,8 +115,26 @@ describe('sortKeysNewest', () => {
 	});
 });
 
-/** ASCII armor の公開鍵から、主鍵のフィンガープリント(v4)と有効期限を読む */
-function readArmoredKey(armored: string): { fingerprint: string; expiresAt?: Date } {
+/** 鍵のパケットの公開鍵アルゴリズムと曲線を、サイトに出す名前にする(知らないものはテストを失敗させる) */
+function algorithmName(body: Buffer): string {
+	const algorithm = body[5];
+	const curve = body.subarray(7, 7 + body[6]).toString('hex');
+	const names: Record<string, string> = {
+		'22:2b06010401da470f01': 'EdDSA Ed25519',
+		'18:2b060104019755010501': 'ECDH Curve25519',
+	};
+	const name = names[`${algorithm}:${curve}`];
+	if (!name)
+		throw new Error(
+			`知らないアルゴリズムです(${algorithm}:${curve})。algorithmName に足してください`,
+		);
+	return name;
+}
+
+type ArmoredKey = { fingerprint: string; expiresAt?: Date; keyType: string; userIds: string[] };
+
+/** ASCII armor の公開鍵から、主鍵のフィンガープリント(v4)、有効期限、鍵タイプ、ユーザー ID を読む */
+function readArmoredKey(armored: string): ArmoredKey {
 	const lines = armored.split(/\r?\n/);
 	const start = lines.findIndex((line) => line === '') + 1;
 	const end = lines.findIndex(
@@ -150,6 +175,13 @@ function readArmoredKey(armored: string): { fingerprint: string; expiresAt?: Dat
 		.digest('hex')
 		.toUpperCase();
 	const createdAt = publicKey.body.readUInt32BE(1);
+	const subkeys = packets.filter((p) => p.tag === 14).map((p) => algorithmName(p.body));
+	const keyType = [
+		`${algorithmName(publicKey.body)}(署名用)`,
+		...subkeys.map((name) => `${name}(暗号用の副鍵)`),
+	].join('、');
+	const userIds = packets.filter((p) => p.tag === 13).map((p) => p.body.toString('utf8'));
+	const key = { fingerprint, keyType, userIds };
 
 	// 主鍵の有効期限は、ユーザー ID への自己署名(主鍵の直後のサブ鍵より前にある署名)の、ハッシュ対象のサブパケット 9 に入っている
 	const firstSubkey = packets.findIndex((p) => p.tag === 14);
@@ -168,35 +200,38 @@ function readArmoredKey(armored: string): { fingerprint: string; expiresAt?: Dat
 			}
 			const type = hashed[pos] & 0x7f;
 			if (type === 9) {
-				return {
-					fingerprint,
-					expiresAt: new Date((createdAt + hashed.readUInt32BE(pos + 1)) * 1000),
-				};
+				return { ...key, expiresAt: new Date((createdAt + hashed.readUInt32BE(pos + 1)) * 1000) };
 			}
 			pos += length;
 		}
 	}
-	return { fingerprint };
+	return key;
 }
 
 describe('public/pgp/ の公開鍵と src/content/pgp-keys.json', () => {
 	const root = resolve(import.meta.dirname, '../..');
-	const keys: { id: string; fingerprint: string; expires: string }[] = JSON.parse(
-		readFileSync(resolve(root, 'src/content/pgp-keys.json'), 'utf8'),
-	);
+	const keys: {
+		id: string;
+		fingerprint: string;
+		expires: string;
+		keyType: string;
+		userId: string;
+	}[] = JSON.parse(readFileSync(resolve(root, 'src/content/pgp-keys.json'), 'utf8'));
 
 	it.each(keys.map((k) => [k.id, k] as const))(
-		'%s 年の鍵のフィンガープリントと有効期限が一致する',
+		'%s 年の鍵のフィンガープリント、有効期限、鍵タイプ、ユーザー ID が一致する',
 		(id, k) => {
 			const armored = readFileSync(resolve(root, `public${keyPath(id)}`), 'utf8');
 			expect(armored.split(/\r?\n/)[0]).toBe('-----BEGIN PGP PUBLIC KEY BLOCK-----');
 			expect(armored).not.toContain('PRIVATE KEY');
 
-			const { fingerprint, expiresAt } = readArmoredKey(armored);
+			const { fingerprint, expiresAt, keyType, userIds } = readArmoredKey(armored);
 			expect(fingerprint).toBe(k.fingerprint);
 			expect(expiresAt, '有効期限のある鍵').toBeDefined();
 			// 期限の時刻の 1 秒前が、日本時間で有効期限の日になる
 			expect(today(new Date(expiresAt!.getTime() - 1000), undefined)).toBe(k.expires);
+			expect(keyType).toBe(k.keyType);
+			expect(userIds).toContain(k.userId);
 		},
 	);
 });

@@ -3,6 +3,7 @@ import {
 	formatDate,
 	formatFingerprint,
 	keyFileName,
+	keyId,
 	keyPath,
 	keyserverUrl,
 	PGP_KEY_STATUS_LABELS,
@@ -30,12 +31,20 @@ const Heading = `h${headingLevel}` as const;
 		<span class={`pgp-key-status pgp-key-status-${status}`}>{PGP_KEY_STATUS_LABELS[status]}</span>
 	</Heading>
 	<dl>
+		<dt>鍵 ID</dt>
+		<dd>
+			<code class="pgp-key-id">{keyId(key.data.fingerprint)}</code>
+		</dd>
+		<dt>鍵タイプ</dt>
+		<dd class="pgp-key-type">{key.data.keyType}</dd>
+		<dt>有効期限</dt>
+		<dd>{formatDate(key.data.expires)}</dd>
 		<dt>フィンガープリント</dt>
 		<dd>
 			<code class="pgp-key-fingerprint">{formatFingerprint(key.data.fingerprint)}</code>
 		</dd>
-		<dt>有効期限</dt>
-		<dd>{formatDate(key.data.expires)}</dd>
+		<dt>ユーザー ID</dt>
+		<dd class="pgp-key-user-id">{key.data.userId}</dd>
 		<dt>公開鍵</dt>
 		<dd>
 			<a class="pgp-key-download" href={withBase(keyPath(key.id))} download>

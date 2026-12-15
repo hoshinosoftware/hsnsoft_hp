@@ -101,6 +101,10 @@ const pgpKeys = defineCollection({
 					/^[0-9A-F]{40}$/,
 					'フィンガープリントは空白なしの 40 桁の大文字の 16 進数で書いてください',
 				),
+			/** 主鍵と副鍵のアルゴリズム(例: EdDSA Ed25519(署名用)、ECDH Curve25519(暗号用の副鍵)) */
+			keyType: z.string().min(1),
+			/** 鍵に入っているユーザー ID(名前 <メールアドレス>) */
+			userId: z.string().min(1),
 			/** 日本時間のこの日の終わりまで有効 */
 			expires: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, '有効期限は YYYY-MM-DD で書いてください'),
 		})

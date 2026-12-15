@@ -43,6 +43,13 @@ export function formatFingerprint(fingerprint: string): string {
 	return `${groups.slice(0, 5).join(' ')}  ${groups.slice(5).join(' ')}`;
 }
 
+/**
+ * 鍵 ID は、フィンガープリントの末尾 16 桁(長い鍵 ID)。末尾 8 桁の短い鍵 ID は、別の鍵と重なるものを作れるので使わない
+ */
+export function keyId(fingerprint: string): string {
+	return fingerprint.slice(-16);
+}
+
 export function formatDate(date: string): string {
 	return date.replaceAll('-', '/');
 }

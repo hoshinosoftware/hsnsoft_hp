@@ -33,6 +33,22 @@ test.describe('セキュリティのページ', () => {
 			/^([0-9A-F]{4} ){4}[0-9A-F]{4} {2}([0-9A-F]{4} ){4}[0-9A-F]{4}$/,
 		);
 		await expect(key).toContainText(`${year}/12/31`);
+		// 項目は IPA の公開鍵のページ(https://www.ipa.go.jp/security/todokede/pgp.html)の順にそろえる
+		await expect(key.locator('dt')).toHaveText([
+			'鍵 ID',
+			'鍵タイプ',
+			'有効期限',
+			'フィンガープリント',
+			'ユーザー ID',
+			'公開鍵',
+		]);
+		const fingerprint = (await key.locator('.pgp-key-fingerprint').textContent())!.replaceAll(
+			' ',
+			'',
+		);
+		await expect(key.locator('.pgp-key-id')).toHaveText(fingerprint.slice(-16));
+		await expect(key.locator('.pgp-key-type')).toContainText('(署名用)');
+		await expect(key.locator('.pgp-key-user-id')).toHaveText(/^.+ <[^@\s]+@[^@\s]+>$/);
 		await expect(key.locator('dd').last()).toHaveText(`hsnsoft_${year}_pgp.asc (keys.openpgp.org)`);
 
 		const list = page.locator('main a', { hasText: '公開鍵の一覧' });
@@ -42,6 +58,11 @@ test.describe('セキュリティのページ', () => {
 		const listBox = (await list.boundingBox())!;
 		expect(listBox.y).toBeGreaterThan(keyBox.y + keyBox.height - 1);
 		expect(listBox.x + listBox.width).toBeCloseTo(keyBox.x + keyBox.width, 0);
+
+		await expect(page.getByRole('heading', { level: 2, name: '鍵の運用方針' })).toBeVisible();
+		await expect(page.locator('.security-policy')).toContainText(
+			'1 年ごとに新しい鍵へ切り替えます',
+		);
 	});
 });
 
