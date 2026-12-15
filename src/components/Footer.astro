@@ -39,17 +39,17 @@ const links = [
 					{CONTACT_EMAIL}
 				</a>
 			</div>
+			<nav class="footer-links" aria-label="サイトの情報">
+				<ul>
+					{links.map(({ href, label }) => (
+						<li>
+							<a href={withBase(href)}>{label}</a>
+						</li>
+					))}
+				</ul>
+			</nav>
 		</div>
 	</div>
-	<nav class="footer-links" aria-label="サイトの情報">
-		<ul>
-			{links.map(({ href, label }) => (
-				<li>
-					<a href={withBase(href)}>{label}</a>
-				</li>
-			))}
-		</ul>
-	</nav>
 	<p class="copyright">
 		<small>
 			<span class="copyright-mark">&copy;</span> {COPYRIGHT_YEAR} {COPYRIGHT_HOLDER}
@@ -123,16 +123,12 @@ const links = [
 	}
 
 	.footer-links {
-		max-width: 44rem;
-		margin: 0 auto;
-		padding: 0 1.5rem 1rem;
-		box-sizing: border-box;
+		margin-top: 0.75rem;
 	}
 
 	.footer-links ul {
 		display: flex;
 		flex-wrap: wrap;
-		justify-content: center;
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -159,7 +155,7 @@ const links = [
 
 	/* 本文の字体では © が小さく見えるので、記号だけ大きくする */
 	.copyright-mark {
-		font-size: 1.4em;
+		font-size: 1.8em;
 		line-height: 1;
 		vertical-align: -0.1em;
 	}
@@ -173,6 +169,7 @@ const links = [
 		color: #8b8d9b;
 		font-size: 0.75rem;
 		letter-spacing: 0.05em;
+		text-align: center;
 	}
 
 	@media (max-width: 30rem) {
