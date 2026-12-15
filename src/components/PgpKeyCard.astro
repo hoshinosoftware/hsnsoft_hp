@@ -1,0 +1,119 @@
+---
+import {
+	formatDate,
+	formatFingerprint,
+	keyPath,
+	keyserverUrl,
+	PGP_KEY_STATUS_LABELS,
+	type PgpKey,
+	type PgpKeyStatus,
+} from '../utils/pgp';
+import { withBase } from '../utils/url';
+
+interface Props {
+	pgpKey: PgpKey;
+	status: PgpKeyStatus;
+	/** 見出しのレベル。置く場所の見出しの階層に合わせる */
+	headingLevel?: 2 | 3;
+	/** 一覧のときは li、1 つだけ出すときは div にする */
+	as?: 'li' | 'div';
+}
+
+const { pgpKey: key, status, headingLevel = 3, as: Tag = 'div' } = Astro.props;
+const Heading = `h${headingLevel}` as const;
+---
+
+<Tag class="pgp-key" data-year={key.id} data-status={status}>
+	<Heading class="pgp-key-title">
+		{key.id}年の鍵
+		<span class={`pgp-key-status pgp-key-status-${status}`}>{PGP_KEY_STATUS_LABELS[status]}</span>
+	</Heading>
+	<dl>
+		<dt>フィンガープリント</dt>
+		<dd>
+			<code class="pgp-key-fingerprint">{formatFingerprint(key.data.fingerprint)}</code>
+		</dd>
+		<dt>有効期限</dt>
+		<dd>{formatDate(key.data.expires)}</dd>
+		<dt>公開鍵</dt>
+		<dd>
+			<a class="pgp-key-download" href={withBase(keyPath(key.id))} download>
+				{key.id}.asc
+			</a>
+			(
+			<a class="pgp-key-keyserver" href={keyserverUrl(key.data.fingerprint)}>
+				keys.openpgp.org で確かめる
+			</a>
+			)
+		</dd>
+	</dl>
+</Tag>
+
+<style>
+	.pgp-key {
+		margin-bottom: 1rem;
+		padding: 1rem 1.25rem;
+		border: 1px solid var(--blog-border);
+		border-radius: 4px;
+		background: #fff;
+	}
+
+	.pgp-key-title {
+		margin: 0 0 0.5rem;
+		font-size: 1.0625rem;
+	}
+
+	.pgp-key-status {
+		margin-left: 0.5em;
+		padding: 0.1em 0.6em;
+		border-radius: 999px;
+		font-size: 0.75rem;
+		font-weight: 700;
+		vertical-align: middle;
+	}
+
+	.pgp-key-status-current {
+		background: #dcfce7;
+		color: #166534;
+	}
+
+	.pgp-key-status-expired {
+		background: #f3f4f6;
+		color: #4b5563;
+	}
+
+	.pgp-key-status-upcoming {
+		background: #dbeafe;
+		color: #1e40af;
+	}
+
+	dl {
+		display: grid;
+		grid-template-columns: max-content minmax(0, 1fr);
+		gap: 0.25em 1em;
+		margin: 0;
+	}
+
+	dt {
+		color: var(--blog-muted);
+	}
+
+	dd {
+		margin: 0;
+	}
+
+	/* 空白 2 つの区切りを残し、狭い画面では空白の所で折り返す */
+	.pgp-key-fingerprint {
+		white-space: pre-wrap;
+	}
+
+	@media (max-width: 30rem) {
+		dl {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		dd {
+			margin-bottom: 0.5em;
+		}
+	}
+</style>

@@ -16,7 +16,8 @@ export const PGP_KEY_STATUS_LABELS: Record<PgpKeyStatus, string> = {
 };
 
 /** 以下の URL には base を付けない(リンクにするときは withBase() を通す) */
-export const PGP_PAGE_PATH = '/pgp/';
+/** 鍵の一覧のページ。公開鍵のファイルは、Issue #64 の決まりどおり /pgp/ に置いたまま */
+export const PGP_PAGE_PATH = '/security/pgp/';
 
 export const BUILD_DATE_ENV = 'HSNSOFT_BUILD_DATE';
 

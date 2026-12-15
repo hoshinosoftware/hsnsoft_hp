@@ -1,0 +1,16 @@
+---
+import { SITE_TITLE } from '../../consts';
+import BlogList from '../../layouts/BlogList.astro';
+import { withBase } from '../../utils/url';
+---
+
+<BlogList
+	title={`プライバシーポリシー | ${SITE_TITLE}`}
+	description="ホシノソフトウェアのプライバシーポリシーです。"
+>
+	<h1 class="blog-title">プライバシーポリシー</h1>
+	<p class="privacy-preparing">このページは準備中です。</p>
+	<p class="back-link">
+		<a href={withBase('/')}>← トップへ</a>
+	</p>
+</BlogList>

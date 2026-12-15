@@ -23,7 +23,7 @@ test.describe('security.txt', () => {
 		expect(encryption).toMatch(/^https:\/\/hsnsoft\.io\/pgp\/\d{4}\.asc$/);
 		const keyFile = new URL(encryption!).pathname;
 		expect((await request.get(keyFile)).status()).toBe(200);
-		const keyPage = await (await request.get('/pgp/')).text();
+		const keyPage = await (await request.get('/security/pgp/')).text();
 		const year = keyFile.match(/(\d{4})\.asc$/)![1];
 		const keyExpires = keyPage.match(
 			new RegExp(`data-year="${year}" data-status="current"[\\s\\S]*?(\\d{4})/(\\d{2})/(\\d{2})`),
@@ -32,6 +32,6 @@ test.describe('security.txt', () => {
 		const [, y, m, d] = keyExpires!;
 		expect(expiresAt).toBeLessThanOrEqual(Date.parse(`${y}-${m}-${d}T23:59:59+09:00`));
 
-		expect(body).toContain('https://hsnsoft.io/pgp/');
+		expect(body).toContain('https://hsnsoft.io/security/pgp/');
 	});
 });

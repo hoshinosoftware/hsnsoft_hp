@@ -33,7 +33,7 @@ const content = [
 	'Contact: https://github.com/hoshinosoftware/hsnsoft_hp/security/advisories/new',
 	`Expires: ${expires}`,
 	`Encryption: ${SITE}/pgp/${currentKey.id}.asc`,
-	`# OpenPGP keys of all years: ${SITE}/pgp/`,
+	`# OpenPGP keys of all years: ${SITE}/security/pgp/`,
 	'Preferred-Languages: ja, en',
 	`Canonical: ${SITE}/.well-known/security.txt`,
 	'',

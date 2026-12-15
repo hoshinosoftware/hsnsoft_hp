@@ -1,0 +1,33 @@
+---
+import PgpKeyCard from '../../components/PgpKeyCard.astro';
+import { SITE_TITLE } from '../../consts';
+import BlogList from '../../layouts/BlogList.astro';
+import { findCurrentKey, getPgpKeys, PGP_PAGE_PATH, today } from '../../utils/pgp';
+import { withBase } from '../../utils/url';
+
+// 過去の鍵はここに並べず、公開鍵の一覧のページに置く
+const currentKey = findCurrentKey(await getPgpKeys(), today());
+---
+
+<BlogList
+	title={`セキュリティ | ${SITE_TITLE}`}
+	description="ホシノソフトウェアが配布するファイルの署名に使っている、現行の OpenPGP 公開鍵です。"
+>
+	<div class="security-page">
+		<h1 class="blog-title">セキュリティ</h1>
+
+		<h2>OpenPGP 公開鍵</h2>
+		<p>記事で配布する zip には、OpenPGP の分離署名を付けています。現行の公開鍵は次のとおりです。</p>
+		<PgpKeyCard pgpKey={currentKey} status="current" />
+		<p class="security-pgp-list">
+			<a href={withBase(PGP_PAGE_PATH)}>公開鍵の一覧</a>
+		</p>
+	</div>
+</BlogList>
+
+<style>
+	.security-page h2 {
+		margin-top: 2.5rem;
+		font-size: 1.25rem;
+	}
+</style>

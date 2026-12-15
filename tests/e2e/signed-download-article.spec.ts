@@ -27,7 +27,7 @@ test.describe('署名付きの zip(記事用のコンポーネント)', () => {
 			'410B 672D B543 B7E8 529B  5550 948A 0D7D 9A8B B4BF',
 		);
 		await expect(box).toContainText('2026/12/31');
-		await expect(box.locator('a[href="/pgp/"]')).toHaveCount(2);
+		await expect(box.locator('a[href="/security/pgp/"]')).toHaveCount(2);
 		await expect(box.locator('.signed-download-expired')).toHaveCount(0);
 	});
 
@@ -79,7 +79,7 @@ test.describe('署名付きの zip(記事用のコンポーネント)', () => {
 
 test.describe('鍵の一覧のページ(期限切れと次期の鍵があるとき)', () => {
 	test('新しい順に並べ、状態を出し、切り替えの告知へリンクする', async ({ page }) => {
-		await page.goto('/pgp/');
+		await page.goto('/security/pgp/');
 		const keys = page.locator('.pgp-key');
 		expect(
 			await keys.evaluateAll((els) =>
@@ -101,7 +101,7 @@ test.describe('鍵の一覧のページ(期限切れと次期の鍵があると�
 		page,
 	}) => {
 		// ツールによっては空白なしで表示する(GnuPG は「using EDDSA key 410B672D…」)ので、空白を除いて見比べる
-		await page.goto('/pgp/');
+		await page.goto('/security/pgp/');
 		const fingerprints = await page
 			.locator('.pgp-key')
 			.evaluateAll((els) =>
@@ -118,11 +118,13 @@ test.describe('鍵の一覧のページ(期限切れと次期の鍵があると�
 		);
 	});
 
-	test('フッターには現行の鍵だけを出す', async ({ page }) => {
-		await page.goto('/pgp/');
-		await expect(page.locator('body > footer a.footer-pgp-key')).toHaveAttribute(
-			'href',
-			'/pgp/2026.asc',
-		);
+	test('セキュリティのページには、期限切れと次期の鍵を出さず、現行の鍵だけを出す', async ({
+		page,
+	}) => {
+		await page.goto('/security/');
+		const key = page.locator('.pgp-key');
+		await expect(key).toHaveCount(1);
+		await expect(key).toHaveAttribute('data-year', '2026');
+		await expect(key.locator('a.pgp-key-download')).toHaveAttribute('href', '/pgp/2026.asc');
 	});
 });
