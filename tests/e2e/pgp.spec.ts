@@ -23,7 +23,7 @@ test.describe('セキュリティのページ', () => {
 		const key = page.locator('.pgp-key');
 		await expect(key).toHaveCount(1);
 		await expect(key).toHaveAttribute('data-status', 'current');
-		await expect(key.locator('.pgp-key-status')).toHaveText('現行');
+		await expect(key.locator('.pgp-key-status')).toHaveText('有効');
 		const year = await key.getAttribute('data-year');
 		await expect(key.locator('a.pgp-key-download')).toHaveAttribute(
 			'href',

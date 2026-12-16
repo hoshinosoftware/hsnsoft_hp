@@ -95,7 +95,7 @@ test.describe('鍵の一覧のページ(期限切れと次期の鍵があると�
 			['2026', 'current'],
 			['2025', 'expired'],
 		]);
-		await expect(keys.locator('.pgp-key-status')).toHaveText(['次期', '現行', '期限切れ']);
+		await expect(keys.locator('.pgp-key-status')).toHaveText(['無効', '有効', '期限切れ']);
 	});
 
 	test('鍵を取り込まずに検証して表示されたフィンガープリントで、鍵を見つけられる', async ({

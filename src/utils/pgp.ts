@@ -10,9 +10,9 @@ type PgpKeyLike = {
 export type PgpKeyStatus = 'current' | 'expired' | 'upcoming';
 
 export const PGP_KEY_STATUS_LABELS: Record<PgpKeyStatus, string> = {
-	current: '現行',
+	current: '有効',
 	expired: '期限切れ',
-	upcoming: '次期',
+	upcoming: '無効',
 };
 
 /** 以下の URL には base を付けない(リンクにするときは withBase() を通す) */
