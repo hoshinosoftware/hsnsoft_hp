@@ -39,7 +39,7 @@ const { width, height } = pngSize(userIdImage);
 
 <Tag class="pgp-key" data-year={key.id} data-status={status}>
 	<Heading class="pgp-key-title">
-		{key.id}
+		<span class="visually-hidden">{key.id}年の鍵</span>
 		<span class={`pgp-key-status pgp-key-status-${status}`}>{PGP_KEY_STATUS_LABELS[status]}</span>
 	</Heading>
 	<dl>
@@ -93,7 +93,6 @@ const { width, height } = pngSize(userIdImage);
 	}
 
 	.pgp-key-status {
-		margin-left: 0.5em;
 		padding: 0.1em 0.6em;
 		border-radius: 999px;
 		font-size: 0.75rem;
